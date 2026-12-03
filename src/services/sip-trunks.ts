@@ -135,34 +135,60 @@ export type {
 
 export type SipEndpointTransportName = SipEndpointTransport['transport']
 
+/** The Connection regions that have their own SIP address. */
+export type SipEndpointRegion = 'eu' | 'br'
+
 /**
- * The SIP address of the environment, from `GET /platform/sip/endpoint`.
- * `sip_not_hosted` is a normal answer, not a failure. The shape is checked
- * before it is rendered, so a malformed answer fails instead of printing a
- * partial address.
+ * The SIP address of each Connection region, from `GET /platform/sip/endpoint`.
+ * `eu` serves Connections assigned to the EU region and `br` Connections
+ * assigned to the Brazil region. Each region is `hosted` or `sip_not_hosted`
+ * on its own.
  */
-export async function getSipEndpoint(
+export interface SipRegionalEndpoints {
+  readonly eu: SipEndpoint
+  readonly br: SipEndpoint
+}
+
+/** Human output lists the regions in this order, under these headings. */
+const SIP_ENDPOINT_REGIONS: readonly {
+  readonly key: SipEndpointRegion
+  readonly label: string
+}[] = [
+  {key: 'eu', label: 'EU'},
+  {key: 'br', label: 'Brazil'},
+]
+
+/**
+ * The SIP addresses of the environment's Connection regions. `sip_not_hosted`
+ * is a normal answer for a region, not a failure. The whole response is
+ * checked before it is rendered, so one malformed region fails the lookup
+ * instead of printing a partial address.
+ */
+export async function getSipEndpoints(
   client: PlatformClient,
   options: RequestOptions = {},
-): Promise<SipTrunkResult<SipEndpoint>> {
+): Promise<SipTrunkResult<SipRegionalEndpoints>> {
+  // The pinned SDK still types this response as one address, so the CLI
+  // decodes the regional shape itself.
   const response = await client.sipTrunks.endpoint(options)
+  const data: unknown = response.data
   return result(
-    decodeSipEndpoint(response.data, response.metadata),
+    decodeSipRegionalEndpoints(data, response.metadata),
     response.metadata,
   )
 }
 
 /**
- * The SIP address to print next to new inbound credentials. A failure here
+ * The SIP addresses to print next to new inbound credentials. A failure here
  * must never hide a password that can be shown only once, so it yields
  * undefined instead of throwing.
  */
-export async function trySipEndpoint(
+export async function trySipEndpoints(
   client: PlatformClient,
-): Promise<SipEndpoint | undefined> {
+): Promise<SipRegionalEndpoints | undefined> {
   try {
     return (
-      await getSipEndpoint(client, {
+      await getSipEndpoints(client, {
         maxNetworkRetries: 0,
         signal: AbortSignal.timeout(SIP_ENDPOINT_APPENDIX_TIMEOUT_MS),
       })
@@ -249,7 +275,7 @@ export function renderSipTrunkCredentials(
 
 export function renderSipEndpoint(endpoint: SipEndpoint): string {
   if (endpoint.status !== 'hosted') {
-    return 'This environment has no SIP address.'
+    return 'This region has no SIP address.'
   }
   const lines = [`Host\t${endpoint.host}`]
   for (const transport of endpoint.transports) {
@@ -268,14 +294,24 @@ export function renderSipEndpoint(endpoint: SipEndpoint): string {
   return lines.join('\n')
 }
 
+/** One block per region, EU first, each under its own heading. */
+export function renderSipEndpoints(endpoints: SipRegionalEndpoints): string {
+  return [
+    'Use the entry for the region of the Connection the trunk calls through.',
+    ...SIP_ENDPOINT_REGIONS.map(
+      ({key, label}) => `${label}\n${renderSipEndpoint(endpoints[key])}`,
+    ),
+  ].join('\n\n')
+}
+
 /**
  * Human output that follows one-time credentials: a blank line and the SIP
- * address the PBX sends calls to. Commands print the credentials first and
- * only then look the address up, so a slow or interrupted lookup can never
+ * addresses the PBX sends calls to. Commands print the credentials first and
+ * only then look the addresses up, so a slow or interrupted lookup can never
  * cost the only copy of a password.
  */
-export function sipEndpointAppendix(endpoint: SipEndpoint): string {
-  return `\nSIP address\n${renderSipEndpoint(endpoint)}\n`
+export function sipEndpointAppendix(endpoints: SipRegionalEndpoints): string {
+  return `\nSIP addresses\n${renderSipEndpoints(endpoints)}\n`
 }
 
 export function renderSipTrunkDeleted(deleted: SipTrunkDeleted): string {
@@ -301,11 +337,11 @@ function validateTrunkId(trunkId: string): string {
 
 const SIP_TRANSPORTS: ReadonlySet<string> = new Set(['udp', 'tcp', 'tls'])
 
-function decodeSipEndpoint(
+function decodeSipRegionalEndpoints(
   data: unknown,
   metadata: ResponseMetadata,
-): SipEndpoint {
-  if (isSipEndpoint(data)) return data
+): SipRegionalEndpoints {
+  if (isSipRegionalEndpoints(data)) return data
   throw new PolymorfaServerError(
     'The Polymorfa API returned an invalid SIP address response.',
     {
@@ -317,6 +353,13 @@ function decodeSipEndpoint(
         ? {}
         : {requestId: metadata.requestId}),
     },
+  )
+}
+
+function isSipRegionalEndpoints(value: unknown): value is SipRegionalEndpoints {
+  return (
+    isRecord(value) &&
+    SIP_ENDPOINT_REGIONS.every(({key}) => isSipEndpoint(value[key]))
   )
 }
 
