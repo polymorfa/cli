@@ -25,7 +25,7 @@
   },
   "overrides": {
     "@oclif/core": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     }
   },
   "engines": {
