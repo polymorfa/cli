@@ -86,7 +86,7 @@ export function createCallRetentionClient(
   environment: TeamSettingEnvironment,
 ): CallRetentionClient {
   if (
-    environment.principalType !== 'organization_key' &&
+    environment.principalType !== 'team_key' &&
     environment.principalType !== 'project_token'
   ) {
     throw new PolymorfaConfigurationError(

@@ -20,7 +20,7 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const expected = manifest.overrides?.['@oclif/core']?.minimatch
 assert.equal(manifest.name, '@polymorfa/cli')
-assert.equal(expected, '11.0.4')
+assert.equal(expected, '11.0.10')
 assert.ok(manifest.bundleDependencies?.includes('@oclif/core'))
 assert.ok(
   process.env.npm_execpath,
