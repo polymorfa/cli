@@ -55714,7 +55714,7 @@
     {
       "id": "sip-trunk create",
       "summary": "Create a SIP trunk.",
-      "description": "Create a SIP trunk from one JSON object with name, direction, and the outbound and inbound sections the direction needs. Keep passwords in the input file or stdin, not in arguments. A trunk that accepts calls from your PBX returns its password once, followed by the SIP address your PBX sends calls to. Requires a server API key.",
+      "description": "Create a SIP trunk from one JSON object with name, direction, and the outbound and inbound sections the direction needs. Keep passwords in the input file or stdin, not in arguments. A trunk that accepts calls from your PBX returns its password once, followed by the SIP addresses your PBX sends calls to. Requires a server API key.",
       "usage": ["polymorfa sip-trunk create [flags]"],
       "aliases": [],
       "hidden": false,
@@ -55991,8 +55991,8 @@
     },
     {
       "id": "sip-trunk endpoint",
-      "summary": "Show the SIP address for your PBX.",
-      "description": "Show the host and ports your PBX sends SIP to, whether each transport requires SRTP, and the UDP port range call audio uses. The address is the same for every trunk. When this environment does not host SIP, the command says so and prints no address. Requires a server API key.",
+      "summary": "Show the SIP addresses for your PBX.",
+      "description": "Show the SIP address of each Connection region, EU and Brazil: the host and ports your PBX sends SIP to, whether each transport requires SRTP, and the UDP port range call audio uses. Use the entry for the region of the Connection the trunk calls through. The addresses are the same for every trunk. A region without a SIP address says so and prints no address. Requires a server API key.",
       "usage": ["polymorfa sip-trunk endpoint [flags]"],
       "aliases": [],
       "hidden": false,
@@ -56242,7 +56242,7 @@
     {
       "id": "sip-trunk rotate-credentials",
       "summary": "Rotate SIP trunk credentials.",
-      "description": "Replace the password your PBX uses to place calls through the trunk and print it once with the SIP address your PBX sends calls to. The previous password stops working within about a minute. Requires a server API key.",
+      "description": "Replace the password your PBX uses to place calls through the trunk and print it once with the SIP addresses your PBX sends calls to. The previous password stops working within about a minute. Requires a server API key.",
       "usage": ["polymorfa sip-trunk rotate-credentials TRUNK [flags]"],
       "aliases": [],
       "hidden": false,

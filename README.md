@@ -1455,17 +1455,24 @@ passwords never appear in the command line. `create` refuses a body that names
 exits with code 4 when the trunk changed; `delete` exits with code 4 while a
 connection routes calls to the trunk.
 
-`endpoint` prints the host your PBX sends SIP to, each transport with its port
-and whether it requires SRTP, and the UDP port range call audio uses. The
-address is the same for every trunk. Allow SIP and RTP in both directions
-between your PBX and the addresses the host resolves to. When the environment
-does not host SIP, `endpoint` prints `This environment has no SIP address.`
-and exits with code 0; `--json` returns the `sip_not_hosted` status with a null
-host and RTP range and no transports. `create` and `rotate-credentials` also
-print the password before looking up the SIP address in human output. The
-optional address lookup stops after five seconds without retrying and respects
-a shorter `--timeout`. If it fails
-or times out, the command keeps the password on screen and exits successfully.
+`endpoint` prints one SIP address per Connection region, under `EU` and then
+`Brazil`. Use the entry for the region of the Connection the trunk calls
+through. Each hosted region lists the host your PBX sends SIP to, each transport
+with its port and whether it requires SRTP, and the UDP port range call audio
+uses. The addresses are the same for every trunk. Allow SIP and RTP in both
+directions between your PBX and the addresses the host resolves to. A region
+without a SIP address prints `This region has no SIP address.`; the command
+still exits with code 0. `--json` returns the API object unchanged: `eu` and
+`br` keys, each with `status` `hosted` or `sip_not_hosted`. A `sip_not_hosted`
+region has a null host and RTP range and no transports. A malformed region
+fails the whole command with `invalid_response`.
+
+`create` and `rotate-credentials` print the password first, then look up the
+same addresses and print them under `SIP addresses` in human output. The
+optional lookup stops after five seconds without retrying and respects a
+shorter `--timeout`. If it fails, times out or returns a malformed answer, the
+command keeps the password on screen, omits the addresses and exits
+successfully.
 
 ## Voice Automation (beta)
 
