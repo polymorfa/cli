@@ -1,5 +1,6 @@
 import {Command, Flags, type Interfaces} from '@oclif/core'
 import {
+  MESSAGING_REGIONS,
   PolymorfaConfigurationError,
   type ClientInstance,
   type MessagingClient,
@@ -32,6 +33,7 @@ export interface GlobalFlags {
   readonly profile?: string | undefined
   readonly project?: string | undefined
   readonly quiet?: boolean | undefined
+  readonly region?: string | undefined
   readonly timeout?: number | undefined
   readonly verbose?: boolean | undefined
 }
@@ -71,6 +73,12 @@ export abstract class BaseCommand extends Command {
       description: 'Suppress successful output.',
       exclusive: ['json'],
       helpGroup: 'GLOBAL',
+    }),
+    region: Flags.string({
+      description:
+        'Use the Messaging API in this region. Defaults to POLYMORFA_REGION, the profile region, then eu.',
+      helpGroup: 'GLOBAL',
+      options: [...MESSAGING_REGIONS],
     }),
     timeout: Flags.integer({
       description: 'Fail the request after this many milliseconds.',
@@ -122,6 +130,7 @@ export abstract class BaseCommand extends Command {
       ...(flags.owner === undefined ? {} : {owner: flags.owner}),
       ...(flags.profile === undefined ? {} : {profile: flags.profile}),
       ...(flags.project === undefined ? {} : {project: flags.project}),
+      ...(flags.region === undefined ? {} : {region: flags.region}),
       ...(flags.timeout === undefined ? {} : {timeoutMs: flags.timeout}),
     })
     this.registerSecret(environment.credential)
@@ -177,7 +186,8 @@ export abstract class BaseCommand extends Command {
     )
   }
 
-  protected async quickLinksClient(flags: GlobalFlags): Promise<{
+  /** A server-credential client plus the one project its calls name. */
+  protected async projectMessagingClient(flags: GlobalFlags): Promise<{
     client: MessagingClient
     projectId: string
   }> {
@@ -190,6 +200,7 @@ export abstract class BaseCommand extends Command {
       ...(flags['api-version'] === undefined
         ? {}
         : {apiVersion: flags['api-version']}),
+      ...(flags.region === undefined ? {} : {region: flags.region}),
       ...(flags.timeout === undefined ? {} : {timeoutMs: flags.timeout}),
     })
     this.registerSecret(environment.credential)
@@ -198,7 +209,7 @@ export abstract class BaseCommand extends Command {
         ...(environment.apiVersion === undefined
           ? {}
           : {apiVersion: environment.apiVersion}),
-        baseUrl: environment.baseUrl,
+        hosts: environment.hosts,
         credential: {
           type:
             environment.principalType === 'project_token'
@@ -261,6 +272,7 @@ export abstract class BaseCommand extends Command {
       ...(flags['api-version'] === undefined
         ? {}
         : {apiVersion: flags['api-version']}),
+      ...(flags.region === undefined ? {} : {region: flags.region}),
       ...(flags.timeout === undefined ? {} : {timeoutMs: flags.timeout}),
     })
     this.registerSecret(environment.credential)
@@ -294,6 +306,7 @@ export abstract class BaseCommand extends Command {
       ...(flags['api-version'] === undefined
         ? {}
         : {apiVersion: flags['api-version']}),
+      ...(flags.region === undefined ? {} : {region: flags.region}),
       ...(flags.timeout === undefined ? {} : {timeoutMs: flags.timeout}),
     })
     this.registerSecret(environment.credential.value)

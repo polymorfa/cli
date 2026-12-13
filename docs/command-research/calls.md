@@ -83,13 +83,16 @@ calls
 | `calls watch`                  | Lifecycle socket                                 | `CallsClient` events                |
 | `calls media`                  | Place or accept, then the media socket           | `CallsClient`, `Call`, `call.audio` |
 
-`sip-trunk endpoint` reads the address with `sipTrunks.endpoint` and checks
-the response shape before printing it, so a malformed answer fails instead of
-printing a partial address. The human output of `sip-trunk create` and
-`sip-trunk rotate-credentials` prints the one-time credentials before looking up
-this address. That optional lookup has a five-second deadline and no retries;
-a timeout omits the appendix and leaves the successful credential operation's
-exit status unchanged. JSON output does not perform the optional lookup.
+`sip-trunk endpoint` reads the regional addresses with `sipTrunks.endpoint`.
+The response has `eu` and `br` keys, each a hosted or `sip_not_hosted` address.
+The pinned SDK still types the response as one address, so the CLI treats it
+as unknown and checks both regions before printing. A malformed region fails
+the whole lookup instead of printing a partial address. The human output of
+`sip-trunk create` and `sip-trunk rotate-credentials` prints the one-time
+credentials before looking up these addresses. That optional lookup has a
+five-second deadline and no retries; a timeout or malformed answer omits the
+appendix and leaves the successful credential operation's exit status
+unchanged. JSON output does not perform the optional lookup.
 
 The CLI uses only the neutral public calling surface. It does not expose
 offers, candidates, session descriptions, or media framing, and it imports no
@@ -221,5 +224,5 @@ export --format ndjson` covers the same records for scripts.
   `0.1.0-dev.20260922115749`. The CLI cannot release until a stable
   `@polymorfa/sdk` is published with a compatible semver range.
 
-The optional SIP address appendix respects a shorter global `--timeout`; its
+The optional SIP address lookup respects a shorter global `--timeout`; its
 five-second abort signal is an upper bound, not a per-request timeout override.

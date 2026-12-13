@@ -10,6 +10,7 @@ import {
 } from '@polymorfa/sdk'
 
 import type {DeveloperEnvironment} from '../context/environment.js'
+import {sdkHosts} from '../context/hosts.js'
 import {assertCursorAdvanced} from '../developer/support.js'
 import {terminalText} from '../developer/render.js'
 import {optionalTimeRange} from '../input/time.js'
@@ -87,7 +88,7 @@ export class CallAnalyticsApi {
     fetchImplementation: typeof globalThis.fetch = globalThis.fetch,
   ) {
     const options = {
-      baseUrl: environment.baseUrl,
+      ...sdkHosts(environment.hosts),
       fetch: fetchImplementation,
       ...(environment.apiVersion === undefined
         ? {}

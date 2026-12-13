@@ -29,7 +29,6 @@ export default class WebhookDeliveryRetry extends BaseCommand {
     const connection = await this.developerConnection(flags)
     const response = await connection.client.webhookDeliveries.retry(
       args.delivery,
-      {},
       {
         ...connection.requestOptions,
         idempotencyKey: idempotencyKey(flags['idempotency-key']),

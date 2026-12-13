@@ -1,5 +1,9 @@
 import {Args, Flags} from '@oclif/core'
-import {PolymorfaValidationError, type HttpMethod} from '@polymorfa/sdk'
+import {
+  PolymorfaValidationError,
+  type ApiService,
+  type HttpMethod,
+} from '@polymorfa/sdk'
 
 import {executeRawRequest, type RawApiResult} from '../api/execute.js'
 import {parseFields, type FieldInput} from '../api/fields.js'
@@ -93,8 +97,17 @@ export default class Api extends BaseCommand {
       description:
         'With --paginate, collect pages into one array before filtering or printing.',
     }),
+    service: Flags.option({
+      description:
+        'Send the request to this service. By default the path decides.',
+      options: [
+        'messaging',
+        'platform',
+      ] as const satisfies readonly ApiService[],
+    })(),
     surface: Flags.option({
-      description: 'API credential surface.',
+      description:
+        'Credential rules: messaging also accepts project and client tokens; platform needs a team API key.',
       options: ['messaging', 'platform'] as const,
       required: true,
     })(),
@@ -135,6 +148,7 @@ export default class Api extends BaseCommand {
       ...(flags['api-version'] === undefined
         ? {}
         : {apiVersion: flags['api-version']}),
+      ...(flags.region === undefined ? {} : {region: flags.region}),
       ...(flags.timeout === undefined ? {} : {timeoutMs: flags.timeout}),
     })
     this.registerSecret(environment.credential.value)
@@ -147,6 +161,7 @@ export default class Api extends BaseCommand {
       ...(fields === undefined ? {} : {fields}),
       ...(flags.header === undefined ? {} : {headers: flags.header}),
       ...(body === undefined ? {} : {body}),
+      ...(flags.service === undefined ? {} : {service: flags.service}),
     })
     const client = createRawClient(environment)
     const format = this.formatter(flags)

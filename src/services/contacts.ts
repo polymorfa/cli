@@ -4,6 +4,7 @@ import {
   type CheckContactResult,
   type Contact,
   type ContactBlocklist,
+  type ContactDevice,
   type ContactProfilePicture,
   type ContactUserInfo,
   type MessagingClient,
@@ -70,7 +71,7 @@ export async function listContactDevices(
   client: MessagingClient,
   connection: string,
   contact: string,
-): Promise<ContactResult<readonly string[]>> {
+): Promise<ContactResult<readonly ContactDevice[]>> {
   const response = await client.contacts.devices(connection, contact)
   return result(response.data.data, response.metadata)
 }

@@ -1,10 +1,7 @@
 import {Args, Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../../base-command.js'
-import {
-  deleteBusinessCoverPhoto,
-  renderBusinessMutation,
-} from '../../../../services/business.js'
+import {deleteBusinessCoverPhoto} from '../../../../services/business.js'
 
 export default class BusinessProfileCoverDelete extends BaseCommand {
   static override args = {
@@ -40,10 +37,6 @@ export default class BusinessProfileCoverDelete extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(result.data, `Deleted cover photo ${args.cover}.`),
-      flags,
-    )
+    this.writeValue(result, `Deleted cover photo ${args.cover}.`, flags)
   }
 }

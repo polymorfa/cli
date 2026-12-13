@@ -7,12 +7,12 @@ import {
   renderSipTrunkCreated,
   requireSipTrunkProject,
   sipEndpointAppendix,
-  trySipEndpoint,
+  trySipEndpoints,
 } from '../../services/sip-trunks.js'
 
 export default class SipTrunkCreate extends BaseCommand {
   static override description =
-    'Create a SIP trunk from one JSON object with name, direction, and the outbound and inbound sections the direction needs. Keep passwords in the input file or stdin, not in arguments. A trunk that accepts calls from your PBX returns its password once, followed by the SIP address your PBX sends calls to. Requires a server API key.'
+    'Create a SIP trunk from one JSON object with name, direction, and the outbound and inbound sections the direction needs. Keep passwords in the input file or stdin, not in arguments. A trunk that accepts calls from your PBX returns its password once, followed by the SIP addresses your PBX sends calls to. Requires a server API key.'
 
   static override examples = [
     '<%= config.bin %> sip-trunk create --project 018f0000-0000-7000-8000-000000000002 --input trunk.json',
@@ -41,9 +41,9 @@ export default class SipTrunkCreate extends BaseCommand {
       result.data.inboundCredentials !== undefined &&
       this.outputMode(flags) === 'human'
     ) {
-      const endpoint = await trySipEndpoint(client)
-      if (endpoint !== undefined)
-        process.stdout.write(sipEndpointAppendix(endpoint))
+      const endpoints = await trySipEndpoints(client)
+      if (endpoints !== undefined)
+        process.stdout.write(sipEndpointAppendix(endpoints))
     }
   }
 }

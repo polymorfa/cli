@@ -1,6 +1,5 @@
 import {
   PolymorfaConfigurationError,
-  type AsyncAcceptedData,
   type Channel,
   type ApiResponse,
   type ChannelLiveUpdates,
@@ -52,7 +51,7 @@ export async function createChannel(
   connection: string,
   input: CreateChannelRequest,
   options: RequestOptions = {},
-): Promise<ChannelResult<Channel | AsyncAcceptedData>> {
+): Promise<ChannelResult<Channel>> {
   if (input.name.length === 0) {
     throw new PolymorfaConfigurationError(
       'Channel name cannot be empty.',
@@ -69,7 +68,7 @@ export async function deleteChannel(
   connection: string,
   channel: string,
   options: RequestOptions = {},
-): Promise<ChannelResult<DeletedChannel | AsyncAcceptedData>> {
+): Promise<ChannelResult<DeletedChannel>> {
   const response = await client.channels.delete(connection, channel, options)
   return result(response.data.data, response.metadata)
 }
@@ -148,7 +147,7 @@ export async function subscribeToChannelLiveUpdates(
   connection: string,
   channel: string,
   options: RequestOptions = {},
-): Promise<ChannelResult<ChannelLiveUpdates | AsyncAcceptedData>> {
+): Promise<ChannelResult<ChannelLiveUpdates>> {
   const response = await client.channels.subscribeToLiveUpdates(
     connection,
     channel,

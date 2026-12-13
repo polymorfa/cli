@@ -22,6 +22,9 @@ export async function createQuickLink(
     'customerId',
     'externalId',
     'configuration',
+    'region',
+    'autoRegionTarget',
+    'signalMode',
   ])
   if (Object.keys(body).some((key) => !allowed.has(key)))
     throw new PolymorfaConfigurationError(

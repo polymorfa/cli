@@ -7,7 +7,7 @@ export default class ProjectList extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(ProjectList)
-    const projects = await createProjectContextService().list({
+    const projects = await createProjectContextService(flags.region).list({
       profile: flags.profile,
     })
     const human =

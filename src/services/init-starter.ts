@@ -8,15 +8,17 @@ const FILE_NAMES = [
   'src/index.ts',
 ] as const
 
-export const STARTER_SDK_VERSION = '0.1.0-dev.20260926231105'
-
 export interface InitResult {
   directory: string
   files: readonly string[]
   sdkVersion: string
 }
 
-export async function initStarter(directory: string): Promise<InitResult> {
+/** `sdkVersion` is the exact SDK version this CLI depends on. */
+export async function initStarter(
+  directory: string,
+  sdkVersion: string,
+): Promise<InitResult> {
   const root = resolve(directory)
   const rootStat = await lstat(root)
   if (!rootStat.isDirectory())
@@ -29,7 +31,7 @@ export async function initStarter(directory: string): Promise<InitResult> {
       throw new Error(`Starter target already exists: ${join(root, name)}`)
   }
 
-  const files = starterFiles(STARTER_SDK_VERSION)
+  const files = starterFiles(sdkVersion)
   const created: string[] = []
   let madeSourceDirectory = false
   try {
@@ -53,7 +55,7 @@ export async function initStarter(directory: string): Promise<InitResult> {
     throw error
   }
 
-  return {directory: root, files: FILE_NAMES, sdkVersion: STARTER_SDK_VERSION}
+  return {directory: root, files: FILE_NAMES, sdkVersion}
 }
 
 function starterFiles(
@@ -88,7 +90,7 @@ This example lists projects using the Polymorfa TypeScript SDK. It needs Node.js
 2. Set \`POLYMORFA_API_KEY\` in your shell or secret manager. \`.env.example\` lists the required variable but contains no value.
 3. Run \`npm run typecheck\`, then \`npm start\`.
 
-The SDK dependency is pinned to an exact published development version. To select a project for separate CLI commands, run \`polymorfa link\` after creating a project; \`init\` does not link a project.
+The SDK dependency is pinned to an exact version. To select a project for separate CLI commands, run \`polymorfa link\` after creating a project; \`init\` does not link a project.
 `,
     'src/index.ts': `import {Client} from '@polymorfa/sdk'
 
@@ -98,8 +100,7 @@ if (!apiKey) {
   process.exitCode = 1
 } else {
   const client = new Client({
-    // This published SDK version calls team API keys organizationApiKey.
-    credential: {type: 'organizationApiKey', value: apiKey},
+    credential: {type: 'teamApiKey', value: apiKey},
   })
   const response = await client.projects.list()
   for (const project of response.data.data) {

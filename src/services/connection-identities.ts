@@ -107,9 +107,6 @@ export function renderUserSecurityCode(code: UserSecurityCode): string {
 }
 
 export function renderCallRejection(response: RejectCallResponse): string {
-  if ('data' in response && 'requestId' in response.data) {
-    return `Accepted call rejection as request ${response.data.requestId}.`
-  }
   return 'Rejected the incoming call.'
 }
 

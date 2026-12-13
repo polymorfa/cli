@@ -2,7 +2,6 @@ import {Args, Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../base-command.js'
 import {
-  renderBusinessMutation,
   renderBusinessOrder,
   viewBusinessOrder,
 } from '../../../services/business.js'
@@ -40,12 +39,6 @@ export default class BusinessOrderView extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      'requestId' in result.data
-        ? renderBusinessMutation(result.data, '')
-        : renderBusinessOrder(result.data),
-      flags,
-    )
+    this.writeValue(result, renderBusinessOrder(result.data), flags)
   }
 }

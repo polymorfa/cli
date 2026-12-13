@@ -7,7 +7,6 @@ import {
   type RequestOptions,
   type ResponseMetadata,
   type SetPresenceResponse,
-  type AsyncAcceptedData,
 } from '@polymorfa/sdk'
 
 export interface PresenceResult<T> {
@@ -52,7 +51,7 @@ export async function subscribeToChatPresence(
   connection: string,
   chat: string,
   options: RequestOptions = {},
-): Promise<PresenceResult<PresenceSubscriptionData | AsyncAcceptedData>> {
+): Promise<PresenceResult<PresenceSubscriptionData>> {
   const response = await client.presence.subscribe(connection, chat, options)
   return result(response.data.data, response.metadata)
 }

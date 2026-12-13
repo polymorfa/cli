@@ -301,11 +301,13 @@ export function renderHealthList(
     .join('\n')
 }
 
-export function renderHealth(connection: BanSafeConnectionDetail): string {
+export function renderHealth(
+  connectionId: string,
+  connection: BanSafeConnectionDetail,
+): string {
   const explanation = connection.healthExplanation
   return [
-    `Connection\t${connection.connection}`,
-    `Phone\t${connection.phoneNumber}`,
+    `Connection\t${connectionId}`,
     `Health\t${connection.health ?? 'unknown'}`,
     `Band\t${connection.band}`,
     `Source\t${connection.healthSource}`,

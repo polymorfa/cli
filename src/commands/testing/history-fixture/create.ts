@@ -14,11 +14,6 @@ export default class TestingHistoryFixtureCreate extends BaseCommand {
   }
   async run(): Promise<void> {
     const {flags} = await this.parse(TestingHistoryFixtureCreate)
-    if (!flags.project)
-      throw new PolymorfaConfigurationError(
-        'Select a project with --project.',
-        'project',
-      )
     const input = await readJsonInput(flags.input)
     if (
       !input ||
@@ -31,9 +26,10 @@ export default class TestingHistoryFixtureCreate extends BaseCommand {
         'Fixture input must contain a messages array.',
         'input',
       )
-    const response = await (
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Testing history'})
-    ).testing.createHistoryFixture(flags.project, {messages: input.messages})
+    const {client, projectId} = await this.projectMessagingClient(flags)
+    const response = await client.testing.createHistoryFixture(projectId, {
+      messages: input.messages,
+    })
     this.writeValue(
       {data: response.data, metadata: response.metadata},
       response.data.fixtureId,

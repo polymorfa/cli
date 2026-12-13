@@ -1,10 +1,7 @@
 import {Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../../base-command.js'
-import {
-  renderBusinessMutation,
-  setBusinessCoverPhoto,
-} from '../../../../services/business.js'
+import {setBusinessCoverPhoto} from '../../../../services/business.js'
 
 export default class BusinessProfileCoverSet extends BaseCommand {
   static override description = 'Set the business profile cover photo.'
@@ -41,10 +38,6 @@ export default class BusinessProfileCoverSet extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(result.data, 'Updated business cover photo.'),
-      flags,
-    )
+    this.writeValue(result, 'Updated business cover photo.', flags)
   }
 }

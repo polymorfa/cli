@@ -420,8 +420,6 @@ export const COMMAND_LOADERS: Readonly<
   'hybrid-link state': () => import('../commands/hybrid-link/state.js'),
   'identity resolve': () => import('../commands/identity/resolve.js'),
   init: () => import('../commands/init.js'),
-  'key list': () => import('../commands/key/list.js'),
-  'key revoke': () => import('../commands/key/revoke.js'),
   'label chat list': () => import('../commands/label/chat/list.js'),
   'label chat replace': () => import('../commands/label/chat/replace.js'),
   'label create': () => import('../commands/label/create.js'),
@@ -490,7 +488,6 @@ export const COMMAND_LOADERS: Readonly<
   'project current': () => import('../commands/project/current.js'),
   'project list': () => import('../commands/project/list.js'),
   'project use': () => import('../commands/project/use.js'),
-  'project-token list': () => import('../commands/project-token/list.js'),
   'quick-reply create': () => import('../commands/quick-reply/create.js'),
   'quick-reply delete': () => import('../commands/quick-reply/delete.js'),
   'quick-reply list': () => import('../commands/quick-reply/list.js'),
@@ -516,8 +513,27 @@ export const COMMAND_LOADERS: Readonly<
   'sip-trunk view': () => import('../commands/sip-trunk/view.js'),
   'template submit': () => import('../commands/template/submit.js'),
   'testing account-mode': () => import('../commands/testing/account-mode.js'),
+  'testing cloud get': () => import('../commands/testing/cloud/get.js'),
+  'testing cloud inbound send': () =>
+    import('../commands/testing/cloud/inbound/send.js'),
+  'testing cloud message list': () =>
+    import('../commands/testing/cloud/message/list.js'),
+  'testing cloud outbound list': () =>
+    import('../commands/testing/cloud/outbound/list.js'),
+  'testing cloud outbound status': () =>
+    import('../commands/testing/cloud/outbound/status.js'),
+  'testing cloud outbound view': () =>
+    import('../commands/testing/cloud/outbound/view.js'),
+  'testing cloud override create': () =>
+    import('../commands/testing/cloud/override/create.js'),
+  'testing cloud override delete': () =>
+    import('../commands/testing/cloud/override/delete.js'),
   'testing history-fixture create': () =>
     import('../commands/testing/history-fixture/create.js'),
+  'testing phone get': () => import('../commands/testing/phone/get.js'),
+  'testing phone send': () => import('../commands/testing/phone/send.js'),
+  'testing phone unlink': () => import('../commands/testing/phone/unlink.js'),
+  'testing view': () => import('../commands/testing/view.js'),
   trigger: () => import('../commands/trigger.js'),
   'usage gates': () => import('../commands/usage/gates.js'),
   'usage records': () => import('../commands/usage/records.js'),

@@ -64,7 +64,6 @@ export interface CallsResult<T> {
 const PARTICIPANT_PATTERN = /^[A-Za-z0-9._:@-]{1,128}$/
 const CONNECTION_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/
 const CALL_TARGET_PATTERN = /^(?:\+[1-9]\d{1,14}|[1-9]\d{0,18})$/
-const DEFAULT_BASE_URL = 'https://api.polymorfa.com'
 
 // ── Validation ─────────────────────────────────────────────────────────────
 
@@ -738,7 +737,8 @@ export function result<T>(data: T, metadata: ResponseMetadata): CallsResult<T> {
 // ── Calls client: watch and media ──────────────────────────────────────────
 
 export interface CallsClientInput {
-  readonly baseUrl?: string | undefined
+  /** Calls sockets and requests use the Messaging API. */
+  readonly messagingBaseUrl: string
   readonly credential: CallsCredential
   readonly participant?: string | undefined
   readonly connection?: string | undefined
@@ -749,36 +749,6 @@ export interface CallsClientInput {
 /** A new media connection ID: 18 random bytes as base64url. */
 export function createCallConnectionId(): string {
   return randomBytes(18).toString('base64url')
-}
-
-/**
- * Sockets and REST calls made by the Calls client carry the credential, so
- * apply the SDK's transport rule: HTTPS, or HTTP only on a loopback host.
- */
-export function assertCallsBaseUrl(baseUrl: string): string {
-  let url: URL
-  try {
-    url = new URL(baseUrl)
-  } catch {
-    throw new PolymorfaConfigurationError(
-      'POLYMORFA_BASE_URL must be an absolute HTTP or HTTPS URL.',
-      'baseUrl',
-    )
-  }
-  if (url.username !== '' || url.password !== '') {
-    throw new PolymorfaConfigurationError(
-      'POLYMORFA_BASE_URL must not contain credentials.',
-      'baseUrl',
-    )
-  }
-  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
-    throw new PolymorfaConfigurationError(
-      'Calls require an HTTPS POLYMORFA_BASE_URL, or HTTP on a loopback host.',
-      'baseUrl',
-    )
-  }
-  return baseUrl
 }
 
 function createCallsClient(
@@ -808,7 +778,7 @@ function createCallsClient(
     token: input.credential.value,
     // Client tokens are bound to one connection and never send it.
     connection: connection ?? '',
-    baseUrl: assertCallsBaseUrl(input.baseUrl ?? DEFAULT_BASE_URL),
+    baseUrl: input.messagingBaseUrl,
     WebSocket: WebSocketImpl,
     ...(participant === undefined ? {} : {participant}),
   })

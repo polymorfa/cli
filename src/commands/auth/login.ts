@@ -7,7 +7,7 @@ import {readSecretFromStdin} from '../../input/stdin.js'
 
 export default class AuthLogin extends BaseCommand {
   static override description =
-    'Store a team key or project token in the operating-system keyring.'
+    'Store a team key or project token in the operating-system keyring. With --region, also save that region to the profile.'
 
   static override flags = {
     'with-api-key': Flags.boolean({
@@ -44,10 +44,12 @@ export default class AuthLogin extends BaseCommand {
           profile: flags.profile ?? 'default',
           project: requiredProject(flags.project),
           projectToken: credential,
+          region: flags.region,
         })
       : await service.login({
           apiKey: credential,
           profile: flags.profile ?? 'default',
+          region: flags.region,
         })
     this.writeValue(
       result,

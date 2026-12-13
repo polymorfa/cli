@@ -7,10 +7,11 @@ import {
 
 import type {CredentialStore} from '../config/credentials.js'
 import type {ProfileConfig} from '../config/profiles.js'
+import {resolveApiHosts, sdkHosts, type ApiHosts} from '../context/hosts.js'
 import type {ProfileRepositoryLike} from './auth.js'
 
 export type ProjectLookup = (input: {
-  readonly baseUrl: string
+  readonly hosts: ApiHosts
   readonly credential: string
   readonly timeoutMs?: number
 }) => Promise<unknown>
@@ -19,7 +20,8 @@ export type CheckStatus = 'ok' | 'warn' | 'fail' | 'skip'
 
 export interface DoctorCheck {
   readonly detail: string
-  readonly name: 'node' | 'config' | 'keyring' | 'api' | 'credential'
+  readonly name:
+    'node' | 'config' | 'keyring' | 'platform' | 'messaging' | 'credential'
   readonly status: CheckStatus
 }
 
@@ -36,11 +38,12 @@ export interface DoctorDependencies {
   readonly ping?: (baseUrl: string) => Promise<void>
   readonly profiles: ProfileRepositoryLike & {readonly path?: string}
   readonly profile?: string | undefined
+  /** `--region`. */
+  readonly region?: string | undefined
   readonly timeoutMs?: number | undefined
 }
 
 const MIN_NODE_MAJOR = 22
-const DEFAULT_BASE_URL = 'https://api.polymorfa.com'
 
 /** Local and remote health checks. Never prints or returns credential values. */
 export async function runDoctor(
@@ -129,25 +132,35 @@ export async function runDoctor(
           : 'clientToken'
   }
 
-  const baseUrl =
-    nonEmpty(deps.env.POLYMORFA_BASE_URL) ??
-    (useEnv ? undefined : profile?.baseUrl) ??
-    DEFAULT_BASE_URL
+  // Both services are checked: an account command and a message command use
+  // different hosts, so one can work while the other does not.
+  let hosts: ApiHosts | undefined
   let reachable = false
   try {
-    await (deps.ping ?? defaultPing(deps.timeoutMs))(baseUrl)
-    reachable = true
-    checks.push({
-      name: 'api',
-      status: 'ok',
-      detail: `${baseUrl}/ping responded.`,
+    hosts = resolveApiHosts({
+      env: deps.env,
+      profile: useEnv ? undefined : profile,
+      region: deps.region,
     })
   } catch (error) {
-    checks.push({
-      name: 'api',
-      status: 'fail',
-      detail: `${baseUrl} is unreachable: ${message(error)}`,
-    })
+    for (const name of ['platform', 'messaging'] as const) {
+      checks.push({name, status: 'fail', detail: message(error)})
+    }
+  }
+  if (hosts !== undefined) {
+    const {platform, messaging, region} = hosts
+    const ping = deps.ping ?? defaultPing(deps.timeoutMs)
+    const services = await Promise.all([
+      pingCheck('platform', platform, ping),
+      pingCheck(
+        'messaging',
+        messaging,
+        ping,
+        region === null ? '' : ` (region ${region})`,
+      ),
+    ])
+    checks.push(...services)
+    reachable = services[0].status === 'ok'
   }
 
   checks.push(
@@ -159,7 +172,7 @@ export async function runDoctor(
             'Environment credentials are ambiguous. Set only one of POLYMORFA_API_KEY, POLYMORFA_PROJECT_TOKEN, or POLYMORFA_CLIENT_TOKEN, or select --profile.',
         }
       : await credentialCheck({
-          baseUrl,
+          hosts,
           credential,
           kind,
           lookup: deps.lookup ?? listProjectsPing,
@@ -188,8 +201,26 @@ function nodeCheck(version: string): DoctorCheck {
       }
 }
 
+async function pingCheck(
+  name: 'platform' | 'messaging',
+  origin: string,
+  ping: (baseUrl: string) => Promise<void>,
+  note = '',
+): Promise<DoctorCheck> {
+  try {
+    await ping(origin)
+    return {name, status: 'ok', detail: `${origin}/ping responded${note}.`}
+  } catch (error) {
+    return {
+      name,
+      status: 'fail',
+      detail: `${origin} is unreachable${note}: ${message(error)}`,
+    }
+  }
+}
+
 async function credentialCheck(input: {
-  baseUrl: string
+  hosts: ApiHosts | undefined
   credential: string | undefined
   kind: 'apiKey' | 'projectToken' | 'clientToken' | undefined
   lookup: ProjectLookup
@@ -205,11 +236,11 @@ async function credentialCheck(input: {
         'No credential is configured. Set POLYMORFA_API_KEY or run polymorfa auth login --with-api-key.',
     }
   }
-  if (!input.reachable) {
+  if (input.hosts === undefined || !input.reachable) {
     return {
       name: 'credential',
       status: 'skip',
-      detail: 'Skipped: the API is unreachable.',
+      detail: 'Skipped: the Platform API is unreachable.',
     }
   }
   if (input.kind !== 'apiKey') {
@@ -221,7 +252,7 @@ async function credentialCheck(input: {
   }
   try {
     await input.lookup({
-      baseUrl: input.baseUrl,
+      hosts: input.hosts,
       credential: input.credential,
       ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),
     })
@@ -250,12 +281,12 @@ async function credentialCheck(input: {
 }
 
 async function listProjectsPing(input: {
-  readonly baseUrl: string
+  readonly hosts: ApiHosts
   readonly credential: string
   readonly timeoutMs?: number
 }): Promise<unknown> {
   return new Client({
-    baseUrl: input.baseUrl,
+    ...sdkHosts(input.hosts),
     credential: {type: 'teamApiKey', value: input.credential},
     maxNetworkRetries: 0,
     ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),

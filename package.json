@@ -169,9 +169,6 @@
       "identity": {
         "description": "Resolve phone numbers and usernames to Polymorfa user IDs."
       },
-      "key": {
-        "description": "Inspect and revoke team API keys."
-      },
       "label": {
         "description": "Manage Messaging labels and chat assignments."
       },
@@ -226,9 +223,6 @@
       "project": {
         "description": "Select, list, and inspect the project context."
       },
-      "project-token": {
-        "description": "Inspect project-token metadata."
-      },
       "quick-reply": {
         "description": "Manage observed business quick replies."
       },
@@ -263,10 +257,28 @@
         "description": "Connect a PBX to WhatsApp calls with SIP trunks."
       },
       "testing": {
-        "description": "Manage simulated connection fixtures."
+        "description": "Inspect and control Test Connections."
+      },
+      "testing:cloud": {
+        "description": "Control the simulated Cloud API of a Test Connection."
+      },
+      "testing:cloud:inbound": {
+        "description": "Send messages from simulated customers."
+      },
+      "testing:cloud:message": {
+        "description": "List simulated Cloud API messages."
+      },
+      "testing:cloud:outbound": {
+        "description": "Inspect and advance messages a Test Connection sent."
+      },
+      "testing:cloud:override": {
+        "description": "Hold or fail future messages to one number."
       },
       "testing:history-fixture": {
         "description": "Upload project-scoped test history."
+      },
+      "testing:phone": {
+        "description": "Control the simulated phone of a Test Connection."
       },
       "user": {
         "description": "Inspect Linked Device user identity data."

@@ -1,4 +1,4 @@
-import {PolymorfaConfigurationError} from '@polymorfa/sdk'
+import {PolymorfaConfigurationError, type MessagingRegion} from '@polymorfa/sdk'
 import {
   chmod,
   mkdir,
@@ -10,6 +10,7 @@ import {
 import {dirname, join} from 'node:path'
 import {randomUUID} from 'node:crypto'
 
+import {isRegion} from '../context/hosts.js'
 import {defaultConfigDirectory} from './paths.js'
 
 export interface CredentialReference {
@@ -19,7 +20,11 @@ export interface CredentialReference {
 
 export interface ProfileMetadata {
   readonly apiVersion?: string
+  /** One origin for both services, for a local server. */
   readonly baseUrl?: string
+  readonly platformBaseUrl?: string
+  readonly messagingBaseUrl?: string
+  readonly region?: MessagingRegion
   readonly credential: CredentialReference
   readonly owner?: 'team' | 'project'
   readonly team?: string
@@ -136,6 +141,9 @@ function isProfile(value: unknown, version: 1 | 2): value is ProfileMetadata {
   const profileKeys = new Set([
     'apiVersion',
     'baseUrl',
+    'platformBaseUrl',
+    'messagingBaseUrl',
+    'region',
     'credential',
     'owner',
     'team',
@@ -174,9 +182,16 @@ function isProfile(value: unknown, version: 1 | 2): value is ProfileMetadata {
   }
   if (value.owner === 'team' && value.project !== undefined) return false
 
-  return ['apiVersion', 'baseUrl', 'team', 'project'].every(
-    (key) => value[key] === undefined || typeof value[key] === 'string',
-  )
+  if (value.region !== undefined && !isRegion(value.region)) return false
+
+  return [
+    'apiVersion',
+    'baseUrl',
+    'platformBaseUrl',
+    'messagingBaseUrl',
+    'team',
+    'project',
+  ].every((key) => value[key] === undefined || typeof value[key] === 'string')
 }
 
 function malformed(path: string): never {

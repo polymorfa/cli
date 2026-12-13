@@ -48,7 +48,7 @@ export default class Trigger extends BaseCommand {
     }),
   }
   static override examples = [
-    '<%= config.bin %> trigger --list',
+    '<%= config.bin %> trigger --list --project my-app',
     '<%= config.bin %> trigger message.received --connection my-test-connection --text "hi"',
     '<%= config.bin %> trigger message.ack --connection my-test-connection --override ackStatus=read',
     '<%= config.bin %> trigger template.status --connection my-test-connection --override templateStatus=REJECTED --override reason=INVALID_FORMAT',
@@ -56,12 +56,10 @@ export default class Trigger extends BaseCommand {
 
   async run(): Promise<void> {
     const {args, flags} = await this.parse(Trigger)
-    const client = await this.messagingClient(flags, {
-      serverApiKeyOnly: 'Test event',
-    })
+    const {client, projectId} = await this.projectMessagingClient(flags)
 
     if (flags.list) {
-      const response = await client.testing.listEventFixtures()
+      const response = await client.testing.listEventFixtures(projectId)
       const human = response.data.fixtures
         .map(
           (fixture) =>
@@ -116,6 +114,7 @@ export default class Trigger extends BaseCommand {
         : {fromConnection: flags['from-connection']}),
     }
     const response = await client.testing.triggerEvent(
+      projectId,
       flags.connection,
       request,
     )

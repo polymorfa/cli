@@ -88,6 +88,7 @@ export default class Listen extends BaseCommand {
       ...(linkedProject === undefined ? {} : {linkedProject}),
       ...(flags.profile === undefined ? {} : {profile: flags.profile}),
       ...(flags.project === undefined ? {} : {project: flags.project}),
+      ...(flags.region === undefined ? {} : {region: flags.region}),
     })
     this.registerSecret(environment.credential)
 
@@ -177,7 +178,7 @@ export default class Listen extends BaseCommand {
     process.once('SIGTERM', interrupt)
     try {
       const protocol = new ListenerProtocolClient({
-        apiOrigin: environment.baseUrl,
+        apiOrigin: environment.hosts.messaging,
         credential: environment.credential,
         version: this.config.version,
       })

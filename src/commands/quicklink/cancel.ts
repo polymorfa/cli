@@ -21,7 +21,7 @@ export default class QuickLinkCancel extends BaseCommand {
       prompt: `Cancel QuickLink ${args.quicklink}?`,
       yes: flags.yes,
     })
-    const {client} = await this.quickLinksClient(flags)
+    const {client} = await this.projectMessagingClient(flags)
     const response = await client.quickLinks.cancel(args.quicklink)
     const message =
       response.metadata.status === 202

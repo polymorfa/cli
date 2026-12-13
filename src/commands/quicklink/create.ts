@@ -1,4 +1,4 @@
-import {PolymorfaConfigurationError} from '@polymorfa/sdk'
+import {MESSAGING_REGIONS, PolymorfaConfigurationError} from '@polymorfa/sdk'
 import {Flags} from '@oclif/core'
 import {readJsonInput} from '../../api/request.js'
 import {BaseCommand} from '../../base-command.js'
@@ -9,7 +9,22 @@ import {testingAccountTypes} from '../../services/testing-account-mode.js'
 export default class QuickLinkCreate extends BaseCommand {
   static override description =
     'Create a persistent real or simulated onboarding QuickLink.'
+  static override examples = [
+    '<%= config.bin %> quicklink create --project my-app',
+    '<%= config.bin %> quicklink create --project my-app --region br',
+    '<%= config.bin %> quicklink create --project my-app --region auto --auto-region-target customer',
+  ]
   static override flags = {
+    region: Flags.option({
+      description:
+        'Region for the new Connection. auto picks the closest region when the link is opened. By default it follows the Customer, project or team.',
+      options: [...MESSAGING_REGIONS, 'auto'] as const,
+    })(),
+    'auto-region-target': Flags.option({
+      description:
+        'Where the automatic region choice is saved. Only with --region auto.',
+      options: ['connection', 'customer'] as const,
+    })(),
     purpose: Flags.string({
       options: ['initial', 'add_method'] as const,
       description: 'Initial setup or add a method to an existing Connection.',
@@ -63,6 +78,8 @@ export default class QuickLinkCreate extends BaseCommand {
       connectionGoal: flags['connection-goal'],
       connection: flags.connection,
       addMethod: flags['add-method'],
+      region: flags.region,
+      autoRegionTarget: flags['auto-region-target'],
     })) {
       if (value === undefined) continue
       if (body[key] !== undefined && body[key] !== value)
@@ -135,11 +152,19 @@ export default class QuickLinkCreate extends BaseCommand {
       flags.project === undefined &&
       linkedProject === undefined &&
       typeof body.projectId === 'string'
-    const selectedFlags = useInputProject
-      ? {...flags, project: body.projectId as string}
-      : flags
+    if (body.autoRegionTarget !== undefined && body.region !== 'auto')
+      throw new PolymorfaConfigurationError(
+        '--auto-region-target requires --region auto.',
+        'region',
+      )
+    // Here --region names the new Connection's region, not the API host.
+    const selectedFlags = {
+      ...flags,
+      region: undefined,
+      ...(useInputProject ? {project: body.projectId as string} : {}),
+    }
     if (useInputProject) delete body.projectId
-    const {client, projectId} = await this.quickLinksClient(selectedFlags)
+    const {client, projectId} = await this.projectMessagingClient(selectedFlags)
     const result = await createQuickLink(client, body, projectId)
     this.writeValue(result, result.data.url, flags)
   }

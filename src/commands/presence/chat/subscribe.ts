@@ -31,10 +31,7 @@ export default class PresenceChatSubscribe extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    const human =
-      'expiresAt' in result.data
-        ? `Subscribed to ${args.chat} presence until ${result.data.expiresAt}. Repeat this command to renew.`
-        : `Accepted presence subscription for ${args.chat} as request ${result.data.requestId}.`
+    const human = `Subscribed to ${args.chat} presence until ${result.data.expiresAt}. Repeat this command to renew.`
     this.writeValue(result, human, flags)
   }
 }
