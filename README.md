@@ -15,9 +15,10 @@ On macOS or Linux:
 curl -fsSL https://raw.githubusercontent.com/polymorfa/cli/main/install.sh | bash
 ```
 
-The script needs no Node.js and no `sudo`. It puts the CLI and its own copy of
-Node.js in `~/.local/share/polymorfa-cli` and the `polymorfa` command in
-`~/.local/bin`, and adds that folder to your PATH. Run it again to update. To
+This downloads one program of about 30 MB. You need no Node.js and no `sudo`.
+The program goes in `~/.local/share/polymorfa-cli`, with a link in
+`~/.local/bin`, and the script adds that folder to your PATH. Run it again to
+update. To
 choose a version, or to remove the CLI:
 
 ```shell

@@ -40,8 +40,8 @@ environment `npm-prerelease`, and the same with `npm-stable`. The workflow uses
    `npm run verify`, and merge to `main`.
 4. Run **Publish accepted CLI packages** on `main` with channel `stable` and
    that version. Approve the `npm-stable` deployment.
-5. Check `npm view @polymorfa/cli dist-tags` and install the package in an empty
-   directory.
+5. Check `npm view @polymorfa/cli dist-tags`, install the package in an empty
+   directory, and run the install script.
 6. Raise the version in `package.json`, so later nightlies sort after the
    release.
 
@@ -50,13 +50,28 @@ still fails there, re-run the failed job: it finds the uploaded version, compare
 its contents and continues without a second upload. Never reuse a version for
 different contents.
 
-## The install script
+## The standalone program and install script
+
+`scripts/build-standalone.mjs` compiles the CLI into one program with Bun, for
+the computer that runs it. A stable release compiles the accepted npm package on
+Linux and macOS, x64 and arm64, and runs `scripts/standalone.test.mjs` against
+each program. If one fails, nothing is published. After npm has the version, the
+workflow creates the GitHub release `v<version>` with the programs and their
+checksums. Nightly versions are on npm only.
 
 `install.sh` runs from `main`, so a merged change reaches people at once. It
-installs the npm `latest` tag and needs no change for a new release. To update
-its Node.js, change `NODE_VERSION` and the four checksums from
-`https://nodejs.org/dist/v<version>/SHASUMS256.txt`. CI installs, updates and
-removes the CLI with it on macOS and Linux.
+installs the newest GitHub release and needs no change for a new version.
+
+The program runs on Bun and the npm package runs on Node.js, so test a change to
+networking, signals or output in both. Bun reads `.env` and `bunfig.toml` from
+the current folder by default. The build turns that off, because a downloaded
+project could otherwise redirect a credential. To update Bun, change the version
+in the build script and both workflows.
+
+```shell
+npm run build && npm run build:standalone && npm run test:standalone
+bash scripts/install.test.sh .standalone/bin
+```
 
 ## Build against unpublished SDK source
 
@@ -77,4 +92,5 @@ A source build never replaces a publication check.
 
 Move the npm tag to a version that worked, with an authorized npm owner account:
 `npm dist-tag add @polymorfa/cli@<version> latest`. Published versions cannot be
-replaced.
+replaced. Also mark the older GitHub release as the latest, because the install
+script uses it: `gh release edit v<version> --latest`.

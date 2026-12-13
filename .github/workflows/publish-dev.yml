@@ -74,10 +74,57 @@ jobs:
           path: .release/packs
           if-no-files-found: error
           retention-days: 90
-  publish:
+  # Only stable versions have downloadable programs. They are compiled from the
+  # accepted npm package, and a program that fails its checks stops the release.
+  programs:
     needs: package
+    if: github.ref == 'refs/heads/main' && needs.package.outputs.publish == 'true' && inputs.channel == 'stable'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - {name: linux-x64, os: ubuntu-latest}
+          - {name: linux-arm64, os: ubuntu-24.04-arm}
+          - {name: darwin-arm64, os: macos-latest}
+          - {name: darwin-x64, os: macos-15-intel}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: accepted-cli-packs
+          path: .release/packs
+      - name: Compile and check the accepted package
+        env:
+          POLYMORFA_VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          mkdir -p .release/app
+          npm install --prefix .release/app --ignore-scripts "$PWD/.release/packs/polymorfa-cli-$POLYMORFA_VERSION.tgz"
+          node scripts/build-standalone.mjs --package .release/app/node_modules/@polymorfa/cli --out .standalone/bin
+          npm run test:standalone
+          /bin/bash scripts/install.test.sh .standalone/bin
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: program-${{ matrix.name }}
+          include-hidden-files: true
+          path: .standalone/bin/*.tar.*
+          if-no-files-found: error
+  publish:
+    needs: [package, programs]
     timeout-minutes: 45
-    if: github.ref == 'refs/heads/main' && needs.package.outputs.publish == 'true'
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.package.result == 'success' && needs.package.outputs.publish == 'true' &&
+      (needs.programs.result == 'success' || (needs.programs.result == 'skipped' && inputs.channel != 'stable'))
     runs-on: ubuntu-latest
     environment: ${{ inputs.channel == 'stable' && 'npm-stable' || 'npm-prerelease' }}
     permissions:
@@ -114,3 +161,36 @@ jobs:
             .release/packs/stage-events.json
           if-no-files-found: error
           retention-days: 90
+  # Safe to run again: it finishes a partly created release.
+  github-release:
+    needs: [package, programs, publish]
+    if: >-
+      !cancelled() && inputs.channel == 'stable' &&
+      needs.programs.result == 'success' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: program-*
+          path: programs
+          merge-multiple: true
+      - name: Publish the programs that install.sh downloads
+        run: |
+          cd programs
+          test "$(find . -type f | wc -l)" -eq 8
+          sha256sum -- *.tar.* > SHA256SUMS
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Polymorfa CLI $TAG" \
+              --notes "See the [changelog](https://github.com/$GH_REPO/blob/main/CHANGELOG.md)."
+          fi
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]; then
+            gh release upload "$TAG" SHA256SUMS ./*.tar.* --clobber
+            gh release edit "$TAG" --draft=false --latest
+          fi

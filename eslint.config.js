@@ -6,6 +6,7 @@ export default tseslint.config(
     ignores: [
       '.sdk-source/**',
       '.release/**',
+      '.standalone/**',
       'coverage/**',
       'dist/**',
       'dist-browser/**',
