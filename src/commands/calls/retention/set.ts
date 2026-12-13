@@ -15,7 +15,7 @@ import {
 } from '../../../services/calls.js'
 
 export default class CallsRetentionSet extends BaseCommand {
-  static override description = `Change how long Polymorfa keeps your team’s call data through the Platform API. --policy short, standard, extended, or compliance keeps call data for 7, 30, 90, or 365 days; --policy custom keeps it for --days (${MIN_CALL_RETENTION_DAYS} to ${MAX_CALL_RETENTION_DAYS}). Deletion of call data older than the period starts on a date Polymorfa announces in its changelog; until then saving a period deletes nothing. Once deletion runs, a shorter period also applies to call data already stored, and deleted call data cannot be recovered, so the command asks you to confirm a shorter period; pass --yes to confirm without a prompt (required when standard input or error is not a terminal). --expected-revision is required: the command reads the setting first and changes it only if it still has that revision (see \`calls retention get\`); otherwise it fails with state_conflict (exit code 4) and changes nothing. Requires a team API key with the connections:read and connections:manage scopes, because the command reads the setting before it changes it; the API refuses project tokens (exit code 3).`
+  static override description = `Deprecated: API keys can no longer change this setting, and the API refuses the change with dashboard_session_required. A team owner or admin changes it in the Console, under Calls. On API versions before this change, the command changes how long Polymorfa keeps your team’s call data through the Platform API. --policy short, standard, extended, or compliance keeps call data for 7, 30, 90, or 365 days; --policy custom keeps it for --days (${MIN_CALL_RETENTION_DAYS} to ${MAX_CALL_RETENTION_DAYS}). Deletion of call data older than the period starts on a date Polymorfa announces in its changelog; until then saving a period deletes nothing. Once deletion runs, a shorter period also applies to call data already stored, and deleted call data cannot be recovered, so the command asks you to confirm a shorter period; pass --yes to confirm without a prompt (required when standard input or error is not a terminal). --expected-revision is required: the command reads the setting first and changes it only if it still has that revision (see \`calls retention get\`); otherwise it fails with state_conflict (exit code 4) and changes nothing. Requires a team API key with the connections:read and connections:manage scopes, because the command reads the setting before it changes it; the API refuses project tokens (exit code 3).`
 
   static override examples = [
     '<%= config.bin %> calls retention set --policy compliance --expected-revision 0',
@@ -47,7 +47,8 @@ export default class CallsRetentionSet extends BaseCommand {
     }),
   }
 
-  static override summary = 'Change team call data retention.'
+  static override summary =
+    'Deprecated: change team call data retention in the Console.'
 
   async run(): Promise<void> {
     const {flags} = await this.parse(CallsRetentionSet)

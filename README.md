@@ -203,12 +203,28 @@ stay in memory. `account list` and `account use NAME` inspect or select only the
 account profiles. They do not change the active machine profile. API-key,
 project-token and Messaging commands cannot use an account session.
 
-The only account resource commands are the read-only `account teams` and
-`account projects`. Each response is one page; pass `--after` the returned
+`account teams` and `account projects` only read. Each response is one page; pass `--after` the returned
 `nextAfter` UUID to continue. Current membership and approved live team/project
 grants are checked by the API on every read. Approval for all current and future
-resources does not add command permissions. There is no account raw-request,
-key-minting or messaging command. These commands require the local Node.js CLI
+resources does not add command permissions. There is no account raw-request or
+messaging command.
+
+`account token create` is the only account command that creates something. It
+prints a Console link to standard error and waits until you approve the request
+there, in the way that `npm publish` waits for a second factor:
+
+```shell
+polymorfa account token create --profile personal \
+  --team TEAM_UUID --project PROJECT_UUID \
+  --scope messages:write --scope webhooks:manage --label "Support bot"
+```
+
+The link expires after 10 minutes and works once, for those exact settings. You
+need the owner or admin role. The token is printed once to standard output. If
+the result is lost after approval, the command says so; check the project's API
+keys in the Console before you run it again.
+
+These commands require the local Node.js CLI
 and are refused by the browser build before reading its environment or fetching.
 
 Logout reports remote session revocation and local profile/keyring cleanup

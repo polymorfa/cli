@@ -98,11 +98,12 @@ for (const command of [
   'logout',
   'teams',
   'projects',
+  'token create',
 ]) {
   const id = `account ${command}`
   assert.ok(actual.COMMAND_IDS.includes(id))
   const output = []
-  const result = await actual.runCommand(['account', command], {
+  const result = await actual.runCommand(['account', ...command.split(' ')], {
     get env() {
       throw new Error(
         'account refusal touched caller credentials/configuration',
@@ -175,7 +176,7 @@ console.log(
     commands: actual.COMMAND_IDS.length,
     localInstallerBundled: false,
     agentSetup: 'refused before environment/fetch',
-    accountDevice: 'all seven commands refused before environment/fetch',
+    accountDevice: 'all eight commands refused before environment/fetch',
     send: {method: requests[0].method, path: requests[0].path},
     files: manifest.files,
     bytes: manifest.bytes,

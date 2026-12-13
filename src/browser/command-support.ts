@@ -1,6 +1,8 @@
 export const UNSUPPORTED_COMMANDS: Readonly<Record<string, string>> = {
   'account login':
     'requires local account profiles and the operating-system keyring',
+  'account token create':
+    'requires local account profiles and the operating-system keyring',
   'account list':
     'requires local account profiles and the operating-system keyring',
   'account use':

@@ -6,6 +6,8 @@ import {
 } from '../../../services/billing-controls.js'
 export default class ControlsSet extends BaseCommand {
   static override summary = 'Atomically save one resource limit and priority.'
+  static override description =
+    'Requires Pay-As-You-Go and a team key with billing:manage. A key can set a first limit or lower one. Raising or removing a limit fails with dashboard_session_required; do it in the Console. To change only the priority, pass the current limit.'
   static override args = {
     id: Args.string({required: true, description: 'Resource UUID.'}),
   }
