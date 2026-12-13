@@ -231,6 +231,9 @@
       "quicklink": {
         "description": "Create, inspect, and cancel persistent onboarding QuickLinks."
       },
+      "sandbox": {
+        "description": "Create and claim ephemeral simulated WhatsApp sandboxes without signing up first."
+      },
       "security-incident": {
         "description": "Inspect and acknowledge organization security incidents."
       },

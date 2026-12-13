@@ -81,7 +81,7 @@ const secret = z
       .refine(
         (value) =>
           Buffer.byteLength(value) <= 16384 &&
-          !/pmfa_(?:(?:ct|pt|ls)_)?[A-Za-z0-9_-]+/.test(value),
+          !/pmfa_(?:(?:ct|pt|ls|sbx)_)?[A-Za-z0-9_-]+/.test(value),
       ),
   })
   .strict()
