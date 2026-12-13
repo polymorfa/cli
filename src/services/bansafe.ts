@@ -483,11 +483,6 @@ export function renderClaim(claim: BanSafeClaim): string {
   ].join('\n')
 }
 
-/**
- * `evidence.simultaneousCalls` comes from the Ban Insurance claim contract
- * (polymorfa/polymorfa#559) and is newer than the pinned SDK; delete this
- * widening once the pin includes it.
- */
 function simultaneousCallsEvidence(claim: BanSafeClaim): string[] {
   const value: unknown = Reflect.get(claim.evidence, 'simultaneousCalls')
   return typeof value === 'boolean'

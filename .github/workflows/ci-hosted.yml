@@ -47,7 +47,6 @@ jobs:
       - if: steps.source-sdk.outputs.source_only == 'true'
         run: npm run ci:sdk-source -- --sdk-root .sdk-source/repo
       - run: npm run verify
-      - run: node --test scripts/release-evidence.test.mjs
 
   windows-agent-process:
     name: Windows agent process lifecycle

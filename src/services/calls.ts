@@ -31,7 +31,6 @@ import {
   type MessagingCredential,
   type ResponseMetadata,
   type ConnectionCallSettings,
-  type ConnectionCallSettingsResponse,
   type SuccessResponse,
   type UpdateConnectionCallSettingsRequest,
   type VoipAcceptCallResult,
@@ -296,36 +295,14 @@ export async function ringCallParticipant(
   return result(response.data, response.metadata)
 }
 
-/**
- * Simultaneous-calls fields from the Platform call settings contract
- * (polymorfa/polymorfa#559). The pinned SDK predates them; delete these
- * extensions and use the SDK types directly once the pin includes them.
- */
-export type CallSettings = ConnectionCallSettings & {
-  readonly simultaneousCalls?: boolean
-  /**
-   * Preparatory, response-only: while simultaneous calls are off, the server's
-   * time before which Ban Insurance still excludes a new ban (polymorfa/polymorfa#798).
-   * Null while on or with no recent period, and absent from older servers. Null
-   * never means the number is covered. Delete with the extensions above once
-   * an accepted, published SDK supplies it; it is never sent in an update.
-   */
-  readonly simultaneousCallsCoverageExcludedUntil?: string | null
-}
-
-type CallSettingsUpdateBody = UpdateConnectionCallSettingsRequest & {
-  readonly acknowledgeRisk?: boolean
-  readonly simultaneousCalls?: boolean
-}
-
 /** Shown before simultaneous calls turn on, and when the risk is unconfirmed. */
 export const SIMULTANEOUS_CALLS_RISK =
-  'Simultaneous calls let this Connection hold any number of calls at once. WhatsApp’s own apps never hold two calls at once, so this is unusual for a WhatsApp account. While it is on, and for 30 days after you turn it off, Ban Insurance does not cover a ban of this number.'
+  'Simultaneous calls let this Connection hold any number of calls at once. WhatsApp’s own apps never hold two calls at once, so this is unusual for a WhatsApp account. While it is on, and for 30 days after you turn it off, Ban Credit does not cover a ban of this number.'
 
 export async function viewCallSettings(
   client: MessagingClient,
   connection: string,
-): Promise<CallsResult<CallSettings>> {
+): Promise<CallsResult<ConnectionCallSettings>> {
   const response = await client.voip.retrieveCallSettings(
     validateConnection(connection),
   )
@@ -343,7 +320,7 @@ export interface CallSettingsChanges {
   readonly sipTrunkId?: string
   /** `true` also requires `acknowledgeRisk`; see SIMULTANEOUS_CALLS_RISK. */
   readonly simultaneousCalls?: boolean
-  /** Confirms the Ban Insurance risk of turning simultaneous calls on. */
+  /** Confirms the Ban Credit risk of turning simultaneous calls on. */
   readonly acknowledgeRisk?: boolean
 }
 
@@ -355,7 +332,7 @@ export async function updateCallSettings(
   client: MessagingClient,
   connection: string,
   changes: CallSettingsChanges,
-): Promise<CallsResult<CallSettings>> {
+): Promise<CallsResult<ConnectionCallSettings>> {
   const name = validateConnection(connection)
   const {expectedRevision, acknowledgeRisk, ...settings} = changes
   if (acknowledgeRisk === true && changes.simultaneousCalls !== true) {
@@ -386,7 +363,7 @@ export async function updateCallSettings(
   const inboundRoute =
     changes.inboundRoute ??
     (changes.sipTrunkId === undefined ? undefined : 'sip_trunk')
-  const body: CallSettingsUpdateBody = {
+  const body: UpdateConnectionCallSettingsRequest = {
     ...(changes.callsEnabled === undefined
       ? {}
       : {callsEnabled: changes.callsEnabled}),
@@ -407,18 +384,7 @@ export async function updateCallSettings(
     ...(changes.simultaneousCalls === true ? {acknowledgeRisk: true} : {}),
     ...(expectedRevision === undefined ? {} : {expectedRevision}),
   }
-  // The published SDK's typed validator predates simultaneousCalls. Keep its
-  // authenticated transport, but send the explicitly validated new setting
-  // through raw until the typed resource supports it. Never add an unrelated
-  // setting merely to satisfy the older validator.
-  const response =
-    body.simultaneousCalls === undefined
-      ? await client.voip.updateCallSettings(name, body)
-      : await client.raw.request<ConnectionCallSettingsResponse>({
-          method: 'PUT',
-          path: `/platform/connections/${encodeURIComponent(name)}/call-settings`,
-          body,
-        })
+  const response = await client.voip.updateCallSettings(name, body)
   return result(response.data.data, response.metadata)
 }
 
@@ -667,7 +633,7 @@ export function renderCallParticipant(participant: VoipParticipant): string {
  * that is missing, null or past never becomes a claim of cover.
  */
 function coverageExclusionEnd(
-  settings: CallSettings,
+  settings: ConnectionCallSettings,
   now: number,
 ): string | null {
   const until = settings.simultaneousCallsCoverageExcludedUntil
@@ -679,7 +645,7 @@ function coverageExclusionEnd(
 
 export function renderCallSettings(
   connection: string,
-  settings: CallSettings,
+  settings: ConnectionCallSettings,
   now: number = Date.now(),
 ): string {
   const exclusionEnd = coverageExclusionEnd(settings, now)
@@ -695,10 +661,10 @@ export function renderCallSettings(
         ]
       : []),
     `Cloud API calls answered by\t${settings.hostCloudApiCalls === true ? 'Polymorfa Calls' : 'your Graph API integration'}`,
-    `Simultaneous calls\t${settings.simultaneousCalls === true ? 'on (Ban Insurance does not cover this Connection)' : 'off'}`,
+    `Simultaneous calls\t${settings.simultaneousCalls === true ? 'on (Ban Credit does not cover this Connection)' : 'off'}`,
     ...(exclusionEnd === null
       ? []
-      : [`Ban Insurance exclusion ends\t${exclusionEnd}`]),
+      : [`Ban Credit exclusion ends\t${exclusionEnd}`]),
     `Revision\t${settings.revision ?? 0}`,
     `Updated\t${settings.updatedAt ?? 'never (defaults)'}`,
   ].join('\n')

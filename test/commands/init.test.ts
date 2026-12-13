@@ -13,10 +13,7 @@ import {join} from 'node:path'
 import {runCommand} from '@oclif/test'
 import {afterEach, beforeEach, describe, expect, test} from 'vitest'
 
-import {
-  initStarter,
-  STARTER_SDK_VERSION,
-} from '../../src/services/init-starter.js'
+import {initStarter} from '../../src/services/init-starter.js'
 import {withEnvironment} from '../helpers/http-server.js'
 
 describe('init starter', () => {
@@ -34,7 +31,7 @@ describe('init starter', () => {
     await rm(directory, {force: true, recursive: true})
   })
 
-  test('creates four credential-free files with an exact published SDK version', async () => {
+  test('creates four credential-free files with the SDK version this CLI uses', async () => {
     const marker = 'pmfa_marker_must_not_appear_in_starter'
     const result = await withEnvironment({POLYMORFA_API_KEY: marker}, () =>
       runCommand('init'),
@@ -44,11 +41,14 @@ describe('init starter', () => {
       'Created package.json, .env.example, README.md, src/index.ts',
     )
 
+    const pkg = JSON.parse(
+      await readFile(join(original, 'package.json'), 'utf8'),
+    ) as {dependencies: Record<string, string>}
     const manifest: unknown = JSON.parse(
       await readFile(join(directory, 'package.json'), 'utf8'),
     )
     expect(manifest).toMatchObject({
-      dependencies: {'@polymorfa/sdk': STARTER_SDK_VERSION},
+      dependencies: {'@polymorfa/sdk': pkg.dependencies['@polymorfa/sdk']},
       private: true,
     })
     expect((await readdir(directory)).sort()).toEqual([
@@ -78,7 +78,9 @@ describe('init starter', () => {
       const target = join(directory, existing)
       if (existing === 'src') await mkdir(target)
       else await writeFile(target, 'preserve me')
-      await expect(initStarter(directory)).rejects.toThrow('already exists')
+      await expect(initStarter(directory, '0.1.0')).rejects.toThrow(
+        'already exists',
+      )
       expect(await readdir(directory)).toEqual([existing])
       if (existing !== 'src')
         expect(await readFile(target, 'utf8')).toBe('preserve me')
@@ -86,9 +88,11 @@ describe('init starter', () => {
   )
 
   test('refuses a second run without replacing the first output', async () => {
-    await initStarter(directory)
+    await initStarter(directory, '0.1.0')
     const before = await readFile(join(directory, 'package.json'), 'utf8')
-    await expect(initStarter(directory)).rejects.toThrow('already exists')
+    await expect(initStarter(directory, '0.1.0')).rejects.toThrow(
+      'already exists',
+    )
     expect(await readFile(join(directory, 'package.json'), 'utf8')).toBe(before)
   })
 })

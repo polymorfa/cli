@@ -1,5 +1,9 @@
 import {testingAccountModeInput} from './testing-account-mode.js'
-import {PolymorfaConfigurationError, type MessagingClient} from '@polymorfa/sdk'
+import {
+  PolymorfaConfigurationError,
+  type CreateQuickLinkResponse,
+  type MessagingClient,
+} from '@polymorfa/sdk'
 
 export async function createQuickLink(
   client: MessagingClient,
@@ -79,9 +83,16 @@ export async function createQuickLink(
         : {primaryPlatform: mode.primaryPlatform}),
     })
   }
-  const response = await client.quickLinks.create({
-    ...body,
-    ...(projectId ? {projectId} : {}),
-  })
+  const request = {...body, ...(projectId ? {projectId} : {})}
+  // SDK 0.1.0 types `region` and `autoRegionTarget` but its create method
+  // still refuses them, so those requests use the SDK's raw client.
+  const response =
+    body.region === undefined && body.autoRegionTarget === undefined
+      ? await client.quickLinks.create(request)
+      : await client.raw.request<CreateQuickLinkResponse>({
+          method: 'POST',
+          path: '/platform/quicklinks',
+          body: request,
+        })
   return {data: response.data.data, metadata: response.metadata}
 }

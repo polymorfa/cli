@@ -64,7 +64,7 @@ const cases = [
   {
     command: `quicklink create --project ${project} --purpose add_method --connection existing --add-method linked_devices`,
     method: 'POST',
-    path: '/messaging/quicklinks',
+    path: '/platform/quicklinks',
     data: {
       id: 'ql_1',
       connection: 'existing',
@@ -75,7 +75,7 @@ const cases = [
   {
     command: `quicklink availability --project ${project} --connection existing`,
     method: 'GET',
-    path: `/messaging/quicklinks/availability?projectId=${project}&connection=existing`,
+    path: `/platform/quicklinks/availability?projectId=${project}&connection=existing`,
     data: {
       allowed: false,
       addMethod: null,

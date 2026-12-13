@@ -106,7 +106,7 @@ export function renderUserSecurityCode(code: UserSecurityCode): string {
     .join('\n')
 }
 
-export function renderCallRejection(response: RejectCallResponse): string {
+export function renderCallRejection(): string {
   return 'Rejected the incoming call.'
 }
 

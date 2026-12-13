@@ -15,6 +15,7 @@ import {
 } from '../../src/services/voice.js'
 import type {VoiceAudioAsset} from '../../src/sdk/voice.js'
 import {temporaryDirectory} from '../support/fs.js'
+import {oneOrigin} from '../helpers/hosts.js'
 
 const KEY = 'sk-provider-secret-0123456789'
 
@@ -142,7 +143,7 @@ describe('voice transfers', () => {
   }
   function environment(timeoutMs?: number) {
     return {
-      baseUrl: 'https://api.example.test',
+      hosts: oneOrigin('https://api.example.test'),
       credential: {
         type: 'apiKey' as const,
         value: 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',

@@ -38,7 +38,7 @@ export default class Api extends BaseCommand {
 
   static override examples = [
     '<%= config.bin %> api /platform/projects --surface platform',
-    '<%= config.bin %> api /v1/campaigns --surface platform -X POST -f name=Launch -F dryRun=true -F audience[]=vip',
+    '<%= config.bin %> api /platform/projects --surface platform -X POST -f name=Support -f slug=support',
     "<%= config.bin %> api /platform/customers --surface platform --paginate --jq '.data[].id'",
     "<%= config.bin %> api /platform/customers --surface platform --paginate --slurp --jq 'map(.data | length) | add'",
     `<%= config.bin %> api /platform/projects --surface platform --template '{{range .data}}{{.slug}}{{"\\t"}}{{.name}}{{"\\n"}}{{end}}'`,

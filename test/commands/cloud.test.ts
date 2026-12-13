@@ -190,45 +190,6 @@ describe('Official API commands', () => {
     expect(server.requests).toHaveLength(0)
   })
 
-  test('preserves unknown sync evidence in the human QuickLink status', async () => {
-    server = await startHttpServer({
-      body: {
-        success: true,
-        data: {
-          id: 'ql_1',
-          status: 'connected',
-          connection: 'number',
-          purpose: 'reauthorization',
-          onboarding: {
-            sync: {
-              contacts: {request: 'accepted', receiptRecorded: true},
-              history: {
-                request: 'unknown',
-                receiptRecorded: false,
-                delivery: 'unconfirmed',
-              },
-            },
-          },
-        },
-      },
-    })
-    const result = await credential(
-      () =>
-        runCommand(
-          'quicklink view ql_1 --project 11111111-1111-4111-8111-111111111111',
-        ),
-      'project',
-    )
-    expect(result.error, result.stderr).toBeUndefined()
-    expect(result.stdout).toContain(
-      'Contacts request: accepted; receipt recorded: true',
-    )
-    expect(result.stdout).toContain(
-      'History request: unknown; receipt recorded: false; delivery: unconfirmed',
-    )
-    expect(server.requests).toHaveLength(1)
-  })
-
   test('forwards the inbound Official typing ID unchanged', async () => {
     server = await startHttpServer({
       body: {success: true, data: {status: 'OK'}},

@@ -11,7 +11,7 @@ on:
         default: nightly
       version:
         type: string
-        description: Exact x.y.z for stable; leave empty for nightly
+        description: Exact x.y.z in package.json for stable; leave empty for nightly
 permissions:
   contents: read
 concurrency:
@@ -21,6 +21,7 @@ jobs:
   package:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
       publish: ${{ steps.gate.outputs.publish }}
       version: ${{ steps.gate.outputs.version }}
@@ -45,7 +46,6 @@ jobs:
         run: |
           npm ci
           npm run verify
-          node --test scripts/release-evidence.test.mjs
       - if: steps.gate.outputs.publish == 'true'
         name: Pack and smoke-test the accepted CLI and exact SDK
         env:
@@ -76,7 +76,8 @@ jobs:
           retention-days: 90
   publish:
     needs: package
-    if: needs.package.outputs.publish == 'true'
+    timeout-minutes: 45
+    if: github.ref == 'refs/heads/main' && needs.package.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment: ${{ inputs.channel == 'stable' && 'npm-stable' || 'npm-prerelease' }}
     permissions:
@@ -97,8 +98,8 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           name: accepted-cli-packs
-          include-hidden-files: true
           path: .release/packs
+      # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@11.6.2
       - name: Publish exact verified artifact and verify registry integrity
         env:

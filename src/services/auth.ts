@@ -63,6 +63,7 @@ export class AuthService {
   }): Promise<ProfileSummary> {
     assertProfileName(input.profile)
     const apiKey = validateTeamApiKey(input.apiKey.trim())
+    apiRegion(input.region, '--region')
     const config = await this.profiles.load()
     const previous = config.profiles[input.profile]
     const previousAccount = previous?.credential.account
@@ -123,6 +124,7 @@ export class AuthService {
       )
     }
     const projectToken = validateProjectToken(input.projectToken)
+    apiRegion(input.region, '--region')
     const config = await this.profiles.load()
     const previous = config.profiles[input.profile]
     const previousAccount = previous?.credential.account

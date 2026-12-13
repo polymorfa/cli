@@ -14,6 +14,8 @@ Use `polymorfa --help` and `polymorfa <topic> --help` as the installed command a
 3. For resources that may be project- or team-owned, supply `--owner project|team` unless the stored profile fixes the owner.
 4. Supply the exact project context for project-owned resources. Never infer ownership from an ID, credential shape, failed request, or route.
 
+5. Use the region of the Connection. `--region eu|br` beats `POLYMORFA_REGION`, which beats the profile region. The default is `eu`.
+
 Team API keys and exact-project tokens are durable principals. Browser client tokens and listener credentials are not general CLI credentials. Do not print, log, persist in project files, or pass credentials in command arguments.
 
 Voice Automation commands (`polymorfa voice audio`, `polymorfa voice credential`) are a beta for enrolled teams; `voice_not_enabled` (exit 6) means the team is not enrolled and `gate_limit_reached` (exit 7) means a voice limit is reached, so do not retry either. Pass a provider key to `polymorfa voice credential add` only through standard input or the environment variable named by `--key-env`, never as an argument.
@@ -35,7 +37,7 @@ Use `--json` when another program consumes the result. Treat `schemaVersion`, `c
 1. Validate input locally before calling the API.
 2. Pass a stable `--idempotency-key` when a workflow may retry.
 3. Use `--yes` only after the exact target has been resolved and displayed or recorded.
-4. Never interpret a returned operation ID as completion. The CLI cannot poll operations; inspect the affected resource, such as the webhook delivery, to confirm the outcome.
+4. Never interpret a returned operation ID as completion. Follow it with `polymorfa operation wait`, or inspect the affected resource.
 5. A local timeout or interruption must not cancel remote work unless an explicit cancel command is issued.
 
 When a command fails, preserve the symbolic error condition and stderr envelope. Do not reduce failures to an exit code alone.

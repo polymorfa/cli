@@ -100,7 +100,7 @@ export async function viewContactBusinessProfile(
         status: response.metadata.status,
       },
     )
-  return result(profile as BusinessProfileView, response.metadata)
+  return result(profile, response.metadata)
 }
 
 export async function viewContactBlocklist(

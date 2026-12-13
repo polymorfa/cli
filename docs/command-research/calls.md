@@ -85,8 +85,7 @@ calls
 
 `sip-trunk endpoint` reads the regional addresses with `sipTrunks.endpoint`.
 The response has `eu` and `br` keys, each a hosted or `sip_not_hosted` address.
-The pinned SDK still types the response as one address, so the CLI treats it
-as unknown and checks both regions before printing. A malformed region fails
+The CLI checks both regions before printing. A malformed region fails
 the whole lookup instead of printing a partial address. The human output of
 `sip-trunk create` and `sip-trunk rotate-credentials` prints the one-time
 credentials before looking up these addresses. That optional lookup has a

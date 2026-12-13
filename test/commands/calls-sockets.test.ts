@@ -241,7 +241,7 @@ describe('calls watch and media', () => {
     expect(exitCode(missing.error)).toBe(2)
     expect(missing.stderr).toContain('requires --connection')
     expect(exitCode(insecure.error)).toBe(2)
-    expect(insecure.stderr).toContain('HTTPS POLYMORFA_BASE_URL')
+    expect(insecure.stderr).toContain('POLYMORFA_BASE_URL must use HTTPS')
     expect(server.sockets).toHaveLength(0)
   })
 
@@ -256,7 +256,7 @@ describe('calls watch and media', () => {
 
     const summary = await watchCalls(
       {
-        baseUrl: server.baseUrl,
+        messagingBaseUrl: server.baseUrl,
         credential: {type: 'apiKey', value: API_KEY},
         connection: 'support',
         signal: controller.signal,
@@ -283,7 +283,7 @@ describe('calls watch and media', () => {
 
     const summary = await watchCalls(
       {
-        baseUrl,
+        messagingBaseUrl: baseUrl,
         credential: {type: 'apiKey', value: API_KEY},
         connection: 'support',
         signal: controller.signal,
@@ -429,7 +429,7 @@ describe('calls watch and media', () => {
 
     const summary = await bridgeCallMedia(
       {
-        baseUrl: server.baseUrl,
+        messagingBaseUrl: server.baseUrl,
         credential: {type: 'apiKey', value: API_KEY},
         output: () => undefined,
         place: '+15550100',
@@ -472,7 +472,7 @@ describe('calls watch and media', () => {
 
     const summary = await bridgeCallMedia(
       {
-        baseUrl: server.baseUrl,
+        messagingBaseUrl: server.baseUrl,
         credential: {type: 'apiKey', value: API_KEY},
         output: () => undefined,
         place: '+15550100',
@@ -525,7 +525,7 @@ describe('calls watch and media', () => {
 
     const outcome = bridgeCallMedia(
       {
-        baseUrl: server.baseUrl,
+        messagingBaseUrl: server.baseUrl,
         credential: {type: 'apiKey', value: API_KEY},
         output: () => undefined,
         place: '+15550100',
@@ -718,7 +718,7 @@ describe('calls watch and media', () => {
 
     const summary = await bridgeCallMedia(
       {
-        baseUrl: server.baseUrl,
+        messagingBaseUrl: server.baseUrl,
         credential: {type: 'apiKey', value: API_KEY},
         exclusive: true,
         output: () => undefined,
@@ -972,7 +972,7 @@ describe('calls watch and media', () => {
 
     const summary = await bridgeCallMedia(
       {
-        baseUrl: server.baseUrl,
+        messagingBaseUrl: server.baseUrl,
         credential: {type: 'apiKey', value: API_KEY},
         input: Readable.from([pcm(16_000)]),
         output: () => undefined,

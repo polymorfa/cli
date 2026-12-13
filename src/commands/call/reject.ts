@@ -41,6 +41,6 @@ export default class CallReject extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(result, renderCallRejection(result.data), flags)
+    this.writeValue(result, renderCallRejection(), flags)
   }
 }

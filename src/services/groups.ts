@@ -1,6 +1,7 @@
 import {
   PolymorfaConfigurationError,
   type Group,
+  type GroupCapabilities,
   type GroupMemberAddMode,
   type GroupParticipant,
   type MessagingClient,
@@ -261,32 +262,12 @@ function result<T>(data: T, metadata: ResponseMetadata): ResourceResult<T> {
   }
 }
 
-/** Wire contract shared with the SDK's GroupCapabilities type. Raw request is
- * supported by the pinned SDK; this command needs no unpublished dependency. */
-export interface GroupCapabilities {
-  readonly status: 'synced' | 'unknown'
-  readonly syncedAt: string | null
-  readonly checkedAt: string | null
-  readonly capabilities: readonly {
-    readonly key: string
-    readonly kind: 'feature'
-    readonly unit: null
-    readonly value: boolean | null
-    readonly source: 'server' | 'client_default' | null
-  }[]
-}
 export async function getGroupCapabilities(
   client: MessagingClient,
   connection: string,
   group: string,
 ): Promise<ResourceResult<GroupCapabilities>> {
-  const response = await client.raw.request<{
-    success: true
-    data: GroupCapabilities
-  }>({
-    method: 'GET',
-    path: `/messaging/${encodeURIComponent(connection)}/groups/${encodeURIComponent(group)}/capabilities`,
-  })
+  const response = await client.groups.getCapabilities(connection, group)
   return result(response.data.data, response.metadata)
 }
 export function renderGroupCapabilities(view: GroupCapabilities): string {

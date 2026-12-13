@@ -10,7 +10,9 @@ import {
   type SipTrunkCreated,
   type SipTrunkCredentials,
   type SipEndpoint,
+  type SipEndpointRegion,
   type SipEndpointTransport,
+  type SipRegionalEndpoints,
   type SipTrunkDeleted,
 } from '@polymorfa/sdk'
 
@@ -129,25 +131,13 @@ export type {
   SipEndpoint,
   SipEndpointHosted,
   SipEndpointNotHosted,
+  SipEndpointRegion,
   SipEndpointRtp,
   SipEndpointTransport,
+  SipRegionalEndpoints,
 } from '@polymorfa/sdk'
 
 export type SipEndpointTransportName = SipEndpointTransport['transport']
-
-/** The Connection regions that have their own SIP address. */
-export type SipEndpointRegion = 'eu' | 'br'
-
-/**
- * The SIP address of each Connection region, from `GET /platform/sip/endpoint`.
- * `eu` serves Connections assigned to the EU region and `br` Connections
- * assigned to the Brazil region. Each region is `hosted` or `sip_not_hosted`
- * on its own.
- */
-export interface SipRegionalEndpoints {
-  readonly eu: SipEndpoint
-  readonly br: SipEndpoint
-}
 
 /** Human output lists the regions in this order, under these headings. */
 const SIP_ENDPOINT_REGIONS: readonly {
@@ -168,8 +158,6 @@ export async function getSipEndpoints(
   client: PlatformClient,
   options: RequestOptions = {},
 ): Promise<SipTrunkResult<SipRegionalEndpoints>> {
-  // The pinned SDK still types this response as one address, so the CLI
-  // decodes the regional shape itself.
   const response = await client.sipTrunks.endpoint(options)
   const data: unknown = response.data
   return result(

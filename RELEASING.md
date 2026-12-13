@@ -1,44 +1,72 @@
-# CLI releases from main
+# Releasing the CLI
 
-All CLI PRs target `main`. The preserved `dev` branch is no longer a publication
-trigger. The daily nightly runs at 02:30 UTC and uses npm's `dev` tag. Stable
-releases require an explicit `x.y.z` and the protected `npm-stable` environment.
-The workflow remains `publish-dev.yml` to preserve its publisher identity.
+Releases run from `main` with `.github/workflows/publish-dev.yml`. npm trusts
+that file name, so do not rename it.
 
-The SDK publishes first. A CLI build selects an exact SDK version from the
-matching package channel, downloads its registry artifact and verifies its
-integrity. Its embedded contract receipt must prove matching staging acceptance
-for a nightly or production acceptance for stable. Missing SDK provenance,
-failed scenarios, different source/spec/environment or an unavailable SDK block
-publication. Nightly timestamps never advance `Polymorfa-Version`.
+| Channel   | Trigger                     | Version                 | npm tag  | GitHub environment |
+| --------- | --------------------------- | ----------------------- | -------- | ------------------ |
+| `nightly` | 02:30 UTC, or a manual run  | `x.y.z-dev.<timestamp>` | `dev`    | `npm-prerelease`   |
+| `stable`  | A manual run with a version | `x.y.z`                 | `latest` | `npm-stable`       |
 
-Source-only PR checks may build the exact SDK revision pinned in
-`contracts/connections.json`. Both hosted operating systems validate its clean
-source, API producer and raw spec hashes before packing and installing it for
-CLI checks. The `source-sdk-ci-artifact` receipt is a local build receipt. The
-publisher still selects and validates a registry SDK with matching environment
-acceptance; source-only CI does not replace any publication check.
+The SDK publishes first. A release uses one exact `@polymorfa/sdk` version from
+npm and stops when any of these fails:
 
-The build pins that exact SDK version in its disposable manifest and lockfile,
-runs verification, then writes the package version. The packed CLI is installed
-into a clean consumer and its `version --json` output must match both versions.
-The tarball includes `dist/release-contract.json` binding CLI, SDK and API
-revisions. A repeated version must have matching registry integrity. An
-unchanged CLI source plus the same exact SDK skips the next nightly.
+- `contracts/connections.json` still pins unpublished SDK source.
+- The SDK version is not on npm. Stable needs the exact `publishedVersion` in
+  that file. Nightly uses the SDK `dev` tag.
+- The SDK package has no release record, or its record does not show matching
+  API acceptance: production for stable, staging for nightly.
+- The accepted API commit or either API description differs from the pin.
+- `npm run verify` fails, or the packed CLI reports other versions after a clean
+  install.
 
-Publication emits feature-to-ticket stage receipts for a later Linear bot. A
-successful nightly does not mean production availability or authorize closing
-feature tickets. Feature definitions remain in Notion; engineering issues stay
-in Linear. The monorepo feature registry owns their links.
+The package contains `dist/release-contract.json`, which records the CLI, SDK
+and API revisions.
 
-Keep the existing `npm-prerelease` credentials/trusted publishing and configure
-`npm-stable` for approved main releases. The private CLI repository retains
-`provenance: false` for npm's public source attestation; the embedded acceptance
-receipt still supplies contract evidence. Use the existing token fallback when
-trusted publishing is unavailable. Do not expose source credentials in packages.
+## Before the first release
 
-Run `npm ci`, `npm run verify`, `node --test scripts/release-evidence.test.mjs`
-and Actionlint before merge. These checks prove local packaging behavior; hosted
-acceptance and npm publication remain separate gates. Roll back an affected
-channel to a previously verified CLI and SDK pair through an authorized release
-operation. Never replace a published version.
+An npm owner sets up trusted publishing for `@polymorfa/cli` once for each
+environment: repository `polymorfa/cli`, workflow `publish-dev.yml`,
+environment `npm-prerelease`, and the same with `npm-stable`. The workflow uses
+`NPM_TOKEN` only when that secret exists.
+
+## Release a stable version
+
+1. Publish the matching stable `@polymorfa/sdk` from its repository.
+2. On a branch, run `npm run release:pin-sdk -- 0.1.0` with the SDK version.
+   This updates `package.json`, the lockfile and `contracts/connections.json`.
+3. Check that `package.json` has the CLI version you want, with or without a
+   `-dev` suffix. Update `CHANGELOG.md`, run `npm run docs:reference` and
+   `npm run verify`, and merge to `main`.
+4. Run **Publish accepted CLI packages** on `main` with channel `stable` and
+   that version. Approve the `npm-stable` deployment.
+5. Check `npm view @polymorfa/cli dist-tags` and install the package in an empty
+   directory.
+6. Raise the version in `package.json`, so later nightlies sort after the
+   release.
+
+npm can take minutes to serve an upload. The job waits up to 10 minutes. If it
+still fails there, re-run the failed job: it finds the uploaded version, compares
+its contents and continues without a second upload. Never reuse a version for
+different contents.
+
+## Build against unpublished SDK source
+
+While `contracts/connections.json` has `releaseStatus` `source-only`, CI checks
+out the pinned SDK commit, compares its API descriptions with the pin, builds it
+and installs it before `npm run verify`. Locally:
+
+```shell
+git clone https://github.com/polymorfa/sdks .sdk-source/repo
+git -C .sdk-source/repo checkout "$(node -p "require('./contracts/connections.json').sdk.sourceCommit")"
+(cd .sdk-source/repo && npm ci --ignore-scripts)
+npm run ci:sdk-source -- --sdk-root .sdk-source/repo
+```
+
+A source build never replaces a publication check.
+
+## Roll back
+
+Move the npm tag to a version that worked, with an authorized npm owner account:
+`npm dist-tag add @polymorfa/cli@<version> latest`. Published versions cannot be
+replaced.
