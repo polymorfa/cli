@@ -27,6 +27,7 @@ First stable release. It needs Node.js 22 or later and uses `@polymorfa/sdk`
 
 ### Added
 
+- An install script for macOS and Linux that needs no Node.js. See the README.
 - `--region eu|br`, `POLYMORFA_REGION` and a saved profile region. Save one with
   `auth login --region` or `auth use --region`.
 - `POLYMORFA_PLATFORM_BASE_URL` and `POLYMORFA_MESSAGING_BASE_URL` replace one

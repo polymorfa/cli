@@ -50,6 +50,14 @@ still fails there, re-run the failed job: it finds the uploaded version, compare
 its contents and continues without a second upload. Never reuse a version for
 different contents.
 
+## The install script
+
+`install.sh` runs from `main`, so a merged change reaches people at once. It
+installs the npm `latest` tag and needs no change for a new release. To update
+its Node.js, change `NODE_VERSION` and the four checksums from
+`https://nodejs.org/dist/v<version>/SHASUMS256.txt`. CI installs, updates and
+removes the CLI with it on macOS and Linux.
+
 ## Build against unpublished SDK source
 
 While `contracts/connections.json` has `releaseStatus` `source-only`, CI checks

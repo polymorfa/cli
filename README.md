@@ -9,7 +9,23 @@ webhooks from your terminal.
 
 ## Install
 
-You need Node.js 22 or later.
+On macOS or Linux:
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/polymorfa/cli/main/install.sh | bash
+```
+
+The script needs no Node.js and no `sudo`. It puts the CLI and its own copy of
+Node.js in `~/.local/share/polymorfa-cli` and the `polymorfa` command in
+`~/.local/bin`, and adds that folder to your PATH. Run it again to update. To
+choose a version, or to remove the CLI:
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/polymorfa/cli/main/install.sh | bash -s -- --version 0.1.0
+curl -fsSL https://raw.githubusercontent.com/polymorfa/cli/main/install.sh | bash -s -- --uninstall
+```
+
+On Windows or Alpine Linux, or if you have Node.js 22 or later, use npm:
 
 ```shell
 npm install -g @polymorfa/cli
