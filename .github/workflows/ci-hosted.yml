@@ -48,37 +48,51 @@ jobs:
         run: npm run ci:sdk-source -- --sdk-root .sdk-source/repo
       - run: npm run verify
 
-  install-script:
-    name: Install script (${{ matrix.os }})
+  standalone:
+    name: Standalone program (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
+        include:
+          - {name: linux-x64, os: ubuntu-latest}
+          - {name: linux-arm64, os: ubuntu-24.04-arm}
+          - {name: darwin-arm64, os: macos-latest}
+          - {name: darwin-x64, os: macos-15-intel}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: runner.os == 'Linux'
-        run: shellcheck install.sh
-      # Installs the version npm serves, with the system bash and no Node.js on PATH.
-      - name: Install, update and remove
-        shell: /bin/bash -euo pipefail {0}
-        run: |
-          export HOME="$RUNNER_TEMP/home with space" PATH=/usr/bin:/bin:/usr/sbin:/sbin SHELL=/bin/bash
-          mkdir "$HOME"
-          /bin/bash < install.sh
-          "$HOME/.local/bin/polymorfa" --version
-          /bin/bash < install.sh
-          test "$(cat "$HOME"/.bash* | grep -c 'local/bin')" = 1
-          if /bin/bash -s -- --version 0.0.0-missing < install.sh; then exit 1; fi
-          "$HOME/.local/bin/polymorfa" --version
-          /bin/bash -s -- --uninstall < install.sh
-          test ! -e "$HOME/.local/bin/polymorfa"
-          test ! -e "$HOME/.local/share/polymorfa-cli"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - run: npm ci --ignore-scripts
+      - id: source-sdk
+        run: node scripts/source-sdk.mjs --github-output
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.source-sdk.outputs.source_only == 'true'
+        with:
+          repository: polymorfa/sdks
+          ref: ${{ steps.source-sdk.outputs.ref }}
+          path: .sdk-source/repo
+          persist-credentials: false
+      - if: steps.source-sdk.outputs.source_only == 'true'
+        run: npm ci --ignore-scripts
+        working-directory: .sdk-source/repo
+      - if: steps.source-sdk.outputs.source_only == 'true'
+        run: npm run ci:sdk-source -- --sdk-root .sdk-source/repo
+      - run: npm run build
+      - run: npm run build:standalone
+      - run: npm run test:standalone
+      - if: runner.os == 'Linux' && runner.arch == 'X64'
+        run: shellcheck install.sh scripts/install.test.sh
+      # The system bash, and no Node.js or Bun on PATH.
+      - run: /bin/bash scripts/install.test.sh .standalone/bin
 
   windows-agent-process:
     name: Windows agent process lifecycle

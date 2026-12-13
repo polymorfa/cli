@@ -322,7 +322,10 @@ function send(
         path: `${destination.url.pathname}${destination.url.search}`,
         port: destination.url.port || undefined,
         rejectUnauthorized: !(input.skipVerify && destination.loopback),
-        servername: hostname(destination.url),
+        // TLS server names are DNS names only, never IP addresses.
+        ...(isIP(hostname(destination.url)) === 0
+          ? {servername: hostname(destination.url)}
+          : {}),
         signal: input.signal,
         timeout: 10_000,
       },

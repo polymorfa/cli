@@ -145,11 +145,16 @@ describe('event stream', () => {
       setImmediate(() => process.emit('SIGINT', 'SIGINT'))
       return false
     })
+    // The blocked line is dropped, so the command ends the process itself.
+    const exit = vi
+      .spyOn(process, 'exit')
+      .mockImplementation(() => undefined as never)
     vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
     await environment(() =>
       EventStream.run(['--owner', 'project', '--project', PROJECT, '--json']),
     )
     expect(output).toHaveBeenCalledTimes(1)
+    expect(exit).toHaveBeenCalledExactlyOnceWith(0)
     expect(sdk.params[0]?.signal).toMatchObject({aborted: true})
   })
 

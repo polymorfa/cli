@@ -3,20 +3,20 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/polymorfa/cli/main/install.sh | bash
 #
-# The CLI and its own copy of Node.js go in ~/.local/share/polymorfa-cli, and the
-# `polymorfa` command in ~/.local/bin. It never uses sudo. Run it again to update.
+# Downloads one program from the GitHub releases of polymorfa/cli. It goes in
+# ~/.local/share/polymorfa-cli, with a link in ~/.local/bin. Node.js is not
+# needed and sudo is never used. Run it again to update.
 
 # Everything is in functions, so a partly downloaded script does nothing.
 set -euo pipefail
 
-NODE_VERSION=24.24.0
 MARKER='# Installed by the Polymorfa CLI installer'
 
 usage() {
   cat <<'USAGE'
 Install the Polymorfa CLI.
 
-  --version VERSION   Install this version or npm tag instead of the latest
+  --version VERSION   Install this version instead of the latest
   --no-modify-path    Do not add the install folder to your shell profile
   --uninstall         Remove the CLI. Saved profiles and credentials stay
   --help              Show this help
@@ -33,7 +33,6 @@ fail() {
 }
 need() { command -v "$1" >/dev/null 2>&1 || fail "$1 is required but not installed."; }
 
-# Sets `platform` and the pinned checksum of its Node.js archive.
 detect_platform() {
   local os arch
   case "$(uname -s)" in
@@ -51,15 +50,9 @@ detect_platform() {
     arch=arm64
   fi
   if [ "$os" = linux ] && [ -n "$(ls /lib/ld-musl-* 2>/dev/null || true)" ]; then
-    fail 'Alpine and other musl systems need their own Node.js. Install Node.js 22 or later and run: npm install -g @polymorfa/cli'
+    fail 'Alpine and other musl systems are not supported by this script. Install Node.js 22 or later and run: npm install -g @polymorfa/cli'
   fi
   platform="$os-$arch"
-  case "$platform" in
-    darwin-arm64) node_sha256=a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14 ;;
-    darwin-x64) node_sha256=584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272 ;;
-    linux-arm64) node_sha256=b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8 ;;
-    linux-x64) node_sha256=dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937 ;;
-  esac
 }
 
 sha256() {
@@ -71,54 +64,51 @@ sha256() {
   fi
 }
 
-install_node() {
-  node_dir="$root/node-v$NODE_VERSION-$platform"
-  [ -x "$node_dir/bin/node" ] && return
-  local name="node-v$NODE_VERSION-$platform" archive="$work/node.tar.gz"
-  local progress=--silent
+# A stalled download stops after a minute and is tried again.
+fetch() { curl -fL --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 "$@"; }
+
+download() {
+  local base archive expected progress=-sS
+  base="${POLYMORFA_INSTALL_BASE_URL:-https://github.com/polymorfa/cli/releases}"
+  if [ "$version" = latest ]; then
+    base="$base/latest/download"
+  else
+    base="$base/download/v$version"
+  fi
+  # The xz file is a third smaller. The tar on macOS always reads it.
+  archive="polymorfa-$platform.tar.gz"
+  if [ "${platform%%-*}" = darwin ] || command -v xz >/dev/null 2>&1; then
+    archive="polymorfa-$platform.tar.xz"
+  fi
+  fetch -sS -o "$work/SHA256SUMS" "$base/SHA256SUMS" 2>"$work/error" || {
+    if grep -q 404 "$work/error"; then
+      if [ "$version" = latest ]; then fail 'no release is available yet.'; fi
+      fail "version $version does not exist. See https://github.com/polymorfa/cli/releases"
+    fi
+    fail "could not reach GitHub. $(tail -n 1 "$work/error")"
+  }
+  expected=$(awk -v file="$archive" '$2 == file { print $1 }' "$work/SHA256SUMS")
+  [ -n "$expected" ] || fail "this release has no program for $platform."
+  say 'Downloading the Polymorfa CLI'
   [ ! -t 2 ] || progress=--progress-bar
-  say "Downloading Node.js $NODE_VERSION (about 50 MB)"
-  # A stalled download stops after a minute and is tried again.
-  curl -fSL "$progress" --retry 3 --connect-timeout 20 --speed-limit 1024 --speed-time 60 -o "$archive" "https://nodejs.org/dist/v$NODE_VERSION/$name.tar.gz" ||
-    fail 'could not download Node.js from nodejs.org. Check your connection and try again.'
-  [ "$(sha256 "$archive")" = "$node_sha256" ] ||
-    fail 'the Node.js download does not match its expected checksum. Nothing was installed.'
-  tar -xzf "$archive" -C "$work"
-  rm -rf "$node_dir"
-  mv "$work/$name" "$node_dir"
-}
-
-install_cli() {
-  say "Installing @polymorfa/cli@$version"
-  mkdir "$work/cli"
-  printf '{"private":true}\n' >"$work/cli/package.json"
-  PATH="$node_dir/bin:$PATH" "$node_dir/bin/node" "$node_dir/lib/node_modules/npm/bin/npm-cli.js" \
-    install --prefix "$work/cli" --global=false --ignore-scripts --omit=dev --no-audit --no-fund \
-    --loglevel=error --no-update-notifier --no-progress "@polymorfa/cli@$version" </dev/null ||
-    fail "could not install @polymorfa/cli@$version from npm."
+  fetch "$progress" -o "$work/$archive" "$base/$archive" || fail 'the download failed. Try again.'
+  [ "$(sha256 "$work/$archive")" = "$expected" ] ||
+    fail 'the download does not match its checksum. Nothing was installed.'
+  mkdir "$work/app"
+  tar -xf "$work/$archive" -C "$work/app"
   # Prove that it starts before it replaces a working version.
-  installed=$("$node_dir/bin/node" "$work/cli/node_modules/@polymorfa/cli/bin/run.js" --version </dev/null) ||
-    fail 'the downloaded CLI does not start. Your current version was not changed.'
-  rm -rf "$root/cli.old"
-  [ ! -e "$root/cli" ] || mv "$root/cli" "$root/cli.old"
-  mv "$work/cli" "$root/cli"
-  rm -rf "$root/cli.old"
+  installed=$("$work/app/polymorfa" --version </dev/null) ||
+    fail 'the downloaded CLI does not start on this computer. Your current version was not changed.'
+  installed=${installed%% *}
 }
 
-write_command() {
-  mkdir -p "$bin"
-  # %q keeps a home folder with spaces or quotes safe.
-  {
-    printf '#!/usr/bin/env bash\n%s\n' "$MARKER"
-    printf 'exec %q %q "$@"\n' "$node_dir/bin/node" "$root/cli/node_modules/@polymorfa/cli/bin/run.js"
-  } >"$work/polymorfa"
-  chmod 755 "$work/polymorfa"
-  mv -f "$work/polymorfa" "$bin/polymorfa"
-  # Node.js versions that earlier installs left behind.
-  local old
-  for old in "$root"/node-v*; do
-    [ "$old" = "$node_dir" ] || rm -rf "$old"
-  done
+replace() {
+  rm -rf "$root.old"
+  [ ! -e "$root" ] || mv "$root" "$root.old"
+  mv "$work/app" "$root"
+  rm -rf "$root.old"
+  ln -s "$root/polymorfa" "$work/link"
+  mv -f "$work/link" "$bin/polymorfa"
 }
 
 add_to_path() {
@@ -150,14 +140,21 @@ add_to_path() {
   say 'Open a new terminal to use polymorfa.'
 }
 
+# True when this script created the command: a link, or a small script from
+# its first version.
+ours() {
+  [ "$(readlink "$bin/polymorfa" 2>/dev/null || true)" = "$root/polymorfa" ] ||
+    { [ ! -L "$bin/polymorfa" ] && grep -qsF "$MARKER" "$bin/polymorfa"; }
+}
+
+exists() { [ -e "$bin/polymorfa" ] || [ -L "$bin/polymorfa" ]; }
+
 uninstall() {
-  [ ! -e "$bin/polymorfa" ] || ours || fail "$bin/polymorfa was not created by this script, so it was not removed."
+  ! exists || ours || fail "$bin/polymorfa was not created by this script, so it was not removed."
   rm -f "$bin/polymorfa"
   rm -rf "$root"
   say 'Removed the Polymorfa CLI. Saved profiles and credentials were kept.'
 }
-
-ours() { grep -qsF "$MARKER" "$bin/polymorfa"; }
 
 main() {
   local action=install
@@ -180,7 +177,8 @@ main() {
     esac
     shift
   done
-  # A version or tag only, never a URL, path or other npm package.
+  version=${version#v}
+  # A version only, never a URL or path.
   case "$version" in
     '' | *[!A-Za-z0-9.-]*) fail "not a version: $version" ;;
   esac
@@ -195,16 +193,14 @@ main() {
   need curl
   need tar
   detect_platform
-  if [ -e "$bin/polymorfa" ] || [ -L "$bin/polymorfa" ]; then
-    ours || fail "$bin/polymorfa already exists and was not created by this script. Remove it and try again."
-  fi
-  mkdir -p "$root"
-  # Inside `root`, so each move is a rename on one disk.
-  work=$(mktemp -d "$root/install.XXXXXX")
+  ! exists || ours ||
+    fail "$bin/polymorfa already exists and was not created by this script. Remove it and try again."
+  mkdir -p "${root%/*}" "$bin"
+  # Beside `root`, so each move is a rename on one disk.
+  work=$(mktemp -d "$root.XXXXXX")
   trap 'rm -rf "$work"' EXIT
-  install_node
-  install_cli
-  write_command
+  download
+  replace
   say "Installed $installed"
   add_to_path
 }

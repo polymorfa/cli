@@ -408,6 +408,8 @@
     "audit:prod": "npm audit --omit=dev",
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "build:browser": "node scripts/gen-browser-registry.mjs && node scripts/build-browser.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "test:standalone": "node --test scripts/standalone.test.mjs",
     "clean": "node scripts/clean-dist.js",
     "ci:sdk-source": "node scripts/source-sdk.mjs",
     "format": "prettier --write .",

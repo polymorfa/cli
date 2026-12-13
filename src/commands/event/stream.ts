@@ -64,6 +64,7 @@ export default class EventStream extends BaseCommand {
     process.stdout.on('error', stdoutClosed)
     let gap: {missedEvents: number} | undefined
     let delivered = 0
+    let outputPending = false
     let lastCursor: string | undefined = flags.from
     try {
       const stream = connection.client.events.stream({
@@ -99,12 +100,15 @@ export default class EventStream extends BaseCommand {
         delivered += 1
         lastCursor = item.cursor
         if (json)
-          await writeStdout(
+          outputPending = !(await writeStdout(
             `${JSON.stringify(jsonLine(item))}\n`,
             controller.signal,
-          )
+          ))
         else if (!quiet)
-          await writeStdout(`${humanLine(item)}\n`, controller.signal)
+          outputPending = !(await writeStdout(
+            `${humanLine(item)}\n`,
+            controller.signal,
+          ))
         if (controller.signal.aborted) break
         if (
           flags['max-events'] !== undefined &&
@@ -123,7 +127,7 @@ export default class EventStream extends BaseCommand {
       // stdout.destroy() also leaves that write alive. After closing the
       // iterator and removing listeners, discard the cancelled output so an
       // unread pipe cannot keep an interrupted command running indefinitely.
-      if (interrupted && process.stdout.writableNeedDrain) process.exit(0)
+      if (interrupted && outputPending) process.exit(0)
     }
     if (gap !== undefined && flags['on-gap'] === 'stop') {
       throw new CliConditionError(
@@ -137,17 +141,22 @@ export default class EventStream extends BaseCommand {
 /**
  * Waits for stdout to accept each line so a slow consumer pauses the stream
  * instead of growing the process's output buffer without bound. An abort
- * (Ctrl-C, SIGTERM or a closed stdout pipe) ends the wait.
+ * (Ctrl-C, SIGTERM or a closed stdout pipe) ends the wait. Returns whether
+ * stdout accepted the line.
  */
-async function writeStdout(value: string, signal: AbortSignal): Promise<void> {
-  if (process.stdout.write(value)) return
+async function writeStdout(
+  value: string,
+  signal: AbortSignal,
+): Promise<boolean> {
+  if (process.stdout.write(value)) return true
   try {
     // SIGINT/SIGTERM abort the controller; stop waiting so the command exits
     // even when the consumer never drains stdout.
     await once(process.stdout, 'drain', {signal})
+    return true
   } catch (error) {
-    if (isClosedPipe(error)) return
-    if (signal.aborted) return
+    if (isClosedPipe(error)) return false
+    if (signal.aborted) return false
     throw error
   }
 }

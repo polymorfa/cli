@@ -50,7 +50,10 @@ export async function runDoctor(
   deps: DoctorDependencies,
 ): Promise<DoctorReport> {
   const checks: DoctorCheck[] = [
-    nodeCheck(deps.nodeVersion ?? process.versions.node),
+    // The standalone program brings its own runtime, so Node.js does not matter.
+    process.versions.bun !== undefined && deps.nodeVersion === undefined
+      ? {name: 'node', status: 'ok', detail: 'Built in; Node.js is not needed.'}
+      : nodeCheck(deps.nodeVersion ?? process.versions.node),
   ]
 
   let config: ProfileConfig | undefined
