@@ -336,8 +336,10 @@ export class AccountDeviceAuthService {
     for (;;) {
       await approve.wait(approval.intervalSeconds * 1000, signal)
       // A fresh token each round: an approval can outlive the one it began with.
-      const status = await binding.api
-        .approvalStatus(await this.jwt(binding, signal), approval.id, signal)
+      // Neither a token refresh nor a status read changes anything, so an
+      // outage during either is waited out while the approval is open.
+      const status = await this.jwt(binding, signal)
+        .then((jwt) => binding.api.approvalStatus(jwt, approval.id, signal))
         .catch((error: unknown) => {
           if (
             error instanceof AccountDeviceError &&

@@ -2,6 +2,7 @@ import {captureOutput} from '@oclif/test'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import type {AccountDeviceAuthService} from '../../src/account-device/service.js'
+import {AccountDeviceError} from '../../src/account-device/transport.js'
 import AccountLogin from '../../src/commands/account/login.js'
 import AccountTokenCreate from '../../src/commands/account/token/create.js'
 import {CONFIG, serviceFixture} from './service-fixture.js'
@@ -94,6 +95,24 @@ describe('account token create', () => {
       label: 'Support bot',
     })
     expect(context.waits).toEqual([3000, 3000])
+  })
+
+  it('keeps waiting when the sign-in cannot be refreshed for a moment', async () => {
+    const service = fixture.service as unknown as {
+      jwt: (...values: unknown[]) => Promise<unknown>
+    }
+    const refresh = service.jwt.bind(service)
+    let calls = 0
+    vi.spyOn(service, 'jwt').mockImplementation((...values) =>
+      // The first call sends the request and the second is the first poll.
+      ++calls === 2
+        ? Promise.reject(new AccountDeviceError('authority_unavailable'))
+        : refresh(...values),
+    )
+    const result = await create('--json')
+    expect(result.error, result.stderr).toBeUndefined()
+    expect(context.waits).toEqual([3000, 3000, 3000])
+    expect(mints()).toHaveLength(2)
   })
 
   it.each([
