@@ -17,11 +17,17 @@ sums "$work/site/download/v0.0.1"
 python3 -u -m http.server 0 --bind 127.0.0.1 --directory "$work/site" >"$work/log" 2>&1 &
 server=$!
 port=''
-for _ in $(seq 100); do
+# Python looks up the host name first, which can take many seconds on macOS.
+for _ in $(seq 600); do
   port=$(sed -n 's/.* port \([0-9]*\).*/\1/p' "$work/log" | head -n 1)
   [ -z "$port" ] || break
   sleep 0.1
 done
+if [ -z "$port" ]; then
+  echo 'The test server did not start'
+  cat "$work/log"
+  exit 1
+fi
 
 home="$work/home with space"
 mkdir "$home"
