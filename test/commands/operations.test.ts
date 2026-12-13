@@ -231,7 +231,7 @@ describe('operation commands', () => {
         '--owner',
         'team',
         '--timeout',
-        '1',
+        '4',
         '--json',
       ]),
     ).catch((caught: unknown) => caught)
