@@ -58,8 +58,8 @@ Set only one. Two credentials fail with exit code 2.
 
 ## Choose a region
 
-Each Connection lives in one region, `eu` or `br`. Commands that read or change
-its messages and calls must use that region. The default is `eu`.
+Each Connection lives in one region, `eu` or `br`. Commands that act
+on a Connection must use its region. The default is `eu`.
 
 ```shell
 polymorfa message send text --region br --connection CONNECTION_ID --to +15550100002 --body "Hello"
