@@ -8,18 +8,39 @@ const MAX_BODY = 1024 * 1024
 export class AccountDeviceError extends Error {
   constructor(
     readonly code:
+      | 'approval_declined'
+      | 'approval_expired'
+      | 'approval_rate_limited'
       | 'authority_unavailable'
+      | 'invalid_request'
       | 'invalid_response'
       | 'login_required'
-      | 'refused',
+      | 'outcome_unknown'
+      | 'project_unavailable'
+      | 'refused'
+      | 'team_deletion_scheduled',
   ) {
     super(
       {
+        approval_declined:
+          'The request was declined in the Console. No token was created.',
+        approval_expired:
+          'The approval expired or was already used. Run the command again for a new link.',
+        approval_rate_limited:
+          'Too many approval requests. Try again in 15 minutes.',
         authority_unavailable:
           'Account access could not be checked. Try again shortly.',
+        invalid_request:
+          'The API refused these token settings. Check the scopes, label and expiry.',
         invalid_response: 'The account server returned an invalid response.',
         login_required: 'This account session requires browser sign-in.',
+        outcome_unknown:
+          'The request was approved, but its result was not received. Check the project’s API keys in the Console and revoke any token you do not recognize before you run this again.',
+        project_unavailable:
+          'Project not found, or your role cannot create tokens in it.',
         refused: 'This account operation was refused.',
+        team_deletion_scheduled:
+          'This team is scheduled for deletion, so it cannot be changed.',
       }[code],
     )
     this.name = 'AccountDeviceError'
@@ -62,6 +83,35 @@ export interface AccountDeviceProject {
   readonly role: 'admin' | 'member' | 'owner'
 }
 
+export interface AccountDeviceTokenRequest {
+  readonly teamId: string
+  readonly projectId: string
+  readonly scopes: readonly string[]
+  readonly ownerType: 'service_account' | 'user'
+  readonly label?: string
+  readonly lifetimeDays?: number
+}
+
+/** A request the signed-in person must approve in the Console first. */
+export interface AccountDeviceApproval {
+  readonly id: string
+  readonly url: string
+  readonly expiresAtMs: number
+  readonly intervalSeconds: number
+}
+
+export type AccountDeviceTokenResult =
+  | {
+      readonly kind: 'approvalRequired'
+      readonly approval: AccountDeviceApproval
+    }
+  | {
+      readonly kind: 'created'
+      readonly token: string
+      readonly last4: string
+      readonly tokenId: string
+    }
+
 export interface AccountDeviceJwt extends AccountDeviceIdentity {
   readonly issuer: string
 }
@@ -70,7 +120,11 @@ export interface AccountDeviceJwt extends AccountDeviceIdentity {
 // JSON object. A saved profile contains a keyring reference, never this token.
 const verifiedTokens = new WeakMap<AccountDeviceJwt, string>()
 
-type Path =
+type ResourcePath =
+  | `/api/account/device/approvals/${string}`
+  | `/api/account/device/projects/${string}/tokens`
+type Path = FixedPath | ResourcePath
+type FixedPath =
   | '/api/auth/device/code'
   | '/api/auth/device/token'
   | '/api/auth/get-session'
@@ -79,6 +133,12 @@ type Path =
   | '/api/auth/jwks'
   | '/api/account/device/teams'
   | '/api/account/device/projects'
+
+const ID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+const RESOURCE_PATHS: readonly (readonly [RegExp, 'GET' | 'POST'])[] = [
+  [new RegExp(`^/api/account/device/approvals/${ID}$`), 'GET'],
+  [new RegExp(`^/api/account/device/projects/${ID}/tokens$`), 'POST'],
+]
 
 export class AccountDeviceApi {
   readonly #configuration: AccountDeviceConfiguration
@@ -300,6 +360,136 @@ export class AccountDeviceApi {
     }
   }
 
+  /**
+   * Asks for a project token. The first request only opens an approval for
+   * exactly these settings. The same request with the approved ID creates it.
+   */
+  async createProjectToken(
+    jwt: AccountDeviceJwt,
+    request: AccountDeviceTokenRequest,
+    approvalId?: string,
+    signal?: AbortSignal,
+  ): Promise<AccountDeviceTokenResult> {
+    const token = this.#token(jwt)
+    const query = new URLSearchParams({teamId: uuid(request.teamId)})
+    const path = `/api/account/device/projects/${uuid(request.projectId)}/tokens`
+    const approved = approvalId === undefined ? undefined : uuid(approvalId)
+    if (signal?.aborted) throw new AccountDeviceError('refused')
+    try {
+      const response = await this.#send(
+        path as ResourcePath,
+        'POST',
+        token,
+        {
+          scopes: request.scopes,
+          ownerType: request.ownerType,
+          ...(request.label === undefined ? {} : {label: request.label}),
+          ...(request.lifetimeDays === undefined
+            ? {}
+            : {lifetimeDays: request.lifetimeDays}),
+        },
+        query,
+        signal,
+        approved,
+      )
+      const code = object(response.value) ? response.value.code : undefined
+      if (
+        response.status === 403 &&
+        code === 'step_up_required' &&
+        approved === undefined
+      )
+        return {kind: 'approvalRequired', approval: this.#approval(response)}
+      if (response.status === 403)
+        throw new AccountDeviceError(
+          code === 'approval_invalid' ? 'approval_expired' : 'refused',
+        )
+      if (response.status === 400)
+        throw new AccountDeviceError('invalid_request')
+      if (response.status === 404)
+        throw new AccountDeviceError('project_unavailable')
+      if (response.status === 429)
+        throw new AccountDeviceError('approval_rate_limited')
+      if (response.status === 409)
+        throw new AccountDeviceError('team_deletion_scheduled')
+      const value = success(response)
+      const created = secret(value.token)
+      if (
+        !created.startsWith('pmfa_pt_') ||
+        !text(value.last4) ||
+        !text(value.metadataId)
+      )
+        throw new AccountDeviceError('invalid_response')
+      return {
+        kind: 'created',
+        token: created,
+        last4: value.last4,
+        tokenId: value.metadataId,
+      }
+    } catch (error) {
+      // Once an approval is spent, a lost or unreadable answer can hide a token
+      // that exists. Never report that as a plain failure.
+      if (
+        approved !== undefined &&
+        (!(error instanceof AccountDeviceError) ||
+          error.code === 'authority_unavailable' ||
+          error.code === 'invalid_response' ||
+          signal?.aborted)
+      )
+        throw new AccountDeviceError('outcome_unknown')
+      throw error
+    }
+  }
+
+  async approvalStatus(
+    jwt: AccountDeviceJwt,
+    approvalId: string,
+    signal?: AbortSignal,
+  ): Promise<'approved' | 'declined' | 'expired' | 'pending'> {
+    const id = uuid(approvalId)
+    const response = await this.#send(
+      `/api/account/device/approvals/${id}`,
+      'GET',
+      this.#token(jwt),
+      undefined,
+      undefined,
+      signal,
+    )
+    if (response.status === 404) return 'expired'
+    const {approval} = success(response)
+    if (!object(approval) || approval.id !== id)
+      throw new AccountDeviceError('invalid_response')
+    if (approval.status === 'pending' || approval.status === 'approved')
+      return approval.status
+    if (approval.status === 'denied') return 'declined'
+    if (approval.status === 'expired' || approval.status === 'used')
+      return 'expired'
+    throw new AccountDeviceError('invalid_response')
+  }
+
+  #approval(response: {value: unknown}): AccountDeviceApproval {
+    const approval = object(response.value) ? response.value.approval : null
+    if (
+      !object(approval) ||
+      typeof approval.id !== 'string' ||
+      !UUID.test(approval.id) ||
+      // The person is sent here to approve, so only this exact page is accepted.
+      approval.url !==
+        `${this.configuration.consoleOrigin}/verify/${approval.id}` ||
+      !integer(approval.interval, 1, 60) ||
+      typeof approval.expiresAt !== 'string'
+    )
+      throw new AccountDeviceError('invalid_response')
+    const expiresAtMs = Date.parse(approval.expiresAt)
+    if (!Number.isFinite(expiresAtMs))
+      throw new AccountDeviceError('invalid_response')
+    return {
+      id: approval.id,
+      url: approval.url,
+      expiresAtMs,
+      intervalSeconds: approval.interval,
+    }
+  }
+
   async signOut(sessionToken: string, signal?: AbortSignal): Promise<void> {
     const value = success(
       await this.#send(
@@ -329,12 +519,13 @@ export class AccountDeviceApi {
     path: Path,
     method: 'GET' | 'POST',
     token?: string,
-    body?: Record<string, string>,
+    body?: Record<string, unknown>,
     query?: URLSearchParams,
     signal?: AbortSignal,
+    approvalId?: string,
   ) {
     if (signal?.aborted) throw new AccountDeviceError('refused')
-    const allowed: Readonly<Record<Path, 'GET' | 'POST'>> = {
+    const allowed: Readonly<Record<FixedPath, 'GET' | 'POST'>> = {
       '/api/auth/device/code': 'POST',
       '/api/auth/device/token': 'POST',
       '/api/auth/get-session': 'GET',
@@ -344,13 +535,16 @@ export class AccountDeviceApi {
       '/api/account/device/teams': 'GET',
       '/api/account/device/projects': 'GET',
     }
-    if (!Object.hasOwn(allowed, path) || allowed[path] !== method)
-      throw new AccountDeviceError('refused')
+    const expected = Object.hasOwn(allowed, path)
+      ? allowed[path as FixedPath]
+      : RESOURCE_PATHS.find(([pattern]) => pattern.test(path))?.[1]
+    if (expected !== method) throw new AccountDeviceError('refused')
     const url = new URL(path, this.configuration.issuer)
     if (query) url.search = query.toString()
     const headers: Record<string, string> = {accept: 'application/json'}
     if (token) headers.authorization = `Bearer ${token}`
     if (body) headers['content-type'] = 'application/json'
+    if (approvalId) headers['polymorfa-step-up'] = approvalId
     let response: Response
     try {
       response = await this.#request(url, {

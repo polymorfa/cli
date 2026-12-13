@@ -49,6 +49,9 @@
       "account": {
         "description": "Sign in with browser approval and inspect allowed account resources."
       },
+      "account:token": {
+        "description": "Create project tokens that you approve in the Console."
+      },
       "audience": {
         "description": "Manage campaign audiences and their members."
       },

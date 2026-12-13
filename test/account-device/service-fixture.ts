@@ -99,6 +99,12 @@ export async function serviceFixture() {
   const calls: {path: string; headers: Headers; body: unknown}[] = []
   const revoked: string[] = []
   const polling: ('pending' | 'slowDown')[] = []
+  const approval = {
+    id: '33333333-3333-4333-8333-333333333333',
+    statuses: ['pending', 'approved'] as string[],
+    url: undefined as string | undefined,
+    mint: undefined as (() => Response) | undefined,
+  }
   let count = 0,
     clock = 0
   let pollBarrier: ReturnType<typeof deferred<void>> | undefined
@@ -194,6 +200,38 @@ export async function serviceFixture() {
       const sid = jwts.get(token)
       if (!sid || ![...sessions.values()].some((session) => session.id === sid))
         return json({error: 'revoked'}, 401)
+      if (url.pathname.endsWith('/tokens')) {
+        if (headers.has('polymorfa-step-up'))
+          return approval.mint
+            ? approval.mint()
+            : json({
+                token: 'pmfa_pt_synthetic-project-token',
+                last4: 'oken',
+                metadataId: '44444444-4444-4444-8444-444444444444',
+              })
+        return json(
+          {
+            error: 'Approve this request in the Console to continue.',
+            code: 'step_up_required',
+            approval: {
+              id: approval.id,
+              url:
+                approval.url ?? `${CONFIG.consoleOrigin}/verify/${approval.id}`,
+              expiresAt: new Date(NOW + 600_000).toISOString(),
+              interval: 3,
+            },
+          },
+          403,
+        )
+      }
+      if (url.pathname.includes('/approvals/'))
+        return json({
+          approval: {
+            id: approval.id,
+            status: approval.statuses.shift() ?? 'pending',
+            expiresAt: new Date(NOW + 600_000).toISOString(),
+          },
+        })
       if (url.pathname.endsWith('/teams'))
         return json({teams: [], nextAfter: null})
       return json({projects: [], nextAfter: null})
@@ -211,6 +249,7 @@ export async function serviceFixture() {
   )
   return {
     service,
+    approval,
     profiles,
     credentials,
     calls,

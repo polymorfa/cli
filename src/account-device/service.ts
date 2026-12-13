@@ -1,9 +1,11 @@
 import {
   AccountDeviceApi,
   AccountDeviceError,
+  type AccountDeviceApproval,
   type AccountDeviceConfiguration,
   type AccountDeviceJwt,
   type AccountDevicePage,
+  type AccountDeviceTokenRequest,
 } from './transport.js'
 import {
   AccountDeviceStorageError,
@@ -56,7 +58,8 @@ export class AccountDeviceLoginError extends Error {
 }
 
 // Machine profiles, SDK credential factories, arbitrary raw routes and account
-// grant mutation are deliberately absent. Every resource read still reaches
+// grant mutation are deliberately absent. The only write creates a project
+// token, and the person approves each one in the Console. Every resource read still reaches
 // the API's live user/session/client/grant checks; a verified JWT is no grant.
 export class AccountDeviceAuthService {
   readonly #pending = new WeakMap<AccountDeviceLogin, Pending>()
@@ -304,6 +307,69 @@ export class AccountDeviceAuthService {
       this.#cached.delete(binding.name)
       throw error
     }
+  }
+
+  async createProjectToken(
+    request: AccountDeviceTokenRequest,
+    approve: {
+      readonly open: (approval: AccountDeviceApproval) => void
+      readonly wait: (
+        milliseconds: number,
+        signal: AbortSignal,
+      ) => Promise<void>
+    },
+    signal: AbortSignal,
+    name?: string,
+  ) {
+    const binding = await this.binding(name)
+    const opened = await binding.api.createProjectToken(
+      await this.jwt(binding, signal),
+      request,
+      undefined,
+      signal,
+    )
+    // The API never creates a token without an approval.
+    if (opened.kind !== 'approvalRequired')
+      throw new AccountDeviceError('invalid_response')
+    const {approval} = opened
+    approve.open(approval)
+    for (;;) {
+      await approve.wait(approval.intervalSeconds * 1000, signal)
+      // A fresh token each round: an approval can outlive the one it began with.
+      // Neither a token refresh nor a status read changes anything, so an
+      // outage during either is waited out while the approval is open.
+      const status = await this.jwt(binding, signal)
+        .then((jwt) => binding.api.approvalStatus(jwt, approval.id, signal))
+        .catch((error: unknown) => {
+          if (
+            error instanceof AccountDeviceError &&
+            error.code === 'authority_unavailable' &&
+            this.now() < approval.expiresAtMs
+          )
+            return 'pending' as const
+          throw error
+        })
+      if (status === 'declined')
+        throw new AccountDeviceError('approval_declined')
+      if (status === 'expired') throw new AccountDeviceError('approval_expired')
+      if (status === 'approved') break
+      if (this.now() >= approval.expiresAtMs)
+        throw new AccountDeviceError('approval_expired')
+    }
+    const created = await binding.api.createProjectToken(
+      await this.jwt(binding, signal),
+      request,
+      approval.id,
+      signal,
+    )
+    if (created.kind !== 'created')
+      throw new AccountDeviceError('invalid_response')
+    return {
+      projectId: request.projectId,
+      token: created.token,
+      last4: created.last4,
+      tokenId: created.tokenId,
+    } as const
   }
 
   async logout(name?: string, signal?: AbortSignal) {
