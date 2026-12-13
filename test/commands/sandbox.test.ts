@@ -1,10 +1,11 @@
 import {runCommand} from '@oclif/test'
 import {createHash} from 'node:crypto'
-import {mkdtemp, readFile, rm, stat} from 'node:fs/promises'
+import {mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {afterEach, describe, expect, test} from 'vitest'
 
+import {openBrowser} from '../../src/commands/sandbox/claim.js'
 import {resolveListenerEnvironment} from '../../src/context/environment.js'
 import {
   countLeadingZeroBits,
@@ -245,6 +246,112 @@ describe('sandbox commands', () => {
     } finally {
       await server.close()
     }
+  })
+
+  test('sandbox create fails preflight before contacting API when env file exists without --force', async () => {
+    const server = await startHttpServer({body: {}, status: 200})
+    const dir = await mkdtemp(join(tmpdir(), 'polymorfa-sandbox-preflight-'))
+    tempDirs.push(dir)
+    const existing = join(dir, '.env')
+    await writeFile(existing, 'EXISTING=1\n', 'utf8')
+
+    try {
+      const result = await withEnvironment(
+        {POLYMORFA_PLATFORM_URL: server.baseUrl},
+        () => runCommand(`sandbox create --env-file ${existing}`),
+      )
+      expect(result.error).toBeDefined()
+      expect(server.requests).toHaveLength(0)
+    } finally {
+      await server.close()
+    }
+  })
+
+  test('sandbox create human output includes env-loading command when writing an env file', async () => {
+    const nonce = '0123456789abcdef0123456789abcdef'
+    const challengeId = '019b0f86-7d43-7e61-ae2f-d76289a3b400'
+    const projectId = '019b0f86-7d43-7e61-ae2f-d76289a3b403'
+    const apiKey = 'pmfa_sbx_testkey0123456789abcdef0123456789abcdef'
+    const claimToken = 'claim_token_0123456789abcdefABCDEF'
+    const server = await startHttpSequenceServer([
+      {
+        body: {
+          data: {
+            algorithm: 'sha256',
+            challengeId,
+            difficulty: 6,
+            expiresAt: '2026-12-13T16:00:00.000Z',
+            nonce,
+          },
+        },
+        status: 200,
+      },
+      {
+        body: {
+          data: {
+            apiKey,
+            channel: 'whatsapp',
+            claimToken,
+            claimUrl: `https://www.polymorfa.com/claim/${claimToken}`,
+            connections: [],
+            endpoints: {
+              messagingBaseUrl: 'https://eu.messaging.polymorfa.com',
+              platformBaseUrl: 'https://eu.platform.polymorfa.com',
+            },
+            env: {
+              POLYMORFA_API_KEY: apiKey,
+              POLYMORFA_PROJECT_ID: projectId,
+            },
+            expiresAt: '2026-12-16T15:00:00.000Z',
+            keyPrefix: 'pmfa_sbx_',
+            limits: {
+              maxMessageBodyBytes: 16_384,
+              maxTotalMessages: 200,
+              messagesPerMinute: 15,
+              requestsPerMinute: 30,
+              webhooks: 'cli_listen_only',
+            },
+            projectId,
+            region: 'eu',
+            sandboxId: '019b0f86-7d43-7e61-ae2f-d76289a3b401',
+            verification: {
+              listenCommand:
+                'polymorfa listen --forward-to http://localhost:3000/webhook',
+              sendMessageUrl:
+                'https://eu.messaging.polymorfa.com/messaging/sandbox-sender/messages/send',
+              simulateInboundUrl: `https://eu.messaging.polymorfa.com/messaging/testing/projects/${projectId}/connections/sandbox-recipient/phone/messages`,
+            },
+          },
+        },
+        status: 201,
+      },
+    ])
+
+    const dir = await mkdtemp(join(tmpdir(), 'polymorfa-sandbox-human-'))
+    tempDirs.push(dir)
+    const envFile = join(dir, '.env')
+
+    try {
+      const result = await withEnvironment(
+        {POLYMORFA_PLATFORM_URL: server.baseUrl},
+        () => runCommand(`sandbox create --env-file ${envFile}`),
+      )
+      expect(result.error, result.stderr).toBeUndefined()
+      expect(result.stdout).toContain(`set -a; source ${envFile}; set +a`)
+      expect(result.stdout).toContain('polymorfa listen --forward-to')
+    } finally {
+      await server.close()
+    }
+  })
+
+  test('openBrowser resolves false cleanly when launcher executable is missing', async () => {
+    await expect(
+      openBrowser(
+        'https://www.polymorfa.com/claim/claim_token_0123456789abcdef',
+        'linux',
+        'definitely-nonexistent-browser-launcher-binary',
+      ),
+    ).resolves.toBe(false)
   })
 
   test('resolveListenerEnvironment recognizes pmfa_sbx_, POLYMORFA_PROJECT_ID, and POLYMORFA_PLATFORM_URL', async () => {

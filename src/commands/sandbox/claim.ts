@@ -48,7 +48,7 @@ export default class SandboxClaim extends BaseCommand {
 
     let opened = false
     if (flags.open === true && result.preview.status === 'unclaimed') {
-      opened = openBrowser(result.claimUrl)
+      opened = await openBrowser(result.claimUrl)
     }
 
     const payload = {
@@ -74,21 +74,30 @@ export default class SandboxClaim extends BaseCommand {
   }
 }
 
-function openBrowser(url: string): boolean {
+export function openBrowser(
+  url: string,
+  platform: NodeJS.Platform = process.platform,
+  binOverride?: string,
+): Promise<boolean> {
   const command =
-    process.platform === 'darwin'
-      ? {args: [url], bin: 'open'}
-      : process.platform === 'win32'
-        ? {args: ['/c', 'start', '', url], bin: 'cmd'}
-        : {args: [url], bin: 'xdg-open'}
-  try {
-    const child = spawn(command.bin, command.args, {
-      detached: true,
-      stdio: 'ignore',
-    })
-    child.unref()
-    return true
-  } catch {
-    return false
-  }
+    platform === 'darwin'
+      ? {args: [url], bin: binOverride ?? 'open'}
+      : platform === 'win32'
+        ? {args: ['/c', 'start', '', url], bin: binOverride ?? 'cmd'}
+        : {args: [url], bin: binOverride ?? 'xdg-open'}
+  return new Promise((resolve) => {
+    try {
+      const child = spawn(command.bin, command.args, {
+        detached: true,
+        stdio: 'ignore',
+      })
+      child.once('error', () => resolve(false))
+      child.once('spawn', () => {
+        child.unref()
+        resolve(true)
+      })
+    } catch {
+      resolve(false)
+    }
+  })
 }

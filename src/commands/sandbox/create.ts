@@ -3,10 +3,10 @@ import {Flags} from '@oclif/core'
 import {BaseCommand} from '../../base-command.js'
 import {
   createClaimableSandbox,
+  prepareSandboxEnvFile,
   resolveSandboxPlatformUrl,
   SANDBOX_REGIONS,
   type SandboxRegion,
-  writeSandboxEnvFile,
 } from '../../services/sandbox.js'
 
 export default class SandboxCreate extends BaseCommand {
@@ -49,6 +49,14 @@ export default class SandboxCreate extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(SandboxCreate)
+    const envPath =
+      flags['env-file'] ?? (flags['write-env'] === true ? '.env' : undefined)
+    // Preflight env destination before solving PoW or provisioning the sandbox.
+    const preparedEnv =
+      envPath === undefined
+        ? undefined
+        : await prepareSandboxEnvFile(envPath, {force: flags.force})
+
     const platformBaseUrl = resolveSandboxPlatformUrl(
       flags['api-url'],
       process.env,
@@ -61,19 +69,21 @@ export default class SandboxCreate extends BaseCommand {
     })
     this.registerSecret(created.apiKey)
 
-    const envPath =
-      flags['env-file'] ?? (flags['write-env'] === true ? '.env' : undefined)
     let writtenEnvFile: string | undefined
-    if (envPath !== undefined) {
-      writtenEnvFile = await writeSandboxEnvFile(envPath, created.env, {
-        force: flags.force,
-      })
+    let envWriteWarning: string | undefined
+    if (preparedEnv !== undefined) {
+      try {
+        writtenEnvFile = await preparedEnv.write(created.env)
+      } catch (error) {
+        envWriteWarning = error instanceof Error ? error.message : String(error)
+      }
     }
 
-    const payload =
-      writtenEnvFile === undefined
-        ? created
-        : {...created, envFile: writtenEnvFile}
+    const payload = {
+      ...created,
+      ...(writtenEnvFile === undefined ? {} : {envFile: writtenEnvFile}),
+      ...(envWriteWarning === undefined ? {} : {envWriteWarning}),
+    }
 
     const lines = [
       `Sandbox created (${created.channel}, region ${created.region})`,
@@ -90,6 +100,12 @@ export default class SandboxCreate extends BaseCommand {
       '',
       ...(writtenEnvFile === undefined
         ? [
+            ...(envWriteWarning === undefined
+              ? []
+              : [
+                  `Warning: could not write ${envPath}: ${envWriteWarning}`,
+                  '',
+                ]),
             'Environment variables (temporary pmfa_sbx_ key shown once):',
             ...Object.entries(created.env).map(
               ([key, value]) => `  export ${key}=${value}`,
@@ -100,6 +116,9 @@ export default class SandboxCreate extends BaseCommand {
           ]),
       '',
       'Next step (local event forwarding, no outbound HTTP webhooks until claimed):',
+      ...(writtenEnvFile === undefined
+        ? []
+        : [`  set -a; source ${shellQuote(writtenEnvFile)}; set +a`]),
       `  ${created.verification.listenCommand}`,
       '',
       'Claim URL (moves project to your standard Free tier and revokes pmfa_sbx_ immediately):',
@@ -108,4 +127,9 @@ export default class SandboxCreate extends BaseCommand {
 
     this.writeValue(payload, lines.join('\n'), flags)
   }
+}
+
+function shellQuote(value: string): string {
+  if (/^[A-Za-z0-9_./:-]+$/.test(value)) return value
+  return `'${value.replaceAll("'", "'\\''")}'`
 }

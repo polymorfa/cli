@@ -255,16 +255,24 @@ export function formatSandboxEnvFile(
     .join('\n')
 }
 
-export async function writeSandboxEnvFile(
+export interface PreparedSandboxEnvFile {
+  readonly path: string
+  write(env: Readonly<Record<string, string>>): Promise<string>
+}
+
+export async function prepareSandboxEnvFile(
   filePath: string,
-  env: Readonly<Record<string, string>>,
   options: {readonly force?: boolean} = {},
-): Promise<string> {
-  const contents = formatSandboxEnvFile(env)
+): Promise<PreparedSandboxEnvFile> {
   if (options.force !== true) {
     const file = await prepareSecretFile(filePath)
-    await file.write(contents)
-    return file.path
+    return {
+      path: file.path,
+      async write(env) {
+        await file.write(formatSandboxEnvFile(env))
+        return file.path
+      },
+    }
   }
 
   const parent = dirname(filePath)
@@ -274,26 +282,41 @@ export async function writeSandboxEnvFile(
   }
   await access(parent, constants.W_OK)
 
-  const temporary = join(
-    parent,
-    `.${basename(filePath)}.${process.pid}.${randomBytes(8).toString('hex')}.tmp`,
-  )
-  const handle = await open(
-    temporary,
-    constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
-    0o600,
-  )
-  try {
-    await handle.writeFile(`${contents}\n`, 'utf8')
-    await handle.sync()
-    await handle.close()
-    await rename(temporary, filePath)
-    return filePath
-  } catch (error) {
-    await handle.close().catch(() => {})
-    await unlink(temporary).catch(() => {})
-    throw error
+  return {
+    path: filePath,
+    async write(env) {
+      const contents = formatSandboxEnvFile(env)
+      const temporary = join(
+        parent,
+        `.${basename(filePath)}.${process.pid}.${randomBytes(8).toString('hex')}.tmp`,
+      )
+      const handle = await open(
+        temporary,
+        constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
+        0o600,
+      )
+      try {
+        await handle.writeFile(`${contents}\n`, 'utf8')
+        await handle.sync()
+        await handle.close()
+        await rename(temporary, filePath)
+        return filePath
+      } catch (error) {
+        await handle.close().catch(() => {})
+        await unlink(temporary).catch(() => {})
+        throw error
+      }
+    },
   }
+}
+
+export async function writeSandboxEnvFile(
+  filePath: string,
+  env: Readonly<Record<string, string>>,
+  options: {readonly force?: boolean} = {},
+): Promise<string> {
+  const prepared = await prepareSandboxEnvFile(filePath, options)
+  return prepared.write(env)
 }
 
 function formatEnvValue(value: string): string {
