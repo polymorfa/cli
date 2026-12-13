@@ -193,7 +193,13 @@ try {
   npm(['run', 'typecheck'], starter)
 
   const requestReceipt = join(starter, 'request.json')
-  const fixtureKey = `pmfa_${'A'.repeat(72)}`
+  // A public test vector: the SDK checks the key's checksum before it sends.
+  const fixtureKey = JSON.parse(
+    readFileSync(
+      join(root, 'test/fixtures/machine-credentials-v1.json'),
+      'utf8',
+    ),
+  ).opaque.find((vector) => vector.kind === 'key').token
   const fixture = join(starter, 'fixture.mjs')
   writeFileSync(
     fixture,
