@@ -135,7 +135,7 @@ export async function setMessageStar(
   connection: string,
   request: StarRequest,
   options: RequestOptions = {},
-): Promise<MessageResult<{readonly status: 'OK'}>> {
+): Promise<MessageResult<{readonly status: string}>> {
   const response = await client.messages.star(connection, request, options)
   return result(response.data.data, response.metadata)
 }

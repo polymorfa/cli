@@ -21,7 +21,7 @@ export default class Link extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(Link)
-    const result = await createProjectContextService().link({
+    const result = await createProjectContextService(flags.region).link({
       force: flags.force,
       profile: flags.profile,
       project: flags.project,

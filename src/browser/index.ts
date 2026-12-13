@@ -20,7 +20,7 @@ export const COMMAND_IDS: readonly string[] =
   Object.keys(COMMAND_LOADERS).sort()
 
 export interface BrowserIo {
-  /** Environment for the command: `POLYMORFA_PROJECT_TOKEN` or `POLYMORFA_API_KEY`, and optionally `POLYMORFA_BASE_URL`. */
+  /** Environment for the command: `POLYMORFA_PROJECT_TOKEN` or `POLYMORFA_API_KEY`, and optionally `POLYMORFA_REGION` or one of the base URL variables. */
   readonly env: Readonly<Record<string, string>>
   /**
    * The fetch the SDK uses for this command. While the command runs,

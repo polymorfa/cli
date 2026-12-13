@@ -4,7 +4,6 @@ import {readJsonInput} from '../../../api/request.js'
 import {BaseCommand} from '../../../base-command.js'
 import {
   createBusinessProduct,
-  renderBusinessMutation,
   renderBusinessProduct,
 } from '../../../services/business.js'
 
@@ -37,12 +36,6 @@ export default class BusinessProductCreate extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      'requestId' in result.data
-        ? renderBusinessMutation(result.data, '')
-        : renderBusinessProduct(result.data),
-      flags,
-    )
+    this.writeValue(result, renderBusinessProduct(result.data), flags)
   }
 }

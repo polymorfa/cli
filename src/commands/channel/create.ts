@@ -33,10 +33,7 @@ export default class ChannelCreate extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    const human =
-      'requestId' in result.data
-        ? `Accepted channel creation as request ${result.data.requestId}.`
-        : renderChannel(result.data)
+    const human = renderChannel(result.data)
     this.writeValue(result, human, flags)
   }
 }

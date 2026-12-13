@@ -2,6 +2,7 @@ import {
   PolymorfaConfigurationError,
   PolymorfaNotFoundError,
   validateTeamApiKey,
+  type MessagingRegion,
 } from '@polymorfa/sdk'
 
 import {
@@ -14,6 +15,7 @@ import {
   type ProfileMetadata,
   validProfileName,
 } from '../config/profiles.js'
+import {apiRegion, type ProfileHosts} from '../context/hosts.js'
 
 export interface ProfileRepositoryLike {
   readonly load: () => Promise<ProfileConfig>
@@ -24,6 +26,9 @@ export interface ProfileSummary {
   readonly active: boolean
   readonly apiVersion?: string
   readonly baseUrl?: string
+  readonly platformBaseUrl?: string
+  readonly messagingBaseUrl?: string
+  readonly region?: MessagingRegion
   readonly credentialKind: 'apiKey' | 'projectToken'
   readonly name: string
   readonly owner?: 'team' | 'project'
@@ -54,9 +59,11 @@ export class AuthService {
   async login(input: {
     readonly apiKey: string
     readonly profile: string
+    readonly region?: string | undefined
   }): Promise<ProfileSummary> {
     assertProfileName(input.profile)
     const apiKey = validateTeamApiKey(input.apiKey.trim())
+    apiRegion(input.region, '--region')
     const config = await this.profiles.load()
     const previous = config.profiles[input.profile]
     const previousAccount = previous?.credential.account
@@ -71,7 +78,7 @@ export class AuthService {
       ...(previous?.apiVersion === undefined
         ? {}
         : {apiVersion: previous.apiVersion}),
-      ...(previous?.baseUrl === undefined ? {} : {baseUrl: previous.baseUrl}),
+      ...hostSettings(previous, input.region),
       ...(previous?.team === undefined ? {} : {team: previous.team}),
       credential: {account, kind: 'apiKey'},
     }
@@ -106,6 +113,7 @@ export class AuthService {
     readonly profile: string
     readonly project: string
     readonly projectToken: string
+    readonly region?: string | undefined
   }): Promise<ProfileSummary> {
     assertProfileName(input.profile)
     const project = input.project.trim()
@@ -116,6 +124,7 @@ export class AuthService {
       )
     }
     const projectToken = validateProjectToken(input.projectToken)
+    apiRegion(input.region, '--region')
     const config = await this.profiles.load()
     const previous = config.profiles[input.profile]
     const previousAccount = previous?.credential.account
@@ -128,7 +137,7 @@ export class AuthService {
       ...(previous?.apiVersion === undefined
         ? {}
         : {apiVersion: previous.apiVersion}),
-      ...(previous?.baseUrl === undefined ? {} : {baseUrl: previous.baseUrl}),
+      ...hostSettings(previous, input.region),
       ...(previous?.team === undefined ? {} : {team: previous.team}),
       credential: {account, kind: 'projectToken'},
       owner: 'project',
@@ -218,11 +227,17 @@ export class AuthService {
     }
   }
 
-  async use(profile: string): Promise<ProfileSummary> {
+  /** Select a profile. A region is saved with it for later commands. */
+  async use(profile: string, region?: string): Promise<ProfileSummary> {
     assertProfileName(profile)
     const config = await this.profiles.load()
-    const metadata = requireProfile(config, profile)
-    await this.profiles.save({...config, activeProfile: profile})
+    const previous = requireProfile(config, profile)
+    const metadata = {...previous, ...hostSettings(previous, region)}
+    await this.profiles.save({
+      ...config,
+      activeProfile: profile,
+      profiles: {...config.profiles, [profile]: metadata},
+    })
     return summary(profile, metadata, profile)
   }
 }
@@ -254,6 +269,23 @@ function assertProfileName(name: string): void {
   )
 }
 
+function hostSettings(
+  profile: ProfileMetadata | undefined,
+  requestedRegion?: string,
+): ProfileHosts {
+  const region = apiRegion(requestedRegion, '--region') ?? profile?.region
+  return {
+    ...(profile?.baseUrl === undefined ? {} : {baseUrl: profile.baseUrl}),
+    ...(profile?.platformBaseUrl === undefined
+      ? {}
+      : {platformBaseUrl: profile.platformBaseUrl}),
+    ...(profile?.messagingBaseUrl === undefined
+      ? {}
+      : {messagingBaseUrl: profile.messagingBaseUrl}),
+    ...(region === undefined ? {} : {region}),
+  }
+}
+
 function summary(
   name: string,
   profile: ProfileMetadata,
@@ -266,7 +298,7 @@ function summary(
     ...(profile.apiVersion === undefined
       ? {}
       : {apiVersion: profile.apiVersion}),
-    ...(profile.baseUrl === undefined ? {} : {baseUrl: profile.baseUrl}),
+    ...hostSettings(profile),
     ...(profile.team === undefined ? {} : {team: profile.team}),
     ...(profile.owner === undefined ? {} : {owner: profile.owner}),
     ...(profile.project === undefined ? {} : {project: profile.project}),

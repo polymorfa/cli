@@ -34,10 +34,7 @@ export default class ChannelDelete extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    const human =
-      'requestId' in result.data
-        ? `Accepted channel deletion as request ${result.data.requestId}.`
-        : `Deleted channel ${args.channel}.`
+    const human = `Deleted channel ${args.channel}.`
     this.writeValue(result, human, flags)
   }
 }

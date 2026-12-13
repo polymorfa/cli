@@ -9,6 +9,7 @@ import {
   listGroups,
   viewGroup,
 } from '../../src/services/groups.js'
+import {oneOrigin} from '../helpers/hosts.js'
 import {startHttpServer, type TestHttpServer} from '../helpers/http-server.js'
 
 describe('group read services', () => {
@@ -66,7 +67,7 @@ describe('group read services', () => {
       checkedAt: null,
       capabilities: [
         {
-          key: 'polls.endTime',
+          key: 'polls.endTime' as const,
           kind: 'feature' as const,
           unit: null,
           value: null,
@@ -107,7 +108,7 @@ describe('group read services', () => {
 
 function client(baseUrl: string) {
   return createMessagingClient({
-    baseUrl,
+    hosts: oneOrigin(baseUrl),
     credential: {
       type: 'apiKey',
       value: 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',

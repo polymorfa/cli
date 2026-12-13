@@ -1,10 +1,7 @@
 import {Args, Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../base-command.js'
-import {
-  deleteBusinessProduct,
-  renderBusinessMutation,
-} from '../../../services/business.js'
+import {deleteBusinessProduct} from '../../../services/business.js'
 
 export default class BusinessProductDelete extends BaseCommand {
   static override args = {
@@ -37,10 +34,6 @@ export default class BusinessProductDelete extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(result.data, `Deleted product ${args.product}.`),
-      flags,
-    )
+    this.writeValue(result, `Deleted product ${args.product}.`, flags)
   }
 }

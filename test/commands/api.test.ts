@@ -34,6 +34,38 @@ describe('api', () => {
     )
   })
 
+  test('sends each raw path to its own service', async () => {
+    const platform = await startHttpServer({body: {from: 'platform'}})
+    const messaging = await startHttpServer({body: {from: 'messaging'}})
+    const call = (command: string) =>
+      withEnvironment(
+        {
+          POLYMORFA_API_KEY: 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
+          POLYMORFA_CLIENT_TOKEN: undefined,
+          POLYMORFA_MESSAGING_BASE_URL: messaging.baseUrl,
+          POLYMORFA_PLATFORM_BASE_URL: platform.baseUrl,
+          POLYMORFA_PROJECT_TOKEN: undefined,
+        },
+        () => runCommand(`api ${command} --jq .from`),
+      )
+    try {
+      for (const [command, service] of [
+        ['/platform/projects --surface platform', 'platform'],
+        ['/messaging/conn/chats --surface messaging', 'messaging'],
+        ['/messaging/conn/chats --surface platform', 'messaging'],
+        ['/ping --surface platform --service messaging', 'messaging'],
+        ['/ping --surface platform --service platform', 'platform'],
+      ] as const) {
+        const result = await call(command)
+        expect(result.error, result.stderr).toBeUndefined()
+        expect(result.stdout.trim(), command).toBe(service)
+      }
+    } finally {
+      await platform.close()
+      await messaging.close()
+    }
+  })
+
   test('rejects ambiguous raw Messaging credentials before transport', async () => {
     server = await startHttpServer({body: {success: true}})
     const result = await withEnvironment(
@@ -96,12 +128,12 @@ describe('api', () => {
         },
         async () => {
           const explicit = await runCommand(
-            'api /messaging/quicklinks --surface messaging --project 22222222-2222-4222-8222-222222222222 -X POST --json',
+            'api /platform/quicklinks --surface messaging --project 22222222-2222-4222-8222-222222222222 -X POST --json',
           )
           expect(explicit.error).toBeDefined()
           expect(explicit.stderr).toContain('different --project')
           const linked = await runCommand(
-            'api /messaging/quicklinks --surface messaging -X POST --json',
+            'api /platform/quicklinks --surface messaging -X POST --json',
           )
           expect(linked.error).toBeDefined()
           expect(linked.stderr).toContain('This directory is linked to project')

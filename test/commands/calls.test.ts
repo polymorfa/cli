@@ -8,10 +8,8 @@ import {
   type ResponseFixture,
   type TestHttpServer,
 } from '../helpers/http-server.js'
-import {
-  renderCallSettings,
-  type CallSettings,
-} from '../../src/services/calls.js'
+import type {ConnectionCallSettings} from '@polymorfa/sdk'
+import {renderCallSettings} from '../../src/services/calls.js'
 
 const API_KEY = 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k'
 const CLIENT_TOKEN = 'pmfa_ct_cG1mYV9jdF9icm93c2VyX3Rva2Vu'
@@ -640,14 +638,14 @@ describe('unified calls commands', () => {
       error: {category: 'configuration'},
     })
     expect(unacknowledged.stderr).toContain(
-      'Ban Insurance does not cover a ban of this number',
+      'Ban Credit does not cover a ban of this number',
     )
     expect(unacknowledged.stderr).toContain('--acknowledge-risk')
     expect(exitCode(stray.error)).toBe(2)
     expect(exitCode(offWithAck.error)).toBe(2)
     expect(acknowledged.error).toBeUndefined()
     expect(acknowledged.stdout).toContain(
-      'Simultaneous calls\ton (Ban Insurance does not cover this Connection)',
+      'Simultaneous calls\ton (Ban Credit does not cover this Connection)',
     )
     expect(json.error).toBeUndefined()
     expect(jsonData(json.stdout)).toMatchObject({simultaneousCalls: true})
@@ -718,7 +716,7 @@ describe('unified calls commands', () => {
     ])
   })
 
-  test('shows the Ban Insurance exclusion end only while off and before it passes', async () => {
+  test('shows the Ban Credit exclusion end only while off and before it passes', async () => {
     const until = '2999-11-20T08:00:00.000Z'
     const off = {
       callsEnabled: true,
@@ -815,14 +813,14 @@ describe('unified calls commands', () => {
       expect(run.error, run.stderr).toBeUndefined()
     }
     expect(dated.stdout).toBe(
-      `Connection\tsupport/main\nCalls\ton\nConference mode\toff\nIncoming calls\tclients\nCloud API calls answered by\tyour Graph API integration\nSimultaneous calls\toff\nBan Insurance exclusion ends\t${until}\nRevision\t3\nUpdated\t2026-10-21T08:00:00.000Z\n`,
+      `Connection\tsupport/main\nCalls\ton\nConference mode\toff\nIncoming calls\tclients\nCloud API calls answered by\tyour Graph API integration\nSimultaneous calls\toff\nBan Credit exclusion ends\t${until}\nRevision\t3\nUpdated\t2026-10-21T08:00:00.000Z\n`,
     )
     for (const run of [noEnd, legacy, expired]) {
       expect(run.stdout).toContain('Simultaneous calls\toff\nRevision\t3\n')
       expect(run.stdout).not.toMatch(/exclusion|cover/i)
     }
     expect(on.stdout).toContain(
-      'Simultaneous calls\ton (Ban Insurance does not cover this Connection)\nRevision\t3\n',
+      'Simultaneous calls\ton (Ban Credit does not cover this Connection)\nRevision\t3\n',
     )
     expect(on.stdout).not.toContain('exclusion ends')
     expect(jsonData(jsonDated.stdout)).toMatchObject({
@@ -832,7 +830,7 @@ describe('unified calls commands', () => {
       simultaneousCallsCoverageExcludedUntil: null,
     })
     expect(turnedOff.stdout).toContain(
-      `Simultaneous calls\toff\nBan Insurance exclusion ends\t${until}\nRevision\t4\n`,
+      `Simultaneous calls\toff\nBan Credit exclusion ends\t${until}\nRevision\t4\n`,
     )
     expect(server.requests.map(({method, url}) => `${method} ${url}`)).toEqual([
       ...Array.from(
@@ -848,7 +846,7 @@ describe('unified calls commands', () => {
 
   test('drops the exclusion end at the exact moment it passes', () => {
     const until = '2026-11-20T08:00:00.000Z'
-    const settings: CallSettings = {
+    const settings: ConnectionCallSettings = {
       callsEnabled: true,
       conferenceMode: true,
       hostCloudApiCalls: false,
@@ -863,7 +861,7 @@ describe('unified calls commands', () => {
     const at = Date.parse(until)
 
     expect(renderCallSettings('support', settings, at - 1)).toContain(
-      `Ban Insurance exclusion ends\t${until}\n`,
+      `Ban Credit exclusion ends\t${until}\n`,
     )
     expect(renderCallSettings('support', settings, at)).not.toContain(
       'exclusion ends',

@@ -47,7 +47,38 @@ jobs:
       - if: steps.source-sdk.outputs.source_only == 'true'
         run: npm run ci:sdk-source -- --sdk-root .sdk-source/repo
       - run: npm run verify
-      - run: node --test scripts/release-evidence.test.mjs
+
+  install-script:
+    name: Install script (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: shellcheck install.sh
+      # Installs the version npm serves, with the system bash and no Node.js on PATH.
+      - name: Install, update and remove
+        shell: /bin/bash -euo pipefail {0}
+        run: |
+          export HOME="$RUNNER_TEMP/home with space" PATH=/usr/bin:/bin:/usr/sbin:/sbin SHELL=/bin/bash
+          mkdir "$HOME"
+          /bin/bash < install.sh
+          "$HOME/.local/bin/polymorfa" --version
+          /bin/bash < install.sh
+          test "$(cat "$HOME"/.bash* | grep -c 'local/bin')" = 1
+          if /bin/bash -s -- --version 0.0.0-missing < install.sh; then exit 1; fi
+          "$HOME/.local/bin/polymorfa" --version
+          /bin/bash -s -- --uninstall < install.sh
+          test ! -e "$HOME/.local/bin/polymorfa"
+          test ! -e "$HOME/.local/share/polymorfa-cli"
 
   windows-agent-process:
     name: Windows agent process lifecycle

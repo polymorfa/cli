@@ -5,7 +5,7 @@ import {runDoctor} from '../services/doctor.js'
 
 export default class Doctor extends BaseCommand {
   static override description =
-    'Check Node.js, config, keyring access, API reachability, and server API key validity. Exits 1 if validation fails or is skipped.'
+    'Check Node.js, config, keyring access, the Platform and Messaging APIs, and server API key validity. Exits 1 if a check fails or is skipped.'
 
   static override examples = [
     '<%= config.bin %> doctor',
@@ -29,6 +29,7 @@ export default class Doctor extends BaseCommand {
       env: process.env,
       profile: flags.profile,
       profiles: new ProfileRepository(),
+      region: flags.region,
       timeoutMs: flags.timeout,
     })
     for (const value of [

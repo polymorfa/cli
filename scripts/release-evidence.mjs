@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {writeFileSync} from 'node:fs'
 import {join} from 'node:path'
+import {npmDocument, waitFor} from './registry-wait.mjs'
 
 const {fetch, AbortSignal} = globalThis
 
@@ -92,23 +93,58 @@ export function validateFeatureContractPins(provenance, pins) {
   }
 }
 
+/** Contract pins, one per API description, that this source was built for. */
+export function contractPins(pin) {
+  return ['messaging', 'platform'].map((family) => ({
+    repository: pin.repository,
+    family,
+    published: pin.releaseStatus === 'published',
+    sourceCommit: pin.sourceCommit,
+    sourcePath: pin.contracts[family].sourcePath,
+    sourceSha256: pin.contracts[family].sha256,
+  }))
+}
+
+/**
+ * The SDK reference a channel may build on. Stable uses the exact SDK version
+ * this source was tested with; nightly follows the SDK `dev` tag.
+ */
+export function sdkReference(pin, channel) {
+  assert.equal(
+    pin.releaseStatus,
+    'published',
+    'This source still pins an unpublished SDK. Publish @polymorfa/sdk, then run npm run release:pin-sdk',
+  )
+  if (channel === 'nightly') return 'dev'
+  assert.match(
+    pin.sdk.publishedVersion ?? '',
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/,
+    'A stable CLI needs a stable SDK. Run npm run release:pin-sdk with its version',
+  )
+  return pin.sdk.publishedVersion
+}
+
 export async function registryEvidence(name, tag, output) {
   assert.ok(['@polymorfa/sdk', '@polymorfa/cli'].includes(name))
-  const response = await fetch(
-    `https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`,
-    {signal: AbortSignal.timeout(30_000), redirect: 'error'},
+  const pkg = await npmDocument(
+    `${encodeURIComponent(name)}/${encodeURIComponent(tag)}`,
   )
-  if (response.status === 404) return null
-  assert.equal(response.status, 200, 'Registry release metadata unavailable')
-  const pkg = await response.json()
+  if (pkg === undefined) return null
   const url = new URL(pkg.dist.tarball)
   assert.equal(url.origin, 'https://registry.npmjs.org')
   assert.ok(!url.username && !url.password && !url.search && !url.hash)
-  const tar = await fetch(url, {
-    signal: AbortSignal.timeout(30_000),
-    redirect: 'error',
-  })
-  assert.equal(tar.status, 200)
+  // npm can serve the metadata before the tarball.
+  const tar = await waitFor(
+    async () => {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(30_000),
+        redirect: 'error',
+      })
+      return response.status === 200 ? response : undefined
+    },
+    {timeoutMs: 60_000, intervalMs: 5_000},
+  )
+  assert.ok(tar, `npm does not serve the ${name}@${pkg.version} tarball yet`)
   const bytes = Buffer.from(await tar.arrayBuffer())
   assert.ok(bytes.length < 32 * 1024 * 1024)
   assert.equal(

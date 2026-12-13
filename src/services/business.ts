@@ -2,7 +2,6 @@ import {readFile, stat} from 'node:fs/promises'
 
 import {
   PolymorfaConfigurationError,
-  type AsyncAcceptedData,
   type BusinessActionSuccess,
   type BusinessCatalogAppealRequest,
   type BusinessCatalogPage,
@@ -46,8 +45,6 @@ export interface BusinessResult<T> {
   }
 }
 
-type BusinessMutation<T> = T | AsyncAcceptedData
-
 export async function viewOwnBusinessProfile(
   client: MessagingClient,
   connection: string,
@@ -61,7 +58,7 @@ export async function updateOwnBusinessProfile(
   connection: string,
   input: unknown,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessProfileStatus>>> {
+): Promise<BusinessResult<BusinessProfileStatus>> {
   const response = await client.business.updateProfile(
     connection,
     profileUpdate(input),
@@ -75,7 +72,7 @@ export async function setBusinessCoverPhoto(
   connection: string,
   source: {readonly file?: string; readonly url?: string},
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessCoverPhotoResult>>> {
+): Promise<BusinessResult<BusinessCoverPhotoResult>> {
   const response = await client.business.setCoverPhoto(
     connection,
     await coverPhotoRequest(source),
@@ -89,7 +86,7 @@ export async function deleteBusinessCoverPhoto(
   connection: string,
   coverPhotoId: string,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessProfileStatus>>> {
+): Promise<BusinessResult<BusinessProfileStatus>> {
   const response = await client.business.deleteCoverPhoto(
     connection,
     coverPhotoId,
@@ -111,7 +108,7 @@ export async function createBusinessCatalog(
   client: MessagingClient,
   connection: string,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessActionSuccess>>> {
+): Promise<BusinessResult<BusinessActionSuccess>> {
   const response = await client.business.createCatalog(connection, options)
   return result(response.data.data, response.metadata)
 }
@@ -121,7 +118,7 @@ export async function setBusinessCartEnabled(
   connection: string,
   enabled: boolean,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessActionSuccess>>> {
+): Promise<BusinessResult<BusinessActionSuccess>> {
   const response = await client.business.setCartEnabled(
     connection,
     {enabled},
@@ -149,7 +146,7 @@ export async function createBusinessProduct(
   connection: string,
   input: unknown,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessProduct>>> {
+): Promise<BusinessResult<BusinessProduct>> {
   const response = await client.business.createProduct(
     connection,
     await productMutation(input, false),
@@ -164,7 +161,7 @@ export async function replaceBusinessProduct(
   productId: string,
   input: unknown,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessProduct>>> {
+): Promise<BusinessResult<BusinessProduct>> {
   const response = await client.business.updateProduct(
     connection,
     productId,
@@ -179,7 +176,7 @@ export async function deleteBusinessProduct(
   connection: string,
   productId: string,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessProductDeleteResult>>> {
+): Promise<BusinessResult<BusinessProductDeleteResult>> {
   const response = await client.business.deleteProduct(
     connection,
     productId,
@@ -194,7 +191,7 @@ export async function setBusinessProductVisibility(
   productId: string,
   hidden: boolean,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessActionSuccess>>> {
+): Promise<BusinessResult<BusinessActionSuccess>> {
   const response = await client.business.setProductVisibility(
     connection,
     productId,
@@ -210,7 +207,7 @@ export async function appealBusinessProduct(
   productId: string,
   reason: string,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessActionSuccess>>> {
+): Promise<BusinessResult<BusinessActionSuccess>> {
   const response = await client.business.appealProduct(
     connection,
     productId,
@@ -248,7 +245,7 @@ export async function createBusinessCollection(
   connection: string,
   input: BusinessCollectionCreateRequest,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessCollectionMutationResult>>> {
+): Promise<BusinessResult<BusinessCollectionMutationResult>> {
   validateCollectionCreate(input)
   const response = await client.business.createCollection(
     connection,
@@ -264,7 +261,7 @@ export async function updateBusinessCollection(
   collectionId: string,
   input: BusinessCollectionUpdateRequest,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessCollectionMutationResult>>> {
+): Promise<BusinessResult<BusinessCollectionMutationResult>> {
   validateCollectionUpdate(input)
   const response = await client.business.updateCollection(
     connection,
@@ -280,7 +277,7 @@ export async function deleteBusinessCollection(
   connection: string,
   collectionId: string,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessActionSuccess>>> {
+): Promise<BusinessResult<BusinessActionSuccess>> {
   const response = await client.business.deleteCollection(
     connection,
     collectionId,
@@ -294,7 +291,7 @@ export async function reorderBusinessCollections(
   connection: string,
   input: unknown,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessActionSuccess>>> {
+): Promise<BusinessResult<BusinessActionSuccess>> {
   const response = await client.business.reorderCollections(
     connection,
     collectionReorder(input),
@@ -309,7 +306,7 @@ export async function appealBusinessCollection(
   collectionId: string,
   reason: string,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessActionSuccess>>> {
+): Promise<BusinessResult<BusinessActionSuccess>> {
   const response = await client.business.appealCollection(
     connection,
     collectionId,
@@ -325,7 +322,7 @@ export async function viewBusinessOrder(
   orderId: string,
   token: string,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessOrder>>> {
+): Promise<BusinessResult<BusinessOrder>> {
   if (token.length === 0) {
     throw new PolymorfaConfigurationError(
       'Order event token cannot be empty.',
@@ -354,7 +351,7 @@ export async function replaceBusinessCompliance(
   connection: string,
   input: unknown,
   options: RequestOptions = {},
-): Promise<BusinessResult<BusinessMutation<BusinessMerchantCompliance>>> {
+): Promise<BusinessResult<BusinessMerchantCompliance>> {
   const response = await client.business.setMerchantCompliance(
     connection,
     merchantCompliance(input),
@@ -471,15 +468,6 @@ export function renderBusinessEligibility(
   return eligibility.features
     .map((feature) => [feature.feature, feature.status].join('\t'))
     .join('\n')
-}
-
-export function renderBusinessMutation(
-  data: unknown,
-  completed: string,
-): string {
-  return isAsyncAccepted(data)
-    ? `Accepted as request ${data.requestId}.`
-    : completed
 }
 
 export function renderJson(value: unknown): string {
@@ -841,15 +829,6 @@ function record(
     throw new PolymorfaConfigurationError(message, 'input')
   }
   return value as Readonly<Record<string, unknown>>
-}
-
-function isAsyncAccepted(value: unknown): value is AsyncAcceptedData {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'requestId' in value &&
-    typeof value.requestId === 'string'
-  )
 }
 
 function result<T>(data: T, metadata: ResponseMetadata): BusinessResult<T> {

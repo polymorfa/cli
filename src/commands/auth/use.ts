@@ -8,11 +8,16 @@ export default class AuthUse extends BaseCommand {
     profile: Args.string({description: 'Profile name.', required: true}),
   }
 
-  static override description = 'Select the active authentication profile.'
+  static override description =
+    'Select the active authentication profile. With --region, also save that region to the profile.'
 
   async run(): Promise<void> {
     const {args, flags} = await this.parse(AuthUse)
-    const result = await createAuthService().use(args.profile)
-    this.writeValue(result, `Active profile: ${result.name}`, flags)
+    const result = await createAuthService().use(args.profile, flags.region)
+    this.writeValue(
+      result,
+      `Active profile: ${result.name}${result.region === undefined ? '' : ` (region ${result.region})`}`,
+      flags,
+    )
   }
 }

@@ -2,10 +2,7 @@ import {Flags} from '@oclif/core'
 
 import {readJsonInput} from '../../../api/request.js'
 import {BaseCommand} from '../../../base-command.js'
-import {
-  renderBusinessMutation,
-  replaceBusinessCompliance,
-} from '../../../services/business.js'
+import {replaceBusinessCompliance} from '../../../services/business.js'
 
 export default class BusinessComplianceReplace extends BaseCommand {
   static override description = 'Replace complete business merchant compliance.'
@@ -35,10 +32,6 @@ export default class BusinessComplianceReplace extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(result.data, 'Replaced business compliance.'),
-      flags,
-    )
+    this.writeValue(result, 'Replaced business compliance.', flags)
   }
 }

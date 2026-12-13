@@ -34,7 +34,6 @@ export type {
   VoiceResourceDeleted,
 }
 
-const DEFAULT_BASE_URL = 'https://api.polymorfa.com'
 const DEFAULT_TRANSFER_TIMEOUT_MS = 120_000
 
 export interface VoiceAudioPage {
@@ -114,7 +113,6 @@ export function createVoiceClient(
   fetchImplementation: typeof fetch = fetch,
 ): VoiceClient {
   const voice = createPlatformClient(environment).voice
-  const baseUrl = environment.baseUrl ?? DEFAULT_BASE_URL
   const transferTimeoutMs = environment.timeoutMs ?? DEFAULT_TRANSFER_TIMEOUT_MS
 
   async function transfer<T>(
@@ -221,7 +219,11 @@ export function createVoiceClient(
     deleteAudio: (assetId) => voice.audio.delete(assetId),
     previewAudio: (assetId) => voice.audio.previewUrl(assetId),
     async downloadPreview(preview, maxBytes) {
-      const url = capabilityUrl(baseUrl, preview.url, 'preview')
+      const url = capabilityUrl(
+        environment.hosts.messaging,
+        preview.url,
+        'preview',
+      )
       return transfer(
         url,
         {method: 'GET'},

@@ -11,7 +11,8 @@ export default class ContactDevices extends BaseCommand {
     }),
   }
 
-  static override description = 'List a contact’s linked devices.'
+  static override description =
+    "List a contact's devices. Device 0 is the phone."
 
   static override flags = {
     connection: Flags.string({
@@ -31,7 +32,11 @@ export default class ContactDevices extends BaseCommand {
       result,
       result.data.length === 0
         ? 'No linked devices found.'
-        : result.data.join('\n'),
+        : result.data
+            .map(({device, id, phoneNumber}) =>
+              [device, phoneNumber ?? id ?? ''].join('\t'),
+            )
+            .join('\n'),
       flags,
     )
   }

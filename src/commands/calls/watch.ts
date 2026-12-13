@@ -61,7 +61,7 @@ export default class CallsWatch extends BaseCommand {
     try {
       const summary = await watchCalls(
         {
-          baseUrl: environment.baseUrl,
+          messagingBaseUrl: environment.hosts.messaging,
           count: flags.count,
           credential: environment.credential,
           participant: flags.participant,

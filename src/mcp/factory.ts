@@ -57,7 +57,7 @@ async function runManagedListener(
   }
 
   const protocol = new ListenerProtocolClient({
-    apiOrigin: environment.baseUrl,
+    apiOrigin: environment.hosts.messaging,
     credential: environment.credential,
     fetch: globalThis.fetch,
     version,

@@ -1,6 +1,11 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {validateSdk, validateFeatureContractPins} from './release-evidence.mjs'
+import {
+  contractPins,
+  sdkReference,
+  validateSdk,
+  validateFeatureContractPins,
+} from './release-evidence.mjs'
 const sdk = {
   schemaVersion: 1,
   repository: 'polymorfa/sdks',
@@ -81,4 +86,41 @@ test('capability commands cannot publish against unrelated SDK acceptance', () =
     {sourcePath: sdk.acceptance.contracts.platform.sourcePath},
   ])
     assert.throws(() => validateFeatureContractPins(sdk, [{...pin, ...delta}]))
+})
+
+test('the source pin gates both API descriptions and the stable SDK version', () => {
+  const pin = {
+    repository: sdk.acceptance.repository,
+    sourceCommit: sdk.acceptance.sourceSha,
+    releaseStatus: 'published',
+    contracts: sdk.acceptance.contracts,
+    sdk: {publishedVersion: '0.1.0'},
+  }
+  validateFeatureContractPins(sdk, contractPins(pin))
+  for (const delta of [
+    {releaseStatus: 'source-only'},
+    {sourceCommit: 'f'.repeat(40)},
+    {
+      contracts: {
+        ...pin.contracts,
+        platform: {...pin.contracts.platform, sha256: 'f'.repeat(64)},
+      },
+    },
+  ])
+    assert.throws(() =>
+      validateFeatureContractPins(sdk, contractPins({...pin, ...delta})),
+    )
+
+  assert.equal(sdkReference(pin, 'stable'), '0.1.0')
+  assert.equal(sdkReference(pin, 'nightly'), 'dev')
+  for (const channel of ['stable', 'nightly'])
+    assert.throws(
+      () => sdkReference({...pin, releaseStatus: 'source-only'}, channel),
+      /unpublished SDK/,
+    )
+  for (const publishedVersion of [null, '0.1.0-dev.1'])
+    assert.throws(
+      () => sdkReference({...pin, sdk: {publishedVersion}}, 'stable'),
+      /needs a stable SDK/,
+    )
 })

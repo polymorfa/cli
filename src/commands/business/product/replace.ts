@@ -3,7 +3,6 @@ import {Args, Flags} from '@oclif/core'
 import {readJsonInput} from '../../../api/request.js'
 import {BaseCommand} from '../../../base-command.js'
 import {
-  renderBusinessMutation,
   renderBusinessProduct,
   replaceBusinessProduct,
 } from '../../../services/business.js'
@@ -42,12 +41,6 @@ export default class BusinessProductReplace extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      'requestId' in result.data
-        ? renderBusinessMutation(result.data, '')
-        : renderBusinessProduct(result.data),
-      flags,
-    )
+    this.writeValue(result, renderBusinessProduct(result.data), flags)
   }
 }

@@ -699,7 +699,6 @@ describe('developer webhook commands', () => {
 
     expect(findCall('webhookDeliveries.retry').args).toEqual([
       'delivery_1',
-      {},
       {idempotencyKey: 'retry_1'},
     ])
     expect(json(output)).toMatchObject({

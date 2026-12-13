@@ -229,7 +229,7 @@ test('QuickLink creation accepts a project slug from the input file', async () =
     })
     expect(server.requests.map(({url}) => url)).toEqual([
       '/platform/projects',
-      '/messaging/quicklinks',
+      '/platform/quicklinks',
     ])
     expect(JSON.parse(server.requests[1]!.body)).toMatchObject({
       projectId: project,
@@ -321,7 +321,7 @@ test('supplementary QuickLink flags preserve the Connection and availability sco
       addMethod: 'linked_devices',
     })
     expect(server.requests[1]!.url).toBe(
-      `/messaging/quicklinks/availability?projectId=${project}&connection=existing`,
+      `/platform/quicklinks/availability?projectId=${project}&connection=existing`,
     )
   } finally {
     await server.close()

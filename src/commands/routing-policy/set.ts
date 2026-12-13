@@ -66,7 +66,7 @@ export default class RoutingPolicySet extends BaseCommand {
             }),
             projectId: undefined,
           }
-        : await this.quickLinksClient(flags)
+        : await this.projectMessagingClient(flags)
     const scope = hybridPolicyScope(flags, projectId)
     const response = await client.hybridLink.setPolicy(scope, {
       expectedRevision: flags['expected-revision'],

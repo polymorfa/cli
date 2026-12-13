@@ -1,12 +1,9 @@
 import {
-  type ApiKey,
-  type ApiKeyDeactivation,
   type AuditLog,
   type ClientInstance,
   type ListAuditLogsParams,
   type TeamMember,
   PolymorfaValidationError,
-  type ProjectToken,
   type RequestOptions,
   type ResponseMetadata,
   type SecurityIncident,
@@ -33,22 +30,6 @@ export interface PlatformResult<T> {
     readonly requestId?: string
     readonly status: number
   }
-}
-
-export async function listApiKeys(
-  client: ClientInstance<'team'>,
-): Promise<PlatformResult<readonly ApiKey[]>> {
-  const response = await client.apiKeys.list()
-  return result(response.data.data, response.metadata)
-}
-
-export async function revokeApiKey(
-  client: ClientInstance<'team'>,
-  keyId: string,
-  options: RequestOptions = {},
-): Promise<PlatformResult<ApiKeyDeactivation>> {
-  const response = await client.apiKeys.deactivate(keyId, options)
-  return result(response.data.data, response.metadata)
 }
 
 export async function listMembers(
@@ -95,14 +76,6 @@ export async function acknowledgeSecurityIncident(
   return result(response.data.data, response.metadata)
 }
 
-export async function listProjectTokens(
-  client: ClientInstance<'team'>,
-  projectId: string,
-): Promise<PlatformResult<readonly ProjectToken[]>> {
-  const response = await client.projectTokens.list(projectId)
-  return result(response.data.data, response.metadata)
-}
-
 export async function listManagedConnections(
   client: ClientInstance<'team'>,
   projectId?: string,
@@ -129,7 +102,7 @@ export function renderManagedConnections(
     .map((connection) =>
       [
         connection.connectionId,
-        connection.name,
+        connection.name ?? '',
         connection.status,
         connection.testMode ? 'test' : 'real',
         connection.projectId,
@@ -236,20 +209,6 @@ export async function deleteConnections(
   return result(response.data.data, response.metadata)
 }
 
-export function renderApiKeys(keys: readonly ApiKey[]): string {
-  if (keys.length === 0) return 'No API keys found.'
-  return keys
-    .map((key) =>
-      [
-        key.keyId,
-        key.label,
-        `••••${key.last4}`,
-        key.isActive ? 'active' : 'inactive',
-      ].join('\t'),
-    )
-    .join('\n')
-}
-
 export function renderMembers(members: readonly TeamMember[]): string {
   if (members.length === 0) return 'No team members found.'
   return members
@@ -300,20 +259,6 @@ export function renderSecurityIncidents(
         incident.source,
         timestamp(incident.detectedAt),
         incident.acknowledgedAt === null ? 'unacknowledged' : 'acknowledged',
-      ].join('\t'),
-    )
-    .join('\n')
-}
-
-export function renderProjectTokens(tokens: readonly ProjectToken[]): string {
-  if (tokens.length === 0) return 'No project tokens found.'
-  return tokens
-    .map((token) =>
-      [
-        token.id,
-        token.label ?? '',
-        `${token.start}••••${token.last4}`,
-        token.revokedAt === null ? 'active' : 'revoked',
       ].join('\t'),
     )
     .join('\n')

@@ -11,6 +11,7 @@ import {
 } from '@polymorfa/sdk'
 
 import type {DeveloperEnvironment} from '../context/environment.js'
+import {sdkHosts} from '../context/hosts.js'
 
 export interface UsageResult<T> {
   readonly data: T
@@ -38,7 +39,7 @@ export function createUsageResource(
   environment: DeveloperEnvironment,
 ): UsageResource {
   const options = {
-    baseUrl: environment.baseUrl,
+    ...sdkHosts(environment.hosts),
     ...(environment.apiVersion === undefined
       ? {}
       : {apiVersion: environment.apiVersion}),

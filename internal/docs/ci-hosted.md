@@ -5,7 +5,7 @@ standard GitHub-hosted runners. They are excluded from ci-1, whose runner group
 has public-repository access disabled.
 
 `.github/workflows/ci-hosted.yml` preserves the CI display name, Verify Node 22
-check and all existing source commands: `npm ci`, `npm run verify`, and the three
+check and all existing source commands: `npm ci`, and `npm run verify`, which includes the
 release-evidence tests. It runs on pull requests, including forks, and main
 pushes using `ubuntu-latest`, read-only repository contents, no persisted
 checkout credentials, npm caching and a 20-minute deadline. The workflow uses

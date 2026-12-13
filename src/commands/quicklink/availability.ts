@@ -12,7 +12,7 @@ export default class QuickLinkAvailability extends BaseCommand {
   }
   async run(): Promise<void> {
     const {flags} = await this.parse(QuickLinkAvailability)
-    const {client, projectId} = await this.quickLinksClient(flags)
+    const {client, projectId} = await this.projectMessagingClient(flags)
     const response = await client.quickLinks.availability({
       projectId,
       connection: flags.connection,

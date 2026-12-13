@@ -16,6 +16,7 @@ import type {
   ResolvedEnvironment,
   TeamSettingEnvironment,
 } from '../context/environment.js'
+import {sdkHosts} from '../context/hosts.js'
 
 export function createRawClient(environment: ResolvedEnvironment): RawClient {
   return environment.surface === 'platform'
@@ -95,7 +96,7 @@ export function createCallRetentionClient(
     )
   }
   const callRetention = createTeamCallRetentionClient({
-    baseUrl: environment.baseUrl,
+    ...sdkHosts(environment.hosts),
     credential: {
       type:
         environment.principalType === 'project_token'
@@ -153,9 +154,7 @@ function assertMachineCredential(environment: ResolvedEnvironment): void {
 
 function sharedOptions(environment: ResolvedEnvironment): SharedClientOptions {
   return {
-    ...(environment.baseUrl === undefined
-      ? {}
-      : {baseUrl: environment.baseUrl}),
+    ...sdkHosts(environment.hosts),
     ...(environment.apiVersion === undefined
       ? {}
       : {apiVersion: environment.apiVersion}),
