@@ -2,12 +2,14 @@ import {runCommand} from '@oclif/test'
 import {SDK_VERSION} from '@polymorfa/sdk'
 import {describe, expect, test} from 'vitest'
 
+import pkg from '../../package.json' with {type: 'json'}
+
 describe('version', () => {
   test('prints the CLI and SDK development versions', async () => {
     const result = await runCommand('version')
 
     expect(result.error).toBeUndefined()
-    expect(result.stdout).toBe(`polymorfa/0.1.0-dev.0 sdk/${SDK_VERSION}\n`)
+    expect(result.stdout).toBe(`polymorfa/${pkg.version} sdk/${SDK_VERSION}\n`)
     expect(result.stderr).toBe('')
   })
 
@@ -16,7 +18,7 @@ describe('version', () => {
 
     expect(result.error).toBeUndefined()
     expect(JSON.parse(result.stdout)).toEqual({
-      cli: '0.1.0-dev.0',
+      cli: pkg.version,
       sdk: SDK_VERSION,
     })
     expect(result.stderr).toBe('')
