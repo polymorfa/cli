@@ -1,7 +1,7 @@
 {
   "repository": "polymorfa/polymorfa",
   "sourceCommit": "2281ae27351ec86d3f63be13851bee9815bf0296",
-  "releaseStatus": "source-only",
+  "releaseStatus": "published",
   "contracts": {
     "messaging": {
       "sourcePath": "apps/api/docs/openapi.json",
@@ -14,7 +14,7 @@
   },
   "sdk": {
     "repository": "polymorfa/sdks",
-    "sourceCommit": "aa752cdf07f8024d48fd9e71f16fb7200d354e08",
-    "publishedVersion": null
+    "sourceCommit": "271d7974a5738ecd7dee3069bd0a2ae4203592c2",
+    "publishedVersion": "0.1.0"
   }
 }
