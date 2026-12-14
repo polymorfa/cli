@@ -17,7 +17,7 @@ assert.equal(provenance.sourceSha, process.env.GITHUB_SHA)
 assert.equal(provenance.channel, process.env.RELEASE_CHANNEL)
 validateSdk(provenance.sdk, provenance.sdkVersion, provenance.channel)
 const version = provenance.packageVersion
-assert.match(version, /^\d+\.\d+\.\d+(?:-dev\.\d+)?$/)
+assert.match(version, /^\d+\.\d+\.\d+(?:-nightly\.\d{14})?$/)
 const tarball = join(output, `polymorfa-cli-${version}.tgz`)
 const integrity = `sha512-${createHash('sha512').update(readFileSync(tarball)).digest('base64')}`
 assert.equal(
@@ -50,7 +50,7 @@ const sdk = await registryEvidence(
 assert.ok(sdk, `@polymorfa/sdk@${provenance.sdkVersion} is not on npm`)
 assert.equal(sdk.integrity, provenance.sdkIntegrity)
 assert.deepEqual(sdk.provenance, provenance.sdk)
-const tag = provenance.channel === 'stable' ? 'latest' : 'dev'
+const tag = provenance.channel === 'stable' ? 'latest' : 'nightly'
 assert.ok(
   await npmPackageExists('@polymorfa/cli'),
   'Nothing was published. Trusted publishing cannot create @polymorfa/cli on npm; an owner must publish it once and add its trusted publisher.',
@@ -86,7 +86,7 @@ assert.ok(
   `CLI ${tag} dist-tag requires repair before recording completion`,
 )
 const receipt = provenance.sdk.acceptance
-const events = (receipt.featureLinks ?? []).map((feature) => {
+const events = (receipt?.featureLinks ?? []).map((feature) => {
   const stage =
     provenance.channel === 'stable' ? 'stable_published' : 'nightly_published'
   const identity = {

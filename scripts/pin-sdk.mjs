@@ -10,7 +10,7 @@ import {npmDocument} from './registry-wait.mjs'
 const version = process.argv[2]
 assert.match(
   version ?? '',
-  /^\d+\.\d+\.\d+(-dev\.\d+)?$/,
+  /^\d+\.\d+\.\d+(-nightly\.\d{14})?$/,
   'Name the exact SDK version, such as 0.1.0',
 )
 const published = await npmDocument(
