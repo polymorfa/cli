@@ -1,8 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {mkdirSync, mkdtempSync} from 'node:fs'
+import {homedir} from 'node:os'
+import {join} from 'node:path'
 import {
   contractPins,
+  releaseRef,
   sdkReference,
+  tagVersion,
   validateSdk,
   validateFeatureContractPins,
 } from './release-evidence.mjs'
@@ -173,4 +179,50 @@ test('the source pin gates both API descriptions and the stable SDK version', ()
       () => sdkReference({...pin, sdk: {publishedVersion}}, 'stable'),
       /needs a stable SDK/,
     )
+})
+
+test('a version tag on a merged commit releases stable, and main releases nightly', () => {
+  assert.equal(tagVersion('refs/tags/v1.20.3'), '1.20.3')
+  for (const ref of [
+    undefined,
+    'refs/heads/main',
+    'refs/heads/v0.1.0',
+    'refs/tags/0.1.0',
+    'refs/tags/v0.1.0-nightly.20261214000000',
+  ])
+    assert.equal(tagVersion(ref), undefined)
+
+  const parent = join(homedir(), '.polymorfa-agent-work/cli-release-tests')
+  mkdirSync(parent, {recursive: true})
+  const dir = mkdtempSync(join(parent, 'ref-'))
+  const git = (...args) =>
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=CLI test',
+        '-c',
+        'user.email=cli@example.invalid',
+      ].concat(args),
+      {cwd: dir, encoding: 'utf8', stdio: 'pipe'},
+    ).trim()
+  git('init', '-q', '-b', 'main')
+  git('commit', '--allow-empty', '-qm', 'Merged')
+  const merged = git('rev-parse', 'HEAD')
+  git('update-ref', 'refs/remotes/origin/main', merged)
+  const run = (channel, GITHUB_REF, GITHUB_SHA = merged) =>
+    releaseRef(channel, {GITHUB_REF, GITHUB_SHA}, dir)
+  assert.equal(run('stable', 'refs/tags/v0.1.0'), '0.1.0')
+  assert.equal(run('nightly', 'refs/heads/main'), undefined)
+  assert.throws(() => run('stable', 'refs/heads/main'), /needs a tag/)
+  assert.throws(() => run('nightly', 'refs/tags/v0.1.0'), /only from main/)
+  assert.throws(
+    () => run('stable', 'refs/tags/v0.1.0', 'b'.repeat(40)),
+    /differs from the workflow commit/,
+  )
+  git('commit', '--allow-empty', '-qm', 'Unmerged')
+  assert.throws(
+    () => run('stable', 'refs/tags/v0.1.0', git('rev-parse', 'HEAD')),
+    /must be merged/,
+  )
 })

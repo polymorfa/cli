@@ -1,25 +1,21 @@
 name: Publish accepted CLI packages
+# Pushing a version tag such as v0.2.0 publishes that stable version. The schedule
+# and a manual run publish a nightly from main.
 on:
+  push:
+    tags: ['v*']
   schedule:
     - cron: '30 2 * * *'
   workflow_dispatch:
-    inputs:
-      channel:
-        type: choice
-        description: Package channel from main
-        options: [nightly, stable]
-        default: nightly
-      version:
-        type: string
-        description: Exact x.y.z in package.json for stable; leave empty for nightly
 permissions:
   contents: read
 concurrency:
-  group: cli-publication
+  # A waiting nightly must not replace a waiting stable release.
+  group: cli-publication-${{ github.event_name == 'push' && 'stable' || 'nightly' }}
   cancel-in-progress: false
 jobs:
   package:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -27,12 +23,13 @@ jobs:
       version: ${{ steps.gate.outputs.version }}
       sdk: ${{ steps.gate.outputs.sdk }}
     env:
-      RELEASE_CHANNEL: ${{ inputs.channel || 'nightly' }}
-      STABLE_VERSION: ${{ inputs.version }}
+      RELEASE_CHANNEL: ${{ github.event_name == 'push' && 'stable' || 'nightly' }}
       RELEASE_OUTPUT: .release/packs
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          # The release check needs origin/main, which a tag checkout omits.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
@@ -78,7 +75,7 @@ jobs:
   # accepted npm package, and a program that fails its checks stops the release.
   programs:
     needs: package
-    if: github.ref == 'refs/heads/main' && needs.package.outputs.publish == 'true' && inputs.channel == 'stable'
+    if: github.event_name == 'push' && needs.package.outputs.publish == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
@@ -122,20 +119,21 @@ jobs:
     needs: [package, programs]
     timeout-minutes: 45
     if: >-
-      !cancelled() && github.ref == 'refs/heads/main' &&
+      !cancelled() &&
       needs.package.result == 'success' && needs.package.outputs.publish == 'true' &&
-      (needs.programs.result == 'success' || (needs.programs.result == 'skipped' && inputs.channel != 'stable'))
+      (needs.programs.result == 'success' || (needs.programs.result == 'skipped' && github.event_name != 'push'))
     runs-on: ubuntu-latest
-    environment: ${{ inputs.channel == 'stable' && 'npm-stable' || 'npm-nightly' }}
+    environment: ${{ github.event_name == 'push' && 'npm-stable' || 'npm-nightly' }}
     permissions:
       contents: read
       id-token: write
     env:
-      RELEASE_CHANNEL: ${{ inputs.channel || 'nightly' }}
+      RELEASE_CHANNEL: ${{ github.event_name == 'push' && 'stable' || 'nightly' }}
       RELEASE_OUTPUT: .release/packs
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
@@ -165,7 +163,7 @@ jobs:
   github-release:
     needs: [package, programs, publish]
     if: >-
-      !cancelled() && inputs.channel == 'stable' &&
+      !cancelled() && github.event_name == 'push' &&
       needs.programs.result == 'success' && needs.publish.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -187,7 +185,7 @@ jobs:
           test "$(find . -type f | wc -l)" -eq 8
           sha256sum -- *.tar.* > SHA256SUMS
           if ! gh release view "$TAG" > /dev/null 2>&1; then
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Polymorfa CLI $TAG" \
+            gh release create "$TAG" --draft --verify-tag --title "Polymorfa CLI $TAG" \
               --notes "See the [changelog](https://github.com/$GH_REPO/blob/main/CHANGELOG.md)."
           fi
           if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]; then

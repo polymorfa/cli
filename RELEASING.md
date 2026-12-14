@@ -4,10 +4,10 @@
 `.github/workflows/publish.yml`. npm trusts that file name, so do not rename it.
 There is no `dev` or `preview` channel.
 
-| Channel   | Trigger                     | Version                     | npm tag   | GitHub environment |
-| --------- | --------------------------- | --------------------------- | --------- | ------------------ |
-| `nightly` | 02:30 UTC, or a manual run  | `x.y.z-nightly.<timestamp>` | `nightly` | `npm-nightly`      |
-| `stable`  | A manual run with a version | `x.y.z`                     | `latest`  | `npm-stable`       |
+| Channel   | Trigger                    | Version                     | npm tag   | GitHub environment |
+| --------- | -------------------------- | --------------------------- | --------- | ------------------ |
+| `nightly` | 02:30 UTC, or a manual run | `x.y.z-nightly.<timestamp>` | `nightly` | `npm-nightly`      |
+| `stable`  | Pushing the tag `vx.y.z`   | `x.y.z`                     | `latest`  | `npm-stable`       |
 
 The SDK publishes first. A release uses one exact `@polymorfa/sdk` version from
 npm and stops when any of these fails:
@@ -30,7 +30,9 @@ and API revisions.
 An npm owner sets up trusted publishing for `@polymorfa/cli` once for each
 environment: repository `polymorfa/cli`, workflow `publish.yml`,
 environment `npm-nightly`, and the same with `npm-stable`. The workflow uses
-`NPM_TOKEN` only when that secret exists.
+`NPM_TOKEN` only when that secret exists. In GitHub, `npm-nightly` allows only
+`main` and `npm-stable` allows only `v*` tags. Anyone who can push a `v*` tag can
+release.
 
 ## Release a stable version
 
@@ -40,8 +42,18 @@ environment `npm-nightly`, and the same with `npm-stable`. The workflow uses
 3. Check that `package.json` has the CLI version you want, with or without a
    `-dev` suffix. Update `CHANGELOG.md`, run `npm run docs:reference` and
    `npm run verify`, and merge to `main`.
-4. Run **Publish accepted CLI packages** on `main` with channel `stable` and
-   that version. Approve the `npm-stable` deployment.
+4. Tag the merged commit and push the tag. This starts the release, and nobody
+   has to approve it, so push a tag only when the release is meant to go out:
+
+   ```shell
+   git fetch origin
+   git tag -a v0.2.0 origin/main -m "v0.2.0"
+   git push origin v0.2.0
+   ```
+
+   The workflow stops before publishing when the commit is not in `main` or the
+   tag differs from `package.json`. Do not move or reuse a tag.
+
 5. Check `npm view @polymorfa/cli dist-tags`, install the package in an empty
    directory, and run the install script.
 6. Raise the version in `package.json`, so later nightlies sort after the

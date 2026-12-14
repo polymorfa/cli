@@ -8,19 +8,15 @@ import {join, resolve} from 'node:path'
 import {
   contractPins,
   registryEvidence,
+  releaseRef,
   sdkReference,
   validateSdk,
   validateFeatureContractPins,
 } from './release-evidence.mjs'
 
 try {
-  assert.equal(
-    process.env.GITHUB_REF,
-    'refs/heads/main',
-    'CLI releases run only from main',
-  )
   const channel = process.env.RELEASE_CHANNEL
-  assert.ok(['nightly', 'stable'].includes(channel))
+  const stableVersion = releaseRef(channel)
   const tag = channel === 'stable' ? 'latest' : 'nightly'
   const output = resolve(process.env.RELEASE_OUTPUT)
   mkdirSync(output, {recursive: true, mode: 0o700})
@@ -29,9 +25,9 @@ try {
   const base = pkg.version.split('-')[0]
   if (channel === 'stable')
     assert.equal(
-      process.env.STABLE_VERSION,
+      stableVersion,
       base,
-      `package.json is at ${base}; dispatch stable with that version`,
+      `package.json is at ${base}, so the release tag must be v${base}`,
     )
   const reference = sdkReference(pin, channel)
   const sdk = await registryEvidence('@polymorfa/sdk', reference, output)
@@ -75,7 +71,7 @@ try {
   } else {
     const version =
       channel === 'stable'
-        ? process.env.STABLE_VERSION
+        ? stableVersion
         : `${base}-nightly.${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`
     assert.match(
       version ?? '',
