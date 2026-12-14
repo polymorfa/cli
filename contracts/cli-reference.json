@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "cliVersion": "0.1.0-dev.0",
+  "cliVersion": "0.2.0-dev.0",
   "commands": [
     {
       "id": "account list",

@@ -427,7 +427,7 @@
     "verify:bundled-runtime": "node scripts/verify-bundled-runtime.mjs"
   },
   "type": "module",
-  "version": "0.1.0-dev.0",
+  "version": "0.2.0-dev.0",
   "bundleDependencies": [
     "@oclif/core"
   ]
