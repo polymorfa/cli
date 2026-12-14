@@ -1,22 +1,24 @@
 # Releasing the CLI
 
-Releases run from `main` with `.github/workflows/publish-dev.yml`. npm trusts
-that file name, so do not rename it.
+`main` is the only branch, and every release is built from it with
+`.github/workflows/publish.yml`. npm trusts that file name, so do not rename it.
+There is no `dev` or `preview` channel.
 
-| Channel   | Trigger                     | Version                 | npm tag  | GitHub environment |
-| --------- | --------------------------- | ----------------------- | -------- | ------------------ |
-| `nightly` | 02:30 UTC, or a manual run  | `x.y.z-dev.<timestamp>` | `dev`    | `npm-prerelease`   |
-| `stable`  | A manual run with a version | `x.y.z`                 | `latest` | `npm-stable`       |
+| Channel   | Trigger                     | Version                     | npm tag   | GitHub environment |
+| --------- | --------------------------- | --------------------------- | --------- | ------------------ |
+| `nightly` | 02:30 UTC, or a manual run  | `x.y.z-nightly.<timestamp>` | `nightly` | `npm-nightly`      |
+| `stable`  | A manual run with a version | `x.y.z`                     | `latest`  | `npm-stable`       |
 
 The SDK publishes first. A release uses one exact `@polymorfa/sdk` version from
 npm and stops when any of these fails:
 
 - `contracts/connections.json` still pins unpublished SDK source.
 - The SDK version is not on npm. Stable needs the exact `publishedVersion` in
-  that file. Nightly uses the SDK `dev` tag.
-- The SDK package has no release record, or its record does not show matching
-  API acceptance: production for stable, staging for nightly.
-- The accepted API commit or either API description differs from the pin.
+  that file. Nightly uses the SDK `nightly` tag.
+- The SDK package has no release record. A stable SDK also needs a production API
+  acceptance receipt. The one exception is `0.1.0`, which the owner released
+  before production existed.
+- The SDK's API commit or either API description differs from the pin.
 - `npm run verify` fails, or the packed CLI reports other versions after a clean
   install.
 
@@ -26,8 +28,8 @@ and API revisions.
 ## Before the first release
 
 An npm owner sets up trusted publishing for `@polymorfa/cli` once for each
-environment: repository `polymorfa/cli`, workflow `publish-dev.yml`,
-environment `npm-prerelease`, and the same with `npm-stable`. The workflow uses
+environment: repository `polymorfa/cli`, workflow `publish.yml`,
+environment `npm-nightly`, and the same with `npm-stable`. The workflow uses
 `NPM_TOKEN` only when that secret exists.
 
 ## Release a stable version

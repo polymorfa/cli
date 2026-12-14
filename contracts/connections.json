@@ -1,6 +1,6 @@
 {
   "repository": "polymorfa/polymorfa",
-  "sourceCommit": "53fec11bd1dd978793c50f4f8cdff3e24220116b",
+  "sourceCommit": "2281ae27351ec86d3f63be13851bee9815bf0296",
   "releaseStatus": "source-only",
   "contracts": {
     "messaging": {
@@ -9,12 +9,12 @@
     },
     "platform": {
       "sourcePath": "apps/api/docs/openapi.management.json",
-      "sha256": "fa7d60c5a09c832b915f5f8fff68eeae4eaebb09753fec5dc2347d4db13c9621"
+      "sha256": "aa9c8dbee53e2bbc84ec934cb878e2a616efa0e7143bdc78a408761732f96048"
     }
   },
   "sdk": {
     "repository": "polymorfa/sdks",
-    "sourceCommit": "497ca1676d6bc9f9a675720f64001c4ca5debd02",
+    "sourceCommit": "aa752cdf07f8024d48fd9e71f16fb7200d354e08",
     "publishedVersion": null
   }
 }

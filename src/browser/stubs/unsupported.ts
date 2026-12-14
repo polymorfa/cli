@@ -3,7 +3,7 @@ export class BrowserUnsupportedError extends Error {
   readonly code = 'BROWSER_UNSUPPORTED'
   constructor(what: string) {
     super(
-      `This command needs the installed Polymorfa CLI: it ${what}. Install it with npm install --global @polymorfa/cli@dev.`,
+      `This command needs the installed Polymorfa CLI: it ${what}. Install it with npm install --global @polymorfa/cli.`,
     )
     this.name = 'BrowserUnsupportedError'
   }

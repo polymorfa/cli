@@ -39,7 +39,7 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org/
           package-manager-cache: false
-      - name: Require an exact published SDK with matching API acceptance
+      - name: Require an exact published SDK built for the pinned API
         id: gate
         run: node scripts/prepare-release.mjs
       - if: steps.gate.outputs.publish == 'true'
@@ -126,7 +126,7 @@ jobs:
       needs.package.result == 'success' && needs.package.outputs.publish == 'true' &&
       (needs.programs.result == 'success' || (needs.programs.result == 'skipped' && inputs.channel != 'stable'))
     runs-on: ubuntu-latest
-    environment: ${{ inputs.channel == 'stable' && 'npm-stable' || 'npm-prerelease' }}
+    environment: ${{ inputs.channel == 'stable' && 'npm-stable' || 'npm-nightly' }}
     permissions:
       contents: read
       id-token: write

@@ -12,7 +12,7 @@ const sdk = {
   sourceSha: 'a'.repeat(40),
   fingerprint: 'b'.repeat(64),
   channel: 'nightly',
-  packageVersion: '0.1.0-dev.20261004020000',
+  packageVersion: '0.1.0-nightly.20261004020000',
   acceptance: {
     schemaVersion: 1,
     repository: 'polymorfa/polymorfa',
@@ -49,6 +49,56 @@ test('CLI pins an exact SDK with the matching environment acceptance', () => {
   assert.equal(validateSdk(production, '0.1.0', 'stable'), production)
   assert.throws(() =>
     validateSdk({...production, acceptance: sdk.acceptance}, '0.1.0', 'stable'),
+  )
+})
+test('an SDK without a receipt is accepted as a nightly or as 0.1.0 only', () => {
+  const {repository, sourceSha, apiVersion, contracts} = sdk.acceptance
+  const unverified = {
+    ...sdk,
+    acceptance: null,
+    unverified: {
+      apiAcceptance: 'not-verified',
+      apiSource: {repository, sourceSha, apiVersion, contracts},
+    },
+  }
+  validateSdk(unverified, unverified.packageVersion, 'nightly')
+  const stable = (packageVersion) => ({
+    ...unverified,
+    channel: 'stable',
+    packageVersion,
+  })
+  validateSdk(stable('0.1.0'), '0.1.0', 'stable')
+  for (const version of ['0.1.1', '0.2.0'])
+    assert.throws(
+      () => validateSdk(stable(version), version, 'stable'),
+      /no production API acceptance/,
+    )
+  assert.throws(() =>
+    validateSdk(
+      {...unverified, unverified: undefined},
+      unverified.packageVersion,
+      'nightly',
+    ),
+  )
+  assert.throws(() =>
+    validateSdk(
+      {...unverified, acceptance: sdk.acceptance},
+      unverified.packageVersion,
+      'nightly',
+    ),
+  )
+  const pin = {
+    repository,
+    sourceCommit: sourceSha,
+    releaseStatus: 'published',
+    contracts,
+  }
+  validateFeatureContractPins(unverified, contractPins(pin))
+  assert.throws(() =>
+    validateFeatureContractPins(
+      unverified,
+      contractPins({...pin, sourceCommit: 'f'.repeat(40)}),
+    ),
   )
 })
 test('an installed SDK or healthy API without native route acceptance is insufficient', () => {
@@ -112,7 +162,7 @@ test('the source pin gates both API descriptions and the stable SDK version', ()
     )
 
   assert.equal(sdkReference(pin, 'stable'), '0.1.0')
-  assert.equal(sdkReference(pin, 'nightly'), 'dev')
+  assert.equal(sdkReference(pin, 'nightly'), 'nightly')
   for (const channel of ['stable', 'nightly'])
     assert.throws(
       () => sdkReference({...pin, releaseStatus: 'source-only'}, channel),

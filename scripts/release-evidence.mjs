@@ -9,28 +9,32 @@ import {npmDocument, waitFor} from './registry-wait.mjs'
 
 const {fetch, AbortSignal} = globalThis
 
-export function validateSdk(provenance, version, channel) {
-  assert.equal(provenance.schemaVersion, 1)
-  assert.equal(provenance.repository, 'polymorfa/sdks')
-  assert.match(provenance.sourceSha, /^[a-f0-9]{40}$/)
-  assert.match(provenance.fingerprint, /^[a-f0-9]{64}$/)
-  assert.equal(provenance.packageVersion, version)
-  assert.equal(provenance.channel, channel)
-  assert.match(
-    version,
-    channel === 'stable'
-      ? /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
-      : /^\d+\.\d+\.\d+-dev\.\d+$/,
-  )
-  const receipt = provenance.acceptance
+/** The SDK version released before production existed. See RELEASING.md. */
+export const unverifiedStableSdks = Object.freeze(['0.1.0'])
+
+/**
+ * The API contract an SDK was built for: from its acceptance receipt, or from
+ * its unverified record when no deployment had accepted the contract.
+ */
+export function sdkContract(provenance) {
+  return provenance.acceptance ?? provenance.unverified.apiSource
+}
+
+function validateUnverified(provenance, version, channel) {
+  assert.equal(provenance.unverified?.apiAcceptance, 'not-verified')
+  if (channel === 'stable')
+    assert.ok(
+      unverifiedStableSdks.includes(version),
+      `@polymorfa/sdk@${version} has no production API acceptance`,
+    )
+}
+
+function validateReceipt(receipt, channel) {
   assert.equal(receipt.schemaVersion, 1)
-  assert.equal(receipt.repository, 'polymorfa/polymorfa')
   assert.equal(
     receipt.environment,
     channel === 'stable' ? 'production' : 'staging',
   )
-  assert.match(receipt.sourceSha, /^[a-f0-9]{40}$/)
-  assert.match(receipt.apiVersion, /^\d{4}-\d{2}-\d{2}$/)
   assert.equal(receipt.result, 'passed')
   assert.ok(
     receipt.scenarios?.length &&
@@ -43,11 +47,36 @@ export function validateSdk(provenance, version, channel) {
     /^https:\/\/github\.com\/polymorfa\/polymorfa\/actions\/runs\/\d+$/,
   )
   assert.ok(Number.isFinite(Date.parse(receipt.acceptedAt)))
-  assert.deepEqual(Object.keys(receipt.contracts).sort(), [
+}
+
+export function validateSdk(provenance, version, channel) {
+  assert.equal(provenance.schemaVersion, 1)
+  assert.equal(provenance.repository, 'polymorfa/sdks')
+  assert.match(provenance.sourceSha, /^[a-f0-9]{40}$/)
+  assert.match(provenance.fingerprint, /^[a-f0-9]{64}$/)
+  assert.equal(provenance.packageVersion, version)
+  assert.equal(provenance.channel, channel)
+  assert.match(
+    version,
+    channel === 'stable'
+      ? /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+      : /^\d+\.\d+\.\d+-nightly\.\d{14}$/,
+  )
+  if (provenance.acceptance === null)
+    validateUnverified(provenance, version, channel)
+  else {
+    assert.equal(provenance.unverified, undefined)
+    validateReceipt(provenance.acceptance, channel)
+  }
+  const contract = sdkContract(provenance)
+  assert.equal(contract.repository, 'polymorfa/polymorfa')
+  assert.match(contract.sourceSha, /^[a-f0-9]{40}$/)
+  assert.match(contract.apiVersion, /^\d{4}-\d{2}-\d{2}$/)
+  assert.deepEqual(Object.keys(contract.contracts).sort(), [
     'messaging',
     'platform',
   ])
-  for (const [name, spec] of Object.entries(receipt.contracts)) {
+  for (const [name, spec] of Object.entries(contract.contracts)) {
     assert.equal(
       spec.sourcePath,
       name === 'messaging'
@@ -59,11 +88,11 @@ export function validateSdk(provenance, version, channel) {
   return provenance
 }
 export function validateFeatureContractPins(provenance, pins) {
-  const receipt = provenance.acceptance
+  const contract = sdkContract(provenance)
   for (const pin of pins) {
     assert.equal(
       pin.repository,
-      receipt.repository,
+      contract.repository,
       'Feature contract repository mismatch',
     )
     assert.ok(
@@ -77,17 +106,17 @@ export function validateFeatureContractPins(provenance, pins) {
     )
     assert.equal(
       pin.sourceCommit,
-      receipt.sourceSha,
+      contract.sourceSha,
       'Feature contract source is not accepted',
     )
     assert.equal(
       pin.sourcePath,
-      receipt.contracts[pin.family]?.sourcePath,
+      contract.contracts[pin.family]?.sourcePath,
       'Feature contract source path mismatch',
     )
     assert.equal(
       pin.sourceSha256,
-      receipt.contracts[pin.family]?.sha256,
+      contract.contracts[pin.family]?.sha256,
       'Feature contract hash mismatch',
     )
   }
@@ -107,7 +136,7 @@ export function contractPins(pin) {
 
 /**
  * The SDK reference a channel may build on. Stable uses the exact SDK version
- * this source was tested with; nightly follows the SDK `dev` tag.
+ * this source was tested with; nightly follows the SDK `nightly` tag.
  */
 export function sdkReference(pin, channel) {
   assert.equal(
@@ -115,7 +144,7 @@ export function sdkReference(pin, channel) {
     'published',
     'This source still pins an unpublished SDK. Publish @polymorfa/sdk, then run npm run release:pin-sdk',
   )
-  if (channel === 'nightly') return 'dev'
+  if (channel === 'nightly') return 'nightly'
   assert.match(
     pin.sdk.publishedVersion ?? '',
     /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/,

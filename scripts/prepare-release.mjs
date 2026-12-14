@@ -21,7 +21,7 @@ try {
   )
   const channel = process.env.RELEASE_CHANNEL
   assert.ok(['nightly', 'stable'].includes(channel))
-  const tag = channel === 'stable' ? 'latest' : 'dev'
+  const tag = channel === 'stable' ? 'latest' : 'nightly'
   const output = resolve(process.env.RELEASE_OUTPUT)
   mkdirSync(output, {recursive: true, mode: 0o700})
   const pin = JSON.parse(readFileSync('contracts/connections.json'))
@@ -38,7 +38,7 @@ try {
   assert.ok(sdk, `@polymorfa/sdk@${reference} is not on npm. Publish it first`)
   assert.ok(
     sdk.provenance,
-    `@polymorfa/sdk@${sdk.version} has no release record of matching API acceptance`,
+    `@polymorfa/sdk@${sdk.version} has no release record`,
   )
   validateSdk(sdk.provenance, sdk.version, channel)
   validateFeatureContractPins(sdk.provenance, contractPins(pin))
@@ -76,12 +76,12 @@ try {
     const version =
       channel === 'stable'
         ? process.env.STABLE_VERSION
-        : `${base}-dev.${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`
+        : `${base}-nightly.${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`
     assert.match(
       version ?? '',
       channel === 'stable'
         ? /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
-        : /^\d+\.\d+\.\d+-dev\.\d+$/,
+        : /^\d+\.\d+\.\d+-nightly\.\d{14}$/,
     )
     if (previous?.version === version)
       assert.equal(
