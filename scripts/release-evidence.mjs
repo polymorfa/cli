@@ -1,4 +1,5 @@
 import {Buffer} from 'node:buffer'
+import process from 'node:process'
 import {URL} from 'node:url'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
@@ -11,6 +12,39 @@ const {fetch, AbortSignal} = globalThis
 
 /** The SDK version released before production existed. See RELEASING.md. */
 export const unverifiedStableSdks = Object.freeze(['0.1.0'])
+
+/** The stable version named by a release tag ref, or undefined for another ref. */
+export const tagVersion = (ref) =>
+  /^refs\/tags\/v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/.exec(
+    ref ?? '',
+  )?.[1]
+
+/**
+ * Requires a merged commit and the ref that matches the channel: a version tag
+ * for stable, main for nightly. Returns the tagged version for stable.
+ */
+export function releaseRef(channel, env = process.env, cwd = process.cwd()) {
+  assert.ok(['nightly', 'stable'].includes(channel))
+  const version = tagVersion(env.GITHUB_REF)
+  if (channel === 'stable')
+    assert.ok(version, 'A stable release needs a tag such as v0.2.0')
+  else
+    assert.equal(
+      env.GITHUB_REF,
+      'refs/heads/main',
+      'Nightly releases run only from main',
+    )
+  const git = (...args) =>
+    execFileSync('git', args, {cwd, encoding: 'utf8', stdio: 'pipe'}).trim()
+  const sha = git('rev-parse', 'HEAD')
+  assert.equal(sha, env.GITHUB_SHA, 'Checkout differs from the workflow commit')
+  try {
+    git('merge-base', '--is-ancestor', sha, 'origin/main')
+  } catch {
+    throw new Error('A release commit must be merged into main')
+  }
+  return version
+}
 
 /**
  * The API contract an SDK was built for: from its acceptance receipt, or from

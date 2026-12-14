@@ -5,18 +5,19 @@ import {execFileSync} from 'node:child_process'
 import {readFileSync, writeFileSync} from 'node:fs'
 import {join, resolve} from 'node:path'
 import {npmPackageExists, waitFor} from './registry-wait.mjs'
-import {registryEvidence, validateSdk} from './release-evidence.mjs'
+import {registryEvidence, releaseRef, validateSdk} from './release-evidence.mjs'
 
 const output = resolve(process.env.RELEASE_OUTPUT)
 const provenance = JSON.parse(
   readFileSync(join(output, 'release-contract.json')),
 )
-assert.equal(process.env.GITHUB_REF, 'refs/heads/main')
+const stableVersion = releaseRef(process.env.RELEASE_CHANNEL)
 assert.equal(provenance.repository, 'polymorfa/cli')
 assert.equal(provenance.sourceSha, process.env.GITHUB_SHA)
 assert.equal(provenance.channel, process.env.RELEASE_CHANNEL)
 validateSdk(provenance.sdk, provenance.sdkVersion, provenance.channel)
 const version = provenance.packageVersion
+if (stableVersion) assert.equal(version, stableVersion)
 assert.match(version, /^\d+\.\d+\.\d+(?:-nightly\.\d{14})?$/)
 const tarball = join(output, `polymorfa-cli-${version}.tgz`)
 const integrity = `sha512-${createHash('sha512').update(readFileSync(tarball)).digest('base64')}`
