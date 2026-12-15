@@ -53,6 +53,15 @@
       "agent": {
         "description": "Set up coding agents with the Polymorfa agent kit."
       },
+      "data": {
+        "description": "Inspect team data inventory, export archives, and privacy requests."
+      },
+      "data:exports": {
+        "description": "Create, inspect, and download encrypted regional data exports."
+      },
+      "data:requests": {
+        "description": "List and submit tracked GDPR and LGPD privacy requests."
+      },
       "analytics": {
         "description": "Read WhatsApp Connection activity and operational vitals."
       },
