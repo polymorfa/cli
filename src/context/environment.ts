@@ -287,7 +287,10 @@ export async function resolveListenerEnvironment(
       'credential',
     )
   }
-  const project = nonEmpty(input.project) ?? nonEmpty(input.linkedProject)
+  const project =
+    nonEmpty(input.project) ??
+    nonEmpty(input.linkedProject) ??
+    nonEmpty(input.env.POLYMORFA_PROJECT_ID)
   if (projectToken !== undefined) {
     if (project === undefined) {
       throw new PolymorfaConfigurationError(
@@ -296,7 +299,9 @@ export async function resolveListenerEnvironment(
       )
     }
     const baseUrl =
-      nonEmpty(input.env.POLYMORFA_BASE_URL) ?? 'https://api.polymorfa.com'
+      nonEmpty(input.env.POLYMORFA_PLATFORM_URL) ??
+      nonEmpty(input.env.POLYMORFA_BASE_URL) ??
+      'https://eu.platform.polymorfa.com'
     const projectId = await canonicalProjectId(
       project,
       'project_token',
@@ -325,11 +330,15 @@ export async function resolveListenerEnvironment(
         'project',
       )
     }
+    const principalType: 'organization_key' | 'project_token' =
+      apiKey.startsWith('pmfa_sbx_') ? 'project_token' : 'organization_key'
     const baseUrl =
-      nonEmpty(input.env.POLYMORFA_BASE_URL) ?? 'https://api.polymorfa.com'
+      nonEmpty(input.env.POLYMORFA_PLATFORM_URL) ??
+      nonEmpty(input.env.POLYMORFA_BASE_URL) ??
+      'https://eu.platform.polymorfa.com'
     const projectId = await canonicalProjectId(
       project,
-      'organization_key',
+      principalType,
       {
         ...(input.apiVersion === undefined
           ? {}
@@ -344,7 +353,7 @@ export async function resolveListenerEnvironment(
       ...(input.apiVersion === undefined ? {} : {apiVersion: input.apiVersion}),
       baseUrl,
       credential: apiKey,
-      principalType: 'organization_key',
+      principalType,
       projectId: requiredProjectId(projectId),
       ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),
     }
@@ -697,7 +706,12 @@ function durableEnvironmentCredential(
   }
   return apiKey === undefined
     ? undefined
-    : {principalType: 'organization_key', value: apiKey}
+    : {
+        principalType: apiKey.startsWith('pmfa_sbx_')
+          ? 'project_token'
+          : 'organization_key',
+        value: apiKey,
+      }
 }
 
 const PROJECT_UUID =
