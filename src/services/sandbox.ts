@@ -119,7 +119,7 @@ export function solveSandboxPow(
     }
   }
   throw new Error(
-    `Could not solve sandbox Proof-of-Work challenge (difficulty ${difficulty}) within ${maxIterations} iterations.`,
+    `Could not complete sandbox creation verification within ${maxIterations} attempts.`,
   )
 }
 
