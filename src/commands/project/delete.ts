@@ -2,7 +2,7 @@ import {Args, Flags} from '@oclif/core'
 import {PolymorfaValidationError} from '@polymorfa/sdk'
 
 import {BaseCommand} from '../../base-command.js'
-import {deleteProject, requireUuid} from '../../services/data-rights.js'
+import {deleteProject, requireUuid} from '../../services/project-deletion.js'
 
 export default class ProjectDeleteCommand extends BaseCommand {
   static override summary = 'Permanently delete a project and its Connections.'
