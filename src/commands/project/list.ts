@@ -16,7 +16,7 @@ export default class ProjectList extends BaseCommand {
         : projects
             .map(
               (project) =>
-                `${project.current ? '*' : ' '} ${project.id}\t${project.slug ?? '-'}\t${project.name ?? '-'}\t${project.stage ?? '-'}`,
+                `${project.current ? '*' : ' '} ${project.id}\t${project.slug ?? '-'}\t${project.name ?? '-'}`,
             )
             .join('\n')
     this.writeValue(projects, human, flags)
