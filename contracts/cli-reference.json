@@ -53791,8 +53791,8 @@
     },
     {
       "id": "operation cancel",
-      "summary": "Request cancellation of a running campaign or production-enrollment operation. The operation moves to cancelling; follow it with operation wait.",
-      "description": "Request cancellation of a running campaign or production-enrollment operation. The operation moves to cancelling; follow it with operation wait.",
+      "summary": "Request cancellation of a running campaign operation. The operation moves to cancelling; follow it with operation wait.",
+      "description": "Request cancellation of a running campaign operation. The operation moves to cancelling; follow it with operation wait.",
       "usage": ["polymorfa operation cancel OPERATION [flags]"],
       "aliases": [],
       "hidden": false,

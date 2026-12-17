@@ -14,7 +14,7 @@ export default class OperationCancel extends BaseCommand {
   }
 
   static override description =
-    'Request cancellation of a running campaign or production-enrollment operation. The operation moves to cancelling; follow it with operation wait.'
+    'Request cancellation of a running campaign operation. The operation moves to cancelling; follow it with operation wait.'
 
   static override flags = {
     'idempotency-key': idempotencyFlag,

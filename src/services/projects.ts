@@ -26,7 +26,6 @@ export interface ProjectListEntry {
   readonly id: string
   readonly name?: string
   readonly slug?: string
-  readonly stage?: 'development' | 'production'
 }
 
 export interface ProjectSelection {
@@ -135,7 +134,6 @@ export class ProjectContextService {
         id: project._id,
         name: project.name,
         slug: project.slug,
-        stage: project.stage,
       }))
   }
 

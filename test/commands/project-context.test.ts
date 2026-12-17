@@ -42,7 +42,6 @@ describe('link and project commands', () => {
             name: 'App',
             teamId: 'team_1',
             slug: 'app',
-            stage: 'development',
           },
         ],
         success: true,
