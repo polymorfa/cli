@@ -83,6 +83,7 @@ export function renderProfile(data: unknown): string {
     field('Status', data.status),
     field('Push name', data.pushName),
     field('Business name', data.businessName),
+    field('Username', data.username),
     field('Phone number', data.phoneNumber),
     field('Phone platform', data.phonePlatform),
     field('Account type', data.accountType),

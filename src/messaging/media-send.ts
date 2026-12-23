@@ -42,6 +42,7 @@ export interface MediaSendFlagValues extends SendContextFlagValues {
 export async function mediaSendRequest(
   kind: MediaSendKind,
   flags: MediaSendFlagValues,
+  usernameKey: string | undefined,
 ): Promise<SendMediaMessageRequest> {
   const source = await mediaSource({
     caption: flags.caption,
@@ -50,7 +51,7 @@ export async function mediaSendRequest(
     mimeType: flags['mime-type'],
     url: flags.url,
   })
-  const context = sendContext(flags)
+  const context = sendContext(flags, usernameKey)
   const base = mediaBody(source)
 
   switch (kind) {

@@ -28,7 +28,11 @@ export default class MessageSendImage extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendImage)
-    const request = await mediaSendRequest('image', flags)
+    const request = await mediaSendRequest(
+      'image',
+      flags,
+      await this.usernameKey(flags),
+    )
     const result = await sendMessage(
       await this.messagingClient(flags),
       flags.connection,

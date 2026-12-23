@@ -19,6 +19,10 @@ import {findProjectLink} from './config/project-link.js'
 import {presentError, renderErrorDetails} from './errors/present.js'
 import {errorEnvelope, type OutputContext} from './output/contracts.js'
 import {renderValue, type OutputMode} from './output/render.js'
+import {
+  readUsernameKey,
+  type UsernameKeyFlagValues,
+} from './input/username-key.js'
 import {createMessagingClient, createPlatformClient} from './sdk/client.js'
 import {
   createDeveloperConnection,
@@ -315,6 +319,23 @@ export abstract class BaseCommand extends Command {
 
   protected registerSecret(secret: string): void {
     if (secret.length > 0) this.registeredSecrets.push(secret)
+  }
+
+  /** The recipient's username key, when a flag asks for one. */
+  protected async usernameKey(
+    flags: UsernameKeyFlagValues,
+  ): Promise<string | undefined> {
+    const name = flags['username-key-env']
+    if (name === undefined && flags['username-key-stdin'] !== true)
+      return undefined
+    const key = await readUsernameKey({
+      env: process.env,
+      envFlag: '--username-key-env',
+      name,
+      stdin: process.stdin,
+    })
+    this.registerSecret(key)
+    return key
   }
 
   protected override catch(error: Interfaces.CommandError): Promise<never> {

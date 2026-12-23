@@ -37,6 +37,12 @@ export default class MessageSendTemplate extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendTemplate)
+    if (flags.components === '-' && flags['username-key-stdin']) {
+      throw new PolymorfaConfigurationError(
+        '--components and --username-key-stdin cannot both read standard input. Use --username-key-env.',
+        'usernameKey',
+      )
+    }
     let components: readonly unknown[] | undefined
     if (flags.components !== undefined) {
       const parsed = await readJsonInput(flags.components)
@@ -49,7 +55,7 @@ export default class MessageSendTemplate extends BaseCommand {
       components = parsed
     }
     const request: SendTemplateMessageRequest = {
-      ...sendContext(flags),
+      ...sendContext(flags, await this.usernameKey(flags)),
       content: {
         template: {
           language: flags.language,

@@ -31,7 +31,7 @@ export default class MessageSendLocation extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendLocation)
     const request: SendLocationMessageRequest = {
-      ...sendContext(flags),
+      ...sendContext(flags, await this.usernameKey(flags)),
       content: {
         location: {
           lat: parseCoordinate(flags.lat, 'lat'),

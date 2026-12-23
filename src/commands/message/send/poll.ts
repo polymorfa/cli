@@ -60,7 +60,7 @@ export default class MessageSendPoll extends BaseCommand {
       )
     }
     const request: SendPollMessageRequest = {
-      ...sendContext(flags),
+      ...sendContext(flags, await this.usernameKey(flags)),
       content: {
         poll: {
           options,

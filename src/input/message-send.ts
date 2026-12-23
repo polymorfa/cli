@@ -6,8 +6,12 @@ import {
   type RequestOptions,
 } from '@polymorfa/sdk'
 
-import {conversationReference} from '../services/conversation.js'
+import {
+  RECIPIENT_DESCRIPTION,
+  recipientReference,
+} from '../services/conversation.js'
 import {idempotencyKey} from './idempotency.js'
+import {usernameKeyFlags} from './username-key.js'
 
 export const transportFlag = Flags.string({
   description:
@@ -37,9 +41,10 @@ export const sendContextFlags = {
     required: true,
   }),
   to: Flags.string({
-    description: 'Conversation ID, E.164 phone number, or BSUID.',
+    description: RECIPIENT_DESCRIPTION,
     required: true,
   }),
+  ...usernameKeyFlags,
 }
 
 export interface SendContextFlagValues {
@@ -50,9 +55,12 @@ export interface SendContextFlagValues {
   readonly to: string
 }
 
-export function sendContext(flags: SendContextFlagValues): MessageSendContext {
+export function sendContext(
+  flags: SendContextFlagValues,
+  usernameKey: string | undefined,
+): MessageSendContext {
   return {
-    conversation: conversationReference(flags.to),
+    conversation: recipientReference(flags.to, usernameKey),
     ...(flags.transport === undefined
       ? {}
       : {transport: messageTransport(flags.transport)}),

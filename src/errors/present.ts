@@ -104,7 +104,9 @@ export function presentError(
               error.code === 'hybrid_transition_ineligible' &&
               /\bhms_enabled$/.test(error.message)
             ? `${message} A Connection with hosted message storage must be kept: quote the merge on it and pass the other Connection to --merge-with.`
-            : message,
+            : error instanceof PolymorfaError && error.code !== undefined
+              ? withHint(message, error.code)
+              : message,
     ...(error instanceof PolymorfaError && error.metadata?.operationId
       ? {operationId: redact(error.metadata.operationId, secrets)}
       : {}),
@@ -147,6 +149,27 @@ export const CODE_EXIT_CODES: ReadonlyMap<
   ['voice_not_enabled', {category: 'authorization', exitCode: 6}],
   ['gate_limit_reached', {category: 'payment_required', exitCode: 7}],
 ])
+
+/** What to do next for codes whose API message does not name a CLI option. */
+const CODE_HINTS: ReadonlyMap<string, string> = new Map([
+  [
+    'username_not_available',
+    'Use `polymorfa profile username check` to get suggestions.',
+  ],
+  [
+    'username_key_required',
+    'Pass the key with --username-key-stdin or --username-key-env.',
+  ],
+  [
+    'username_not_found',
+    'Check the spelling. A person can change their username.',
+  ],
+])
+
+function withHint(message: string, code: string): string {
+  const hint = CODE_HINTS.get(code)
+  return hint === undefined ? message : `${message} ${hint}`
+}
 
 /** Human stderr lines for a failure: message, then request and docs links. */
 export function renderErrorDetails(presented: PresentedError): string {

@@ -20,6 +20,8 @@ Team API keys and exact-project tokens are durable principals. Browser client to
 
 Voice Automation commands (`polymorfa voice audio`, `polymorfa voice credential`) are a beta for enrolled teams; `voice_not_enabled` (exit 6) means the team is not enrolled and `gate_limit_reached` (exit 7) means a voice limit is reached, so do not retry either. Pass a provider key to `polymorfa voice credential add` only through standard input or the environment variable named by `--key-env`, never as an argument.
 
+A WhatsApp username key is a credential. Pass it only with `--username-key-stdin` or `--username-key-env`, or with `--key-env` or standard input for `polymorfa profile username key set`. A recipient given as `@username` is looked up on every command, so keep the conversation ID from the first response and use it afterwards. Do not repeat a command that fails with `username_key_required` or `username_key_rate_limited` by guessing keys.
+
 Use `polymorfa quicklink create --project PROJECT --input request.json` with a team API key for standard Connection pairing. Treat the returned hosted URL as credential material; do not request direct connection QR payloads or pairing codes.
 
 ## Choose an interface

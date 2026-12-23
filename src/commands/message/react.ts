@@ -1,6 +1,10 @@
 import {transportFlag, messageTransport} from '../../input/message-send.js'
 import {Args, Flags} from '@oclif/core'
-import {conversationReference} from '../../services/conversation.js'
+import {usernameKeyFlags} from '../../input/username-key.js'
+import {
+  RECIPIENT_DESCRIPTION,
+  recipientReference,
+} from '../../services/conversation.js'
 
 import {BaseCommand} from '../../base-command.js'
 import {idempotencyKey} from '../../input/idempotency.js'
@@ -16,9 +20,10 @@ export default class MessageReact extends BaseCommand {
   static override flags = {
     transport: transportFlag,
     chat: Flags.string({
-      description: 'Conversation ID, E.164 phone number, or BSUID.',
+      description: RECIPIENT_DESCRIPTION,
       required: true,
     }),
+    ...usernameKeyFlags,
     emoji: Flags.string({description: 'Reaction emoji.', required: true}),
     'idempotency-key': Flags.string({
       description:
@@ -36,7 +41,10 @@ export default class MessageReact extends BaseCommand {
       await this.messagingClient(flags),
       flags.connection,
       {
-        conversation: conversationReference(flags.chat),
+        conversation: recipientReference(
+          flags.chat,
+          await this.usernameKey(flags),
+        ),
         id: args.message,
         reaction: flags.emoji,
         ...(flags.transport === undefined

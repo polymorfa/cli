@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+WhatsApp usernames. These commands work when usernames are available to your
+team. They need a Linked Device Connection.
+
+### Added
+
+- `profile username view`, `check`, `set` and `delete` manage the username of a
+  Connection. `check` prints alternatives when a username is not available.
+- `profile username key set` and `key delete` manage the key that protects it.
+  `key set` reads the key from standard input or from the variable named by
+  `--key-env`.
+- `message send` and `message react`, `mark-seen`, `typing` and `star` accept
+  `@username` as the recipient. Quote it in PowerShell. Pass a username key with
+  `--username-key-stdin` or `--username-key-env`. `message send order` and
+  `order-status` do not accept a username.
+- `profile view` prints the username.
+- `identity resolve` also reads the key with `--username-key-stdin` or
+  `--username-key-env`.
+- `listen --event` and `event list --type` accept `contact.username_updated` and
+  `profile.username_updated`.
+
+### Fixed
+
+- `identity resolve` accepts username keys of 6 uppercase letters and digits.
+
 ## 0.1.0
 
 First stable release. It needs Node.js 22 or later and uses `@polymorfa/sdk`

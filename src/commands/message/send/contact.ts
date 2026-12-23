@@ -65,7 +65,7 @@ export default class MessageSendContact extends BaseCommand {
       vcard = await readVcard(flags.vcard)
     }
     const request: SendContactMessageRequest = {
-      ...sendContext(flags),
+      ...sendContext(flags, await this.usernameKey(flags)),
       content: {contact: {vcard}},
     }
     const result = await sendMessage(

@@ -28,7 +28,11 @@ export default class MessageSendVideo extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendVideo)
-    const request = await mediaSendRequest('video', flags)
+    const request = await mediaSendRequest(
+      'video',
+      flags,
+      await this.usernameKey(flags),
+    )
     const result = await sendMessage(
       await this.messagingClient(flags),
       flags.connection,

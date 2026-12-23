@@ -13,7 +13,12 @@ import {
   type StarRequest,
   type SuccessResponse,
   type TypingRequest,
+  type ConversationReference,
+  type ApiResponse,
 } from '@polymorfa/sdk'
+
+import {usernameSelector} from './conversation.js'
+import {explained} from './usernames.js'
 
 export interface MessageResult<T> {
   readonly data: T
@@ -40,7 +45,12 @@ export async function sendTextMessage(
       'body',
     )
   }
-  const response = await client.messages.send(connection, request, options)
+  const response = await toRecipient(
+    request.conversation,
+    options,
+    (requestOptions) =>
+      client.messages.send(connection, request, requestOptions),
+  )
   return result(response.data.data, response.metadata)
 }
 
@@ -51,7 +61,12 @@ export async function sendMessage(
   request: SendMessageRequest,
   options: RequestOptions = {},
 ): Promise<MessageResult<MessageResponse>> {
-  const response = await client.messages.send(connection, request, options)
+  const response = await toRecipient(
+    request.conversation,
+    options,
+    (requestOptions) =>
+      client.messages.send(connection, request, requestOptions),
+  )
   return result(response.data.data, response.metadata)
 }
 
@@ -106,7 +121,12 @@ export async function reactToMessage(
   request: ReactRequest,
   options: RequestOptions = {},
 ): Promise<MessageResult<MessageReceipt>> {
-  const response = await client.messages.react(connection, request, options)
+  const response = await toRecipient(
+    request.conversation,
+    options,
+    (requestOptions) =>
+      client.messages.react(connection, request, requestOptions),
+  )
   return result(response.data.data, response.metadata)
 }
 
@@ -116,7 +136,12 @@ export async function markMessageSeen(
   request: SeenRequest,
   options: RequestOptions = {},
 ): Promise<MessageResult<SuccessResponse>> {
-  const response = await client.messages.markSeen(connection, request, options)
+  const response = await toRecipient(
+    request.conversation,
+    options,
+    (requestOptions) =>
+      client.messages.markSeen(connection, request, requestOptions),
+  )
   return result(response.data, response.metadata)
 }
 
@@ -126,7 +151,12 @@ export async function setMessageTyping(
   request: TypingRequest,
   options: RequestOptions = {},
 ): Promise<MessageResult<SuccessResponse>> {
-  const response = await client.messages.setTyping(connection, request, options)
+  const response = await toRecipient(
+    request.conversation,
+    options,
+    (requestOptions) =>
+      client.messages.setTyping(connection, request, requestOptions),
+  )
   return result(response.data, response.metadata)
 }
 
@@ -136,8 +166,33 @@ export async function setMessageStar(
   request: StarRequest,
   options: RequestOptions = {},
 ): Promise<MessageResult<{readonly status: string}>> {
-  const response = await client.messages.star(connection, request, options)
+  const response = await toRecipient(
+    request.conversation,
+    options,
+    (requestOptions) =>
+      client.messages.star(connection, request, requestOptions),
+  )
   return result(response.data.data, response.metadata)
+}
+
+/**
+ * A username lookup spends one of WhatsApp's limited key attempts, so a request
+ * with a key is not retried automatically.
+ */
+async function toRecipient<T>(
+  conversation: ConversationReference,
+  options: RequestOptions,
+  request: (options: RequestOptions) => Promise<ApiResponse<T>>,
+): Promise<ApiResponse<T>> {
+  const selector = usernameSelector(conversation)
+  if (selector === undefined) return request(options)
+  return explained(
+    request(
+      selector.usernameKey === undefined
+        ? options
+        : {maxNetworkRetries: 0, ...options},
+    ),
+  )
 }
 
 function result<T>(data: T, metadata: ResponseMetadata): MessageResult<T> {

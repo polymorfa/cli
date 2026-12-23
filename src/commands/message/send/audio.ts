@@ -32,7 +32,11 @@ export default class MessageSendAudio extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendAudio)
-    const request = await mediaSendRequest('audio', flags)
+    const request = await mediaSendRequest(
+      'audio',
+      flags,
+      await this.usernameKey(flags),
+    )
     const result = await sendMessage(
       await this.messagingClient(flags),
       flags.connection,
