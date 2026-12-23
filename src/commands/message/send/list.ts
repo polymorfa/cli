@@ -38,7 +38,7 @@ export default class MessageSendList extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendList)
     const request: SendListMessageRequest = {
-      ...sendContext(flags),
+      ...sendContext(flags, await this.usernameKey(flags)),
       content: {
         list: {
           buttonText: flags['button-text'],

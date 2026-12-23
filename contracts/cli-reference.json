@@ -45522,7 +45522,31 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Optional four-digit username resolution key.",
+          "description": "Username key: 4 digits, or 6 uppercase letters and digits. An argument stays in shell history; prefer --username-key-stdin or --username-key-env.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -45539,7 +45563,16 @@
           "helpGroup": "GLOBAL"
         }
       ],
-      "examples": [],
+      "examples": [
+        {
+          "command": "polymorfa identity resolve --connection connection_123 --phone-number +15551234567",
+          "description": ""
+        },
+        {
+          "command": "printf '%s' \"$KEY\" | polymorfa identity resolve --connection connection_123 --username example --username-key-stdin",
+          "description": ""
+        }
+      ],
       "state": null
     },
     {
@@ -49468,7 +49501,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -49591,6 +49624,30 @@
           "description": "Fail the request after this many milliseconds.",
           "env": null,
           "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
+          "env": null,
+          "helpGroup": null
         },
         {
           "name": "verbose",
@@ -49796,7 +49853,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -49941,6 +49998,30 @@
           "default": null,
           "options": ["auto", "linked_devices", "official_api"],
           "description": "Send using routing rules (auto), Linked Devices, or Official API. Explicit choices never fall back.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -50181,7 +50262,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -50206,6 +50287,30 @@
           "default": null,
           "options": [],
           "description": "Public http or https URL the API fetches the media from.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -50479,7 +50584,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -50492,6 +50597,30 @@
           "default": null,
           "options": ["auto", "linked_devices", "official_api"],
           "description": "Send using routing rules (auto), Linked Devices, or Official API. Explicit choices never fall back.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -50741,7 +50870,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -50754,6 +50883,30 @@
           "default": null,
           "options": ["auto", "linked_devices", "official_api"],
           "description": "Send using routing rules (auto), Linked Devices, or Official API. Explicit choices never fall back.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -51039,7 +51192,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -51064,6 +51217,30 @@
           "default": null,
           "options": [],
           "description": "Public http or https URL the API fetches the media from.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -51325,7 +51502,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -51350,6 +51527,30 @@
           "default": null,
           "options": [],
           "description": "Public http or https URL the API fetches the media from.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -51623,7 +51824,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -51636,6 +51837,30 @@
           "default": null,
           "options": ["auto", "linked_devices", "official_api"],
           "description": "Send using routing rules (auto), Linked Devices, or Official API. Explicit choices never fall back.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -51881,7 +52106,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -51894,6 +52119,30 @@
           "default": null,
           "options": ["auto", "linked_devices", "official_api"],
           "description": "Send using routing rules (auto), Linked Devices, or Official API. Explicit choices never fall back.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -52594,7 +52843,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -52607,6 +52856,30 @@
           "default": null,
           "options": ["auto", "linked_devices", "official_api"],
           "description": "Send using routing rules (auto), Linked Devices, or Official API. Explicit choices never fall back.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -52852,7 +53125,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -52865,6 +53138,30 @@
           "default": null,
           "options": ["auto", "linked_devices", "official_api"],
           "description": "Send using routing rules (auto), Linked Devices, or Official API. Explicit choices never fall back.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -53090,7 +53387,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -53107,6 +53404,30 @@
           "helpGroup": null
         },
         {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
           "name": "verbose",
           "char": null,
           "type": "boolean",
@@ -53119,7 +53440,20 @@
           "helpGroup": "GLOBAL"
         }
       ],
-      "examples": [],
+      "examples": [
+        {
+          "command": "polymorfa message send text --connection connection_123 --to +15551234567 --body \"Hello\"",
+          "description": ""
+        },
+        {
+          "command": "polymorfa message send text --connection connection_123 --to \"@example\" --body \"Hello\"",
+          "description": ""
+        },
+        {
+          "command": "printf '%s' \"$KEY\" | polymorfa message send text --connection connection_123 --to \"@example\" --username-key-stdin --body \"Hello\"",
+          "description": ""
+        }
+      ],
       "state": null
     },
     {
@@ -53355,7 +53689,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -53380,6 +53714,30 @@
           "default": null,
           "options": [],
           "description": "Public http or https URL the API fetches the media from.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
           "env": null,
           "helpGroup": null
         },
@@ -53444,7 +53802,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -53581,6 +53939,30 @@
           "helpGroup": "GLOBAL"
         },
         {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
           "name": "verbose",
           "char": null,
           "type": "boolean",
@@ -53625,7 +54007,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Conversation ID, E.164 phone number, or BSUID.",
+          "description": "Conversation ID, E.164 phone number, BSUID, or @username.",
           "env": null,
           "helpGroup": null
         },
@@ -53772,6 +54154,30 @@
           "description": "Fail the request after this many milliseconds.",
           "env": null,
           "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "username-key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from this environment variable. Use only with a username.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "username-key-stdin",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the person's username key from standard input. Use only with a username.",
+          "env": null,
+          "helpGroup": null
         },
         {
           "name": "verbose",
@@ -56782,6 +57188,970 @@
         }
       ],
       "examples": [],
+      "state": null
+    },
+    {
+      "id": "profile username check",
+      "summary": "Check whether the connected account can use a username. Prints alternatives from WhatsApp when it cannot.",
+      "description": "Check whether the connected account can use a username. Prints alternatives from WhatsApp when it cannot.",
+      "usage": ["polymorfa profile username check [flags]"],
+      "aliases": [],
+      "hidden": false,
+      "args": [],
+      "flags": [
+        {
+          "name": "api-version",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Override the API version for this request.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "connection",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Messaging connection ID.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "json",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Print one JSON document.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "no-color",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Disable color output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "owner",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["project", "team"],
+          "description": "Select project-owned or team-owned resources.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "profile",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a named authentication profile.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "project",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a project other than the active context.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "quiet",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Suppress successful output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "region",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["eu", "br"],
+          "description": "Use the Messaging API in this region. Defaults to POLYMORFA_REGION, the profile region, then eu.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "timeout",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Fail the request after this many milliseconds.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "username",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Username of 3 through 35 characters.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "verbose",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Explain context and workflow decisions.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        }
+      ],
+      "examples": [
+        {
+          "command": "polymorfa profile username check --connection connection_123 --username example",
+          "description": ""
+        }
+      ],
+      "state": null
+    },
+    {
+      "id": "profile username delete",
+      "summary": "Remove the connected account username. Another person can take it afterwards.",
+      "description": "Remove the connected account username. Another person can take it afterwards.",
+      "usage": ["polymorfa profile username delete [flags]"],
+      "aliases": [],
+      "hidden": false,
+      "args": [],
+      "flags": [
+        {
+          "name": "api-version",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Override the API version for this request.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "connection",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Messaging connection ID.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "json",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Print one JSON document.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "no-color",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Disable color output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "owner",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["project", "team"],
+          "description": "Select project-owned or team-owned resources.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "profile",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a named authentication profile.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "project",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a project other than the active context.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "quiet",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Suppress successful output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "region",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["eu", "br"],
+          "description": "Use the Messaging API in this region. Defaults to POLYMORFA_REGION, the profile region, then eu.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "timeout",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Fail the request after this many milliseconds.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "verbose",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Explain context and workflow decisions.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "yes",
+          "char": null,
+          "type": "boolean",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Confirm username removal.",
+          "env": null,
+          "helpGroup": null
+        }
+      ],
+      "examples": [
+        {
+          "command": "polymorfa profile username delete --connection connection_123 --yes",
+          "description": ""
+        }
+      ],
+      "state": null
+    },
+    {
+      "id": "profile username key delete",
+      "summary": "Remove the connected account username key. Anyone with the username can then find the account.",
+      "description": "Remove the connected account username key. Anyone with the username can then find the account.",
+      "usage": ["polymorfa profile username key delete [flags]"],
+      "aliases": [],
+      "hidden": false,
+      "args": [],
+      "flags": [
+        {
+          "name": "api-version",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Override the API version for this request.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "connection",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Messaging connection ID.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "json",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Print one JSON document.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "no-color",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Disable color output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "owner",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["project", "team"],
+          "description": "Select project-owned or team-owned resources.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "profile",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a named authentication profile.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "project",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a project other than the active context.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "quiet",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Suppress successful output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "region",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["eu", "br"],
+          "description": "Use the Messaging API in this region. Defaults to POLYMORFA_REGION, the profile region, then eu.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "timeout",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Fail the request after this many milliseconds.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "verbose",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Explain context and workflow decisions.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "yes",
+          "char": null,
+          "type": "boolean",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Confirm username key removal.",
+          "env": null,
+          "helpGroup": null
+        }
+      ],
+      "examples": [
+        {
+          "command": "polymorfa profile username key delete --connection connection_123 --yes",
+          "description": ""
+        }
+      ],
+      "state": null
+    },
+    {
+      "id": "profile username key set",
+      "summary": "Set the key people need to find the connected account by username: 4 digits, or 6 uppercase letters and digits. The key is read from the environment variable named by --key-env or from standard input, never from an argument. It cannot be read back, so keep your own copy.",
+      "description": "Set the key people need to find the connected account by username: 4 digits, or 6 uppercase letters and digits. The key is read from the environment variable named by --key-env or from standard input, never from an argument. It cannot be read back, so keep your own copy.",
+      "usage": ["polymorfa profile username key set [flags]"],
+      "aliases": [],
+      "hidden": false,
+      "args": [],
+      "flags": [
+        {
+          "name": "api-version",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Override the API version for this request.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "connection",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Messaging connection ID.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "json",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Print one JSON document.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "key-env",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Read the key from this environment variable instead of standard input.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "no-color",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Disable color output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "owner",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["project", "team"],
+          "description": "Select project-owned or team-owned resources.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "profile",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a named authentication profile.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "project",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a project other than the active context.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "quiet",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Suppress successful output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "region",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["eu", "br"],
+          "description": "Use the Messaging API in this region. Defaults to POLYMORFA_REGION, the profile region, then eu.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "timeout",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Fail the request after this many milliseconds.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "verbose",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Explain context and workflow decisions.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        }
+      ],
+      "examples": [
+        {
+          "command": "printf '%s' \"$KEY\" | polymorfa profile username key set --connection connection_123",
+          "description": ""
+        },
+        {
+          "command": "polymorfa profile username key set --connection connection_123 --key-env USERNAME_KEY",
+          "description": ""
+        }
+      ],
+      "state": null
+    },
+    {
+      "id": "profile username set",
+      "summary": "Set or change the connected account username. WhatsApp limits how often it can change.",
+      "description": "Set or change the connected account username. WhatsApp limits how often it can change.",
+      "usage": ["polymorfa profile username set [flags]"],
+      "aliases": [],
+      "hidden": false,
+      "args": [],
+      "flags": [
+        {
+          "name": "api-version",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Override the API version for this request.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "connection",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Messaging connection ID.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "json",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Print one JSON document.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "no-color",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Disable color output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "owner",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["project", "team"],
+          "description": "Select project-owned or team-owned resources.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "profile",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a named authentication profile.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "project",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a project other than the active context.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "quiet",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Suppress successful output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "region",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["eu", "br"],
+          "description": "Use the Messaging API in this region. Defaults to POLYMORFA_REGION, the profile region, then eu.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "timeout",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Fail the request after this many milliseconds.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "username",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Username of 3 through 35 characters.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "verbose",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Explain context and workflow decisions.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        }
+      ],
+      "examples": [
+        {
+          "command": "polymorfa profile username set --connection connection_123 --username example",
+          "description": ""
+        }
+      ],
+      "state": null
+    },
+    {
+      "id": "profile username view",
+      "summary": "View the connected account username, its state, and whether a key protects it. The key is never returned.",
+      "description": "View the connected account username, its state, and whether a key protects it. The key is never returned.",
+      "usage": ["polymorfa profile username view [flags]"],
+      "aliases": [],
+      "hidden": false,
+      "args": [],
+      "flags": [
+        {
+          "name": "api-version",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Override the API version for this request.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "connection",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Messaging connection ID.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "json",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Print one JSON document.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "no-color",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Disable color output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "owner",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["project", "team"],
+          "description": "Select project-owned or team-owned resources.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "profile",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a named authentication profile.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "project",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a project other than the active context.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "quiet",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Suppress successful output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "region",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["eu", "br"],
+          "description": "Use the Messaging API in this region. Defaults to POLYMORFA_REGION, the profile region, then eu.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "timeout",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Fail the request after this many milliseconds.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "verbose",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Explain context and workflow decisions.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        }
+      ],
+      "examples": [
+        {
+          "command": "polymorfa profile username view --connection connection_123",
+          "description": ""
+        }
+      ],
       "state": null
     },
     {

@@ -35,7 +35,7 @@ export default class MessageSendButtons extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendButtons)
     const request: SendButtonsMessageRequest = {
-      ...sendContext(flags),
+      ...sendContext(flags, await this.usernameKey(flags)),
       content: {
         buttons: {
           body: flags.body,

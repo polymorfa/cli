@@ -25,7 +25,7 @@ exact native event from an HMS-enabled Connection in the same project.
 
 ## Listen and forward
 
-Use `polymorfa listen --event ...` for a foreground stream. Repeat `--event` to select more than one pattern. Add `--forward-to` only for a destination the user controls.
+Use `polymorfa listen --event ...` for a foreground stream. For example, `contact.username_updated` reports a person's username change and `profile.username_updated` reports the Connection's own. Repeat `--event` to select more than one pattern. Add `--forward-to` only for a destination the user controls.
 
 - Keep remote redirects disabled.
 - Never forward durable API credentials or listener authorization material.

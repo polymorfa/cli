@@ -716,8 +716,8 @@ Calls, LIDs, and user security codes are three distinct server-key-only Linked
 Device resources. Call rejection requires the incoming caller and call ID,
 accepts idempotency, and preserves either synchronous or asynchronous response
 shapes without implying broader call support. LID resolution accepts exactly one
-phone number, stable ID, deprecated LID alias, or username and optional four-
-digit key. Security-code lookup requires a stable `digits@lid` user ID; human
+phone number, stable ID, deprecated LID alias, or username and optional key of
+4 digits, or 6 uppercase letters and digits. Security-code lookup requires a stable `digits@lid` user ID; human
 output favors the 60-digit code and does not dump display-QR base64, while JSON
 retains the complete no-store response. No command claims bulk identity lookup,
 call history, or security-code verification submission through that session

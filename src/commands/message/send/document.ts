@@ -32,7 +32,11 @@ export default class MessageSendDocument extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendDocument)
-    const request = await mediaSendRequest('document', flags)
+    const request = await mediaSendRequest(
+      'document',
+      flags,
+      await this.usernameKey(flags),
+    )
     const result = await sendMessage(
       await this.messagingClient(flags),
       flags.connection,

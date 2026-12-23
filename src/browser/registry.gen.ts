@@ -484,6 +484,16 @@ export const COMMAND_LOADERS: Readonly<
     import('../commands/profile/picture/delete.js'),
   'profile picture set': () => import('../commands/profile/picture/set.js'),
   'profile status set': () => import('../commands/profile/status/set.js'),
+  'profile username check': () =>
+    import('../commands/profile/username/check.js'),
+  'profile username delete': () =>
+    import('../commands/profile/username/delete.js'),
+  'profile username key delete': () =>
+    import('../commands/profile/username/key/delete.js'),
+  'profile username key set': () =>
+    import('../commands/profile/username/key/set.js'),
+  'profile username set': () => import('../commands/profile/username/set.js'),
+  'profile username view': () => import('../commands/profile/username/view.js'),
   'profile view': () => import('../commands/profile/view.js'),
   'project current': () => import('../commands/project/current.js'),
   'project delete': () => import('../commands/project/delete.js'),

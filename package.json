@@ -314,6 +314,12 @@
       "profile:picture": {
         "description": "Manage the connected account profile picture."
       },
+      "profile:username": {
+        "description": "Manage the username people use to find the connected account."
+      },
+      "profile:username:key": {
+        "description": "Manage the key that protects the connected account username."
+      },
       "profile:status": {
         "description": "Manage the connected account profile status."
       },

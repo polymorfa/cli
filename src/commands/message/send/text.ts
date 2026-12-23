@@ -5,10 +5,20 @@ import {BaseCommand} from '../../../base-command.js'
 import {idempotencyKey} from '../../../input/idempotency.js'
 import {sendTextMessage} from '../../../services/messages.js'
 import {transportFlag, messageTransport} from '../../../input/message-send.js'
-import {conversationReference} from '../../../services/conversation.js'
+import {usernameKeyFlags} from '../../../input/username-key.js'
+import {
+  RECIPIENT_DESCRIPTION,
+  recipientReference,
+} from '../../../services/conversation.js'
 
 export default class MessageSendText extends BaseCommand {
   static override description = 'Send a text message.'
+
+  static override examples = [
+    '<%= config.bin %> message send text --connection connection_123 --to +15551234567 --body "Hello"',
+    '<%= config.bin %> message send text --connection connection_123 --to "@example" --body "Hello"',
+    'printf \'%s\' "$KEY" | <%= config.bin %> message send text --connection connection_123 --to "@example" --username-key-stdin --body "Hello"',
+  ]
 
   static override flags = {
     transport: transportFlag,
@@ -36,15 +46,16 @@ export default class MessageSendText extends BaseCommand {
       required: true,
     }),
     to: Flags.string({
-      description: 'Conversation ID, E.164 phone number, or BSUID.',
+      description: RECIPIENT_DESCRIPTION,
       required: true,
     }),
+    ...usernameKeyFlags,
   }
 
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageSendText)
     const request: SendTextMessageRequest = {
-      conversation: conversationReference(flags.to),
+      conversation: recipientReference(flags.to, await this.usernameKey(flags)),
       content: {text: flags.body},
       ...(flags.transport === undefined
         ? {}

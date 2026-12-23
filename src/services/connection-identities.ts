@@ -9,6 +9,8 @@ import {
   type UserSecurityCode,
 } from '@polymorfa/sdk'
 
+import {parseUsername, validateUsernameKey} from './usernames.js'
+
 export interface ConnectionIdentityResult<T> {
   readonly data: T
   readonly metadata: {
@@ -64,6 +66,8 @@ export async function resolveIdentity(
   const response = await client.identities.resolve(
     connection,
     identityParams(input),
+    // Each lookup with a key spends one of WhatsApp's limited attempts.
+    input.usernameKey === undefined ? {} : {maxNetworkRetries: 0},
   )
   return result(response.data.data, response.metadata)
 }
@@ -141,24 +145,11 @@ function identityParams(input: {
     return {id: input.id}
   }
 
-  const username = input.username!
-  if (username.length < 3 || username.length > 35) {
-    throw new PolymorfaConfigurationError(
-      'Username must contain 3 through 35 characters.',
-      'username',
-    )
-  }
-  if (input.usernameKey !== undefined && !/^\d{4}$/.test(input.usernameKey)) {
-    throw new PolymorfaConfigurationError(
-      'Username key must contain exactly four digits.',
-      'usernameKey',
-    )
-  }
   return {
-    username,
+    username: parseUsername(input.username!),
     ...(input.usernameKey === undefined
       ? {}
-      : {usernameKey: input.usernameKey}),
+      : {usernameKey: validateUsernameKey(input.usernameKey)}),
   }
 }
 
