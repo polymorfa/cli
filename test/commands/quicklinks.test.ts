@@ -55,8 +55,8 @@ test('creates a QuickLink and uploads separate test history with exact project s
       },
     )
     expect(server.requests.map(({method, url}) => `${method} ${url}`)).toEqual([
-      'POST /messaging/quicklinks',
-      `POST /messaging/projects/${projectId}/test-history-fixtures`,
+      'POST /platform/quicklinks',
+      `POST /messaging/testing/projects/${projectId}/scenarios/history-fixtures`,
     ])
     expect(JSON.parse(server.requests[0]!.body)).toEqual({
       projectId,
@@ -106,7 +106,7 @@ test('retrieves QuickLink status with an exact-project token and encoded ID', as
     })
     expect(server.requests[0]).toMatchObject({
       method: 'GET',
-      url: '/messaging/quicklinks/ql%2F123',
+      url: '/platform/quicklinks/ql%2F123',
     })
     expect(server.requests[0]?.headers.authorization).toBe(
       `Bearer ${projectToken}`,
@@ -164,7 +164,7 @@ test('cancels a QuickLink only after confirmation', async () => {
     )
     expect(server.requests[0]).toMatchObject({
       method: 'DELETE',
-      url: '/messaging/quicklinks/ql_123',
+      url: '/platform/quicklinks/ql_123',
     })
     expect(server.requests[0]?.headers['idempotency-key']).toBeUndefined()
   } finally {
@@ -238,4 +238,56 @@ test('includes initial number financial controls and rejects invalid precision b
   } finally {
     await server.close()
   }
+})
+
+test.each([
+  {flags: '--region br', body: {region: 'br'}},
+  {
+    flags: '--region auto --auto-region-target customer',
+    body: {autoRegionTarget: 'customer', region: 'auto'},
+  },
+])('creates a QuickLink with $flags', async ({body, flags}) => {
+  const server = await startHttpSequenceServer([
+    {
+      body: {
+        data: {
+          connection: 'conn',
+          expiresAt: null,
+          id: 'ql',
+          url: 'https://q/',
+        },
+        success: true,
+      },
+    },
+  ])
+  try {
+    const result = await withEnvironment(
+      {
+        POLYMORFA_API_KEY: apiKey,
+        POLYMORFA_BASE_URL: server.baseUrl,
+        POLYMORFA_CLIENT_TOKEN: undefined,
+        POLYMORFA_PROJECT_TOKEN: undefined,
+      },
+      () => runCommand(`quicklink create --project ${projectId} ${flags}`),
+    )
+    expect(result.error, result.stderr).toBeUndefined()
+    expect(JSON.parse(server.requests[0]!.body)).toEqual({projectId, ...body})
+  } finally {
+    await server.close()
+  }
+})
+
+test('refuses an automatic region target without an automatic region', async () => {
+  const result = await withEnvironment(
+    {
+      POLYMORFA_API_KEY: apiKey,
+      POLYMORFA_CLIENT_TOKEN: undefined,
+      POLYMORFA_PROJECT_TOKEN: undefined,
+    },
+    () =>
+      runCommand(
+        `quicklink create --project ${projectId} --region br --auto-region-target customer`,
+      ),
+  )
+  expect(result.stderr).toContain('requires --region auto')
 })

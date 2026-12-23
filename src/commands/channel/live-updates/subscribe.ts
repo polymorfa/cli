@@ -31,10 +31,7 @@ export default class ChannelLiveUpdatesSubscribe extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    const human =
-      'durationSeconds' in result.data
-        ? `Subscribed to channel updates for ${result.data.durationSeconds} seconds. Repeat this command to renew.`
-        : `Accepted the channel-update subscription as request ${result.data.requestId}.`
+    const human = `Subscribed to channel updates for ${result.data.durationSeconds} seconds. Repeat this command to renew.`
     this.writeValue(result, human, flags)
   }
 }

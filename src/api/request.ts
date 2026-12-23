@@ -13,6 +13,7 @@ export interface BuildRawRequestInput {
   readonly fields?: Record<string, FieldValue> | undefined
   readonly headers?: readonly string[] | undefined
   readonly method: RawRequest['method']
+  readonly service?: RawRequest['service']
 }
 
 export function buildRawRequest(input: BuildRawRequestInput): RawRequest {
@@ -35,6 +36,7 @@ export function buildRawRequest(input: BuildRawRequestInput): RawRequest {
   return {
     method: input.method,
     path: input.endpoint,
+    ...(input.service === undefined ? {} : {service: input.service}),
     ...(input.headers === undefined
       ? {}
       : {headers: parseHeaders(input.headers)}),

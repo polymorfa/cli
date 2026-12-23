@@ -21,7 +21,7 @@ export default class ProjectUse extends BaseCommand {
 
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ProjectUse)
-    const result = await createProjectContextService().use({
+    const result = await createProjectContextService(flags.region).use({
       profile: flags.profile,
       project: args.project,
     })

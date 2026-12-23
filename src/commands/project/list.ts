@@ -7,7 +7,7 @@ export default class ProjectList extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(ProjectList)
-    const projects = await createProjectContextService().list({
+    const projects = await createProjectContextService(flags.region).list({
       profile: flags.profile,
     })
     const human =
@@ -16,7 +16,7 @@ export default class ProjectList extends BaseCommand {
         : projects
             .map(
               (project) =>
-                `${project.current ? '*' : ' '} ${project.id}\t${project.slug ?? '-'}\t${project.name ?? '-'}\t${project.stage ?? '-'}`,
+                `${project.current ? '*' : ' '} ${project.id}\t${project.slug ?? '-'}\t${project.name ?? '-'}`,
             )
             .join('\n')
     this.writeValue(projects, human, flags)

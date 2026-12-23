@@ -53,7 +53,7 @@ test('triggers message.received with text and typed overrides', async () => {
   )
   expect(result.stdout).toContain(`message.received ${eventId}`)
   expect(requests.map(({method, url}) => `${method} ${url}`)).toEqual([
-    `POST /messaging/test-a/test-events`,
+    `POST /messaging/testing/projects/${projectId}/connections/test-a/events`,
   ])
   expect(JSON.parse(requests[0]!.body)).toEqual({
     event: 'message.received',
@@ -88,30 +88,35 @@ test('sends a simulated message with --from-connection and prints JSON', async (
 })
 
 test('lists fixtures', async () => {
-  const {result, requests} = await run(`trigger --list`, [
-    {
-      body: {
-        fixtures: [
-          {
-            name: 'message.ack',
-            description: 'Delivery or read receipt for an outbound message',
-            overrides: ['from', 'ackStatus', 'messageId'],
-          },
-        ],
+  const {result, requests} = await run(
+    `trigger --list --project ${projectId}`,
+    [
+      {
+        body: {
+          fixtures: [
+            {
+              name: 'message.ack',
+              description: 'Delivery or read receipt for an outbound message',
+              overrides: ['from', 'ackStatus', 'messageId'],
+            },
+          ],
+        },
       },
-    },
-  ])
+    ],
+  )
   expect(result.error).toBeUndefined()
   expect(result.stdout).toContain('message.ack')
   expect(result.stdout).toContain('overrides: from, ackStatus, messageId')
-  expect(requests[0]!.url).toBe(`/messaging/test-events/fixtures`)
+  expect(requests[0]!.url).toBe(
+    `/messaging/testing/projects/${projectId}/scenarios/event-fixtures`,
+  )
 })
 
 test.each(['true', 'false'])(
   'triggers the listed restriction fixture with restrictionActive=%s',
   async (active) => {
     const fixture = 'connection.restriction_updated'
-    const listed = await run(`trigger --list`, [
+    const listed = await run(`trigger --list --project ${projectId}`, [
       {
         body: {
           fixtures: [

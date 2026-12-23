@@ -7,7 +7,7 @@ import {listManagedConnections} from '../services/platform-management.js'
 
 export interface McpConnectionSummary {
   readonly connectionId: string
-  readonly name: string
+  readonly name: string | null
   readonly status: string
   readonly testMode: boolean
 }

@@ -197,7 +197,7 @@ describe('BanSafe commands', () => {
           phoneNumber: '+1',
           projectId: 'p1',
           reason:
-            'Simultaneous calls were on for this number during the 30 days before the ban. Ban Insurance does not cover a number with simultaneous calls on.',
+            'Simultaneous calls were on for this number during the 30 days before the ban. Ban Credit does not cover a number with simultaneous calls on.',
           connection: 's1',
           connectionId: 'id1',
           status: 'denied',

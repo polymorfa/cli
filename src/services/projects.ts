@@ -9,9 +9,8 @@ import {
   writeProjectLink,
 } from '../config/project-link.js'
 import {listProjects, type ProjectLookup} from '../context/environment.js'
+import {resolveApiHosts, type ApiHosts} from '../context/hosts.js'
 import type {ProfileRepositoryLike} from './auth.js'
-
-const DEFAULT_BASE_URL = 'https://api.polymorfa.com'
 
 export type ProjectSource = 'flag' | 'link' | 'profile' | 'none'
 
@@ -27,7 +26,6 @@ export interface ProjectListEntry {
   readonly id: string
   readonly name?: string
   readonly slug?: string
-  readonly stage?: 'development' | 'production'
 }
 
 export interface ProjectSelection {
@@ -46,7 +44,7 @@ export interface LinkResult {
 
 interface ResolvedPrincipal {
   readonly apiVersion?: string
-  readonly baseUrl: string
+  readonly hosts: ApiHosts
   readonly credential: string
   readonly kind: 'apiKey' | 'projectToken'
   readonly metadata?: ProfileMetadata
@@ -58,6 +56,8 @@ export interface ProjectContextOptions {
   readonly cwd?: string
   readonly env?: Readonly<Record<string, string | undefined>>
   readonly lookup?: ProjectLookup
+  /** `--region`. */
+  readonly region?: string | undefined
 }
 
 /**
@@ -68,6 +68,7 @@ export class ProjectContextService {
   private readonly cwd: string
   private readonly env: Readonly<Record<string, string | undefined>>
   private readonly lookup: ProjectLookup
+  private readonly region: string | undefined
 
   constructor(
     private readonly profiles: ProfileRepositoryLike,
@@ -77,6 +78,7 @@ export class ProjectContextService {
     this.cwd = options.cwd ?? process.cwd()
     this.env = options.env ?? process.env
     this.lookup = options.lookup ?? listProjects
+    this.region = options.region
   }
 
   async current(input: {
@@ -132,7 +134,6 @@ export class ProjectContextService {
         id: project._id,
         name: project.name,
         slug: project.slug,
-        stage: project.stage,
       }))
   }
 
@@ -273,9 +274,9 @@ export class ProjectContextService {
           'credential',
         )
       }
-      const baseUrl = nonEmpty(this.env.POLYMORFA_BASE_URL) ?? DEFAULT_BASE_URL
+      const hosts = resolveApiHosts({env: this.env, region: this.region})
       if (apiKey !== undefined) {
-        return {baseUrl, credential: apiKey, kind: 'apiKey'}
+        return {hosts, credential: apiKey, kind: 'apiKey'}
       }
       if (projectToken !== undefined) {
         // The token does not name its project, so an explicit UUID is the
@@ -284,7 +285,7 @@ export class ProjectContextService {
         const declared = nonEmpty(options.project)?.trim()
         if (declared !== undefined && PROJECT_UUID.test(declared)) {
           return {
-            baseUrl,
+            hosts,
             credential: projectToken,
             kind: 'projectToken',
             tokenProject: declared,
@@ -321,10 +322,11 @@ export class ProjectContextService {
     }
     const apiVersion = metadata.apiVersion
     return {
-      baseUrl:
-        nonEmpty(this.env.POLYMORFA_BASE_URL) ??
-        metadata.baseUrl ??
-        DEFAULT_BASE_URL,
+      hosts: resolveApiHosts({
+        env: this.env,
+        profile: metadata,
+        region: this.region,
+      }),
       credential,
       kind: metadata.credential.kind,
       metadata,
@@ -340,7 +342,7 @@ export class ProjectContextService {
 
 function connection(principal: ResolvedPrincipal) {
   return {
-    baseUrl: principal.baseUrl,
+    hosts: principal.hosts,
     credential: principal.credential,
     ...(principal.apiVersion === undefined
       ? {}

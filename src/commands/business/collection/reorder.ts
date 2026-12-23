@@ -2,10 +2,7 @@ import {Flags} from '@oclif/core'
 
 import {readJsonInput} from '../../../api/request.js'
 import {BaseCommand} from '../../../base-command.js'
-import {
-  renderBusinessMutation,
-  reorderBusinessCollections,
-} from '../../../services/business.js'
+import {reorderBusinessCollections} from '../../../services/business.js'
 
 export default class BusinessCollectionReorder extends BaseCommand {
   static override description =
@@ -35,10 +32,6 @@ export default class BusinessCollectionReorder extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(result.data, 'Reordered business collections.'),
-      flags,
-    )
+    this.writeValue(result, 'Reordered business collections.', flags)
   }
 }

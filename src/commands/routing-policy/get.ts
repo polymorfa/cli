@@ -18,7 +18,7 @@ export default class RoutingPolicyGet extends BaseCommand {
             }),
             projectId: undefined,
           }
-        : await this.quickLinksClient(flags)
+        : await this.projectMessagingClient(flags)
     const scope = hybridPolicyScope(flags, projectId)
     const response = await client.hybridLink.getPolicy(scope)
     const policy = response.data.data

@@ -6,4 +6,5 @@ coverage/
 .DS_Store
 
 .release/
+.standalone/
 dist-browser/

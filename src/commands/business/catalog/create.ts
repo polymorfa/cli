@@ -1,10 +1,7 @@
 import {Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../base-command.js'
-import {
-  createBusinessCatalog,
-  renderBusinessMutation,
-} from '../../../services/business.js'
+import {createBusinessCatalog} from '../../../services/business.js'
 
 export default class BusinessCatalogCreate extends BaseCommand {
   static override description = 'Create the connected account business catalog.'
@@ -28,10 +25,6 @@ export default class BusinessCatalogCreate extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(result.data, 'Created business catalog.'),
-      flags,
-    )
+    this.writeValue(result, 'Created business catalog.', flags)
   }
 }

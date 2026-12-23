@@ -1,10 +1,7 @@
 import {Args, Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../base-command.js'
-import {
-  appealBusinessCollection,
-  renderBusinessMutation,
-} from '../../../services/business.js'
+import {appealBusinessCollection} from '../../../services/business.js'
 
 export default class BusinessCollectionAppeal extends BaseCommand {
   static override args = {
@@ -38,13 +35,6 @@ export default class BusinessCollectionAppeal extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(
-        result.data,
-        `Appealed collection ${args.collection}.`,
-      ),
-      flags,
-    )
+    this.writeValue(result, `Appealed collection ${args.collection}.`, flags)
   }
 }

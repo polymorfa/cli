@@ -10,6 +10,7 @@ import {
   type CredentialStore,
 } from '../config/credentials.js'
 import {ProfileRepository} from '../config/profiles.js'
+import {resolveApiHosts, sdkHosts, type ApiHosts} from './hosts.js'
 import {resolveOwnerContext} from './owner.js'
 import type {OutputContext} from '../output/contracts.js'
 import type {ProfileRepositoryLike} from '../services/auth.js'
@@ -18,7 +19,7 @@ export type ApiSurface = 'messaging' | 'platform'
 
 export interface ResolvedEnvironment {
   readonly apiVersion?: string
-  readonly baseUrl?: string
+  readonly hosts: ApiHosts
   readonly credential: MessagingCredential
   readonly profile?: string
   readonly source?: 'environment' | 'profile'
@@ -30,6 +31,7 @@ export interface ResolveEnvironmentInput {
   readonly allowProjectToken?: boolean | undefined
   readonly apiVersion?: string | undefined
   readonly env: Readonly<Record<string, string | undefined>>
+  readonly region?: string | undefined
   readonly surface: ApiSurface
   readonly timeoutMs?: number | undefined
 }
@@ -43,7 +45,7 @@ export interface ResolveCommandEnvironmentInput extends ResolveEnvironmentInput 
 
 export interface ListenerEnvironment {
   readonly apiVersion?: string
-  readonly baseUrl: string
+  readonly hosts: ApiHosts
   readonly credential: string
   readonly principalType: 'team_key' | 'project_token'
   readonly profile?: string
@@ -58,12 +60,13 @@ export interface ResolveListenerEnvironmentInput {
   readonly linkedProject?: string | undefined
   readonly profile?: string | undefined
   readonly project?: string | undefined
+  readonly region?: string | undefined
   readonly timeoutMs?: number | undefined
 }
 
 export interface DeveloperEnvironment {
   readonly apiVersion?: string
-  readonly baseUrl: string
+  readonly hosts: ApiHosts
   readonly context: OutputContext
   readonly credential: string
   readonly timeoutMs?: number
@@ -85,12 +88,13 @@ export interface ResolveDeveloperEnvironmentInput {
   readonly owner?: string | undefined
   readonly profile?: string | undefined
   readonly project?: string | undefined
+  readonly region?: string | undefined
   readonly timeoutMs?: number | undefined
 }
 
 export type ProjectLookup = (input: {
   readonly apiVersion?: string
-  readonly baseUrl: string
+  readonly hosts: ApiHosts
   readonly credential: string
   readonly timeoutMs?: number
 }) => Promise<readonly ProjectWithStats[]>
@@ -107,8 +111,7 @@ export async function resolveDeveloperEnvironment(
       ? durableEnvironmentCredential(input.env)
       : undefined
   if (explicitProfile === undefined && environmentCredential !== undefined) {
-    const baseUrl =
-      nonEmpty(input.env.POLYMORFA_BASE_URL) ?? 'https://api.polymorfa.com'
+    const hosts = resolveApiHosts({env: input.env, region: input.region})
     const explicitProject = nonEmpty(input.project)
     const environmentOwner =
       input.owner ??
@@ -134,7 +137,7 @@ export async function resolveDeveloperEnvironment(
         ...(input.apiVersion === undefined
           ? {}
           : {apiVersion: input.apiVersion}),
-        baseUrl,
+        hosts,
         credential: environmentCredential.value,
         ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),
       },
@@ -145,7 +148,7 @@ export async function resolveDeveloperEnvironment(
         ? unresolvedContext
         : {...unresolvedContext, projectId}
     return {
-      baseUrl,
+      hosts,
       context,
       credential: environmentCredential.value,
       ...(input.apiVersion === undefined ? {} : {apiVersion: input.apiVersion}),
@@ -219,10 +222,11 @@ export async function resolveDeveloperEnvironment(
     owner === 'project'
       ? (explicitProject ?? linkedProject ?? profile.project)
       : explicitProject
-  const baseUrl =
-    nonEmpty(input.env.POLYMORFA_BASE_URL) ??
-    profile.baseUrl ??
-    'https://api.polymorfa.com'
+  const hosts = resolveApiHosts({
+    env: input.env,
+    region: input.region,
+    profile,
+  })
   const apiVersion = input.apiVersion ?? profile.apiVersion
   const unresolvedContext = resolveOwnerContext({
     principalType,
@@ -235,7 +239,7 @@ export async function resolveDeveloperEnvironment(
     principalType,
     {
       ...(apiVersion === undefined ? {} : {apiVersion}),
-      baseUrl,
+      hosts,
       credential,
       ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),
     },
@@ -246,7 +250,7 @@ export async function resolveDeveloperEnvironment(
       ? unresolvedContext
       : {...unresolvedContext, projectId}
   return {
-    baseUrl,
+    hosts,
     context,
     credential,
     ...(apiVersion === undefined ? {} : {apiVersion}),
@@ -281,7 +285,7 @@ export async function resolveListenerEnvironment(
       : undefined
   if ([projectToken, apiKey, clientToken].filter(Boolean).length > 1) {
     throw new PolymorfaConfigurationError(
-      'Listener credentials are ambiguous; set only one durable principal.',
+      'Credentials are ambiguous; set only one of POLYMORFA_API_KEY, POLYMORFA_PROJECT_TOKEN, or POLYMORFA_CLIENT_TOKEN.',
       'credential',
     )
   }
@@ -289,21 +293,20 @@ export async function resolveListenerEnvironment(
   if (projectToken !== undefined) {
     if (project === undefined) {
       throw new PolymorfaConfigurationError(
-        'Listening requires an explicit --project context.',
+        'Select a project with --project <id-or-slug>, or link this directory with polymorfa link.',
         'project',
       )
     }
-    const baseUrl =
-      nonEmpty(input.env.POLYMORFA_BASE_URL) ?? 'https://api.polymorfa.com'
+    const hosts = resolveApiHosts({env: input.env, region: input.region})
     const projectId = await canonicalProjectId(
       project,
       'project_token',
-      {baseUrl, credential: projectToken},
+      {hosts, credential: projectToken},
       projectLookup,
     )
     return {
       ...(input.apiVersion === undefined ? {} : {apiVersion: input.apiVersion}),
-      baseUrl,
+      hosts,
       credential: projectToken,
       principalType: 'project_token',
       projectId: requiredProjectId(projectId),
@@ -312,19 +315,18 @@ export async function resolveListenerEnvironment(
   }
   if (clientToken !== undefined) {
     throw new PolymorfaConfigurationError(
-      'Browser client tokens cannot authorize CLI listeners.',
+      'This command requires a server API key or project token; client tokens are refused.',
       'credential',
     )
   }
   if (apiKey !== undefined) {
     if (project === undefined) {
       throw new PolymorfaConfigurationError(
-        'Listening requires an explicit --project context.',
+        'Select a project with --project <id-or-slug>, or link this directory with polymorfa link.',
         'project',
       )
     }
-    const baseUrl =
-      nonEmpty(input.env.POLYMORFA_BASE_URL) ?? 'https://api.polymorfa.com'
+    const hosts = resolveApiHosts({env: input.env, region: input.region})
     const projectId = await canonicalProjectId(
       project,
       'team_key',
@@ -332,7 +334,7 @@ export async function resolveListenerEnvironment(
         ...(input.apiVersion === undefined
           ? {}
           : {apiVersion: input.apiVersion}),
-        baseUrl,
+        hosts,
         credential: apiKey,
         ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),
       },
@@ -340,7 +342,7 @@ export async function resolveListenerEnvironment(
     )
     return {
       ...(input.apiVersion === undefined ? {} : {apiVersion: input.apiVersion}),
-      baseUrl,
+      hosts,
       credential: apiKey,
       principalType: 'team_key',
       projectId: requiredProjectId(projectId),
@@ -352,7 +354,7 @@ export async function resolveListenerEnvironment(
   const selected = explicitProfile ?? config.activeProfile
   if (selected === undefined) {
     throw new PolymorfaConfigurationError(
-      'Listening requires POLYMORFA_API_KEY, POLYMORFA_PROJECT_TOKEN, or an authentication profile.',
+      'This command requires POLYMORFA_API_KEY, POLYMORFA_PROJECT_TOKEN, or an authentication profile.',
       'credential',
     )
   }
@@ -376,30 +378,31 @@ export async function resolveListenerEnvironment(
     profile.project !== project
   ) {
     throw new PolymorfaConfigurationError(
-      'A project-token profile cannot listen to a different --project or linked project context.',
+      'A project-token profile cannot use a different --project or linked project.',
       'project',
     )
   }
   const unresolvedProject = project ?? profile.project
   if (unresolvedProject === undefined) {
     throw new PolymorfaConfigurationError(
-      'Listening requires an explicit --project or a project-bound profile.',
+      'Select a project with --project <id-or-slug>, polymorfa project use or polymorfa link.',
       'project',
     )
   }
   const principalType =
     profile.credential.kind === 'projectToken' ? 'project_token' : 'team_key'
-  const baseUrl =
-    nonEmpty(input.env.POLYMORFA_BASE_URL) ??
-    profile.baseUrl ??
-    'https://api.polymorfa.com'
+  const hosts = resolveApiHosts({
+    env: input.env,
+    region: input.region,
+    profile,
+  })
   const apiVersion = input.apiVersion ?? profile.apiVersion
   const resolvedProject = await canonicalProjectId(
     unresolvedProject,
     principalType,
     {
       ...(apiVersion === undefined ? {} : {apiVersion}),
-      baseUrl,
+      hosts,
       credential: storedCredential,
       ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),
     },
@@ -409,7 +412,7 @@ export async function resolveListenerEnvironment(
     ...((input.apiVersion ?? profile.apiVersion) === undefined
       ? {}
       : {apiVersion: input.apiVersion ?? profile.apiVersion}),
-    baseUrl,
+    hosts,
     credential: storedCredential,
     principalType,
     projectId: requiredProjectId(resolvedProject),
@@ -497,23 +500,23 @@ export async function resolveCommandEnvironment(
     )
   }
 
-  const resolved = resolveEnvironment({
-    ...input,
-    apiVersion: input.apiVersion ?? profile.apiVersion,
-    env: {
-      ...(profile.credential.kind === 'projectToken'
-        ? {POLYMORFA_PROJECT_TOKEN: storedCredential}
-        : {POLYMORFA_API_KEY: storedCredential}),
-      POLYMORFA_BASE_URL:
-        nonEmpty(input.env.POLYMORFA_BASE_URL) ?? profile.baseUrl,
+  const resolved = resolveEnvironment(
+    {
+      ...input,
+      apiVersion: input.apiVersion ?? profile.apiVersion,
+      env:
+        profile.credential.kind === 'projectToken'
+          ? {POLYMORFA_PROJECT_TOKEN: storedCredential}
+          : {POLYMORFA_API_KEY: storedCredential},
     },
-  })
+    resolveApiHosts({env: input.env, region: input.region, profile}),
+  )
   return {...resolved, profile: selected, source: 'profile'}
 }
 
 export interface TeamSettingEnvironment {
   readonly apiVersion?: string
-  readonly baseUrl: string
+  readonly hosts: ApiHosts
   readonly credential: string
   readonly principalType: 'team_key' | 'project_token'
   readonly timeoutMs?: number
@@ -532,7 +535,6 @@ export async function resolveTeamSettingEnvironment(
   credentials: CredentialStore = new SecureCredentialStore(),
 ): Promise<TeamSettingEnvironment> {
   const explicitProfile = nonEmpty(input.profile)
-  const baseUrl = nonEmpty(input.env.POLYMORFA_BASE_URL)
   const optional = {
     ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),
   }
@@ -553,7 +555,7 @@ export async function resolveTeamSettingEnvironment(
         ...(input.apiVersion === undefined
           ? {}
           : {apiVersion: input.apiVersion}),
-        baseUrl: baseUrl ?? 'https://api.polymorfa.com',
+        hosts: resolveApiHosts({env: input.env, region: input.region}),
         credential: environment.value,
         principalType: environment.principalType,
         ...optional,
@@ -585,7 +587,11 @@ export async function resolveTeamSettingEnvironment(
   const apiVersion = input.apiVersion ?? profile.apiVersion
   return {
     ...(apiVersion === undefined ? {} : {apiVersion}),
-    baseUrl: baseUrl ?? profile.baseUrl ?? 'https://api.polymorfa.com',
+    hosts: resolveApiHosts({
+      env: input.env,
+      region: input.region,
+      profile,
+    }),
     credential,
     principalType:
       profile.credential.kind === 'projectToken' ? 'project_token' : 'team_key',
@@ -595,6 +601,7 @@ export async function resolveTeamSettingEnvironment(
 
 export function resolveEnvironment(
   input: ResolveEnvironmentInput,
+  hosts: ApiHosts = resolveApiHosts({env: input.env, region: input.region}),
 ): ResolvedEnvironment {
   const apiKey = nonEmpty(input.env.POLYMORFA_API_KEY)
   const clientToken = nonEmpty(input.env.POLYMORFA_CLIENT_TOKEN)
@@ -602,7 +609,6 @@ export function resolveEnvironment(
     input.allowProjectToken === true
       ? nonEmpty(input.env.POLYMORFA_PROJECT_TOKEN)
       : undefined
-  const baseUrl = nonEmpty(input.env.POLYMORFA_BASE_URL)
 
   if (input.surface === 'platform') {
     if (apiKey === undefined) {
@@ -612,7 +618,7 @@ export function resolveEnvironment(
       )
     }
 
-    return resolved(input, {type: 'apiKey', value: apiKey}, baseUrl)
+    return resolved(input, {type: 'apiKey', value: apiKey}, hosts)
   }
 
   if ([apiKey, clientToken, projectToken].filter(Boolean).length > 1) {
@@ -625,15 +631,15 @@ export function resolveEnvironment(
   }
 
   if (projectToken !== undefined) {
-    return resolved(input, {type: 'projectToken', value: projectToken}, baseUrl)
+    return resolved(input, {type: 'projectToken', value: projectToken}, hosts)
   }
 
   if (clientToken !== undefined) {
-    return resolved(input, {type: 'clientToken', value: clientToken}, baseUrl)
+    return resolved(input, {type: 'clientToken', value: clientToken}, hosts)
   }
 
   if (apiKey !== undefined) {
-    return resolved(input, {type: 'apiKey', value: apiKey}, baseUrl)
+    return resolved(input, {type: 'apiKey', value: apiKey}, hosts)
   }
 
   throw new PolymorfaConfigurationError(
@@ -647,12 +653,12 @@ export function resolveEnvironment(
 function resolved(
   input: ResolveEnvironmentInput,
   credential: MessagingCredential,
-  baseUrl: string | undefined,
+  hosts: ApiHosts,
 ): ResolvedEnvironment {
   return {
     surface: input.surface,
     credential,
-    ...(baseUrl === undefined ? {} : {baseUrl}),
+    hosts,
     ...(input.apiVersion === undefined ? {} : {apiVersion: input.apiVersion}),
     ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),
   }
@@ -739,7 +745,7 @@ export async function listProjects(
   input: Parameters<ProjectLookup>[0],
 ): Promise<readonly ProjectWithStats[]> {
   const client = new Client({
-    baseUrl: input.baseUrl,
+    ...sdkHosts(input.hosts),
     credential: {type: 'teamApiKey', value: input.credential},
     ...(input.apiVersion === undefined ? {} : {apiVersion: input.apiVersion}),
     ...(input.timeoutMs === undefined ? {} : {timeoutMs: input.timeoutMs}),

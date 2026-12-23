@@ -22,6 +22,9 @@ export async function createQuickLink(
     'customerId',
     'externalId',
     'configuration',
+    'region',
+    'autoRegionTarget',
+    'signalMode',
   ])
   if (Object.keys(body).some((key) => !allowed.has(key)))
     throw new PolymorfaConfigurationError(
@@ -76,9 +79,7 @@ export async function createQuickLink(
         : {primaryPlatform: mode.primaryPlatform}),
     })
   }
-  const response = await client.quickLinks.create({
-    ...body,
-    ...(projectId ? {projectId} : {}),
-  })
+  const request = {...body, ...(projectId ? {projectId} : {})}
+  const response = await client.quickLinks.create(request)
   return {data: response.data.data, metadata: response.metadata}
 }

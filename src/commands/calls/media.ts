@@ -171,7 +171,7 @@ export default class CallsMedia extends BaseCommand {
     try {
       const summary = await bridgeCallMedia(
         {
-          baseUrl: environment.baseUrl,
+          messagingBaseUrl: environment.hosts.messaging,
           callId: args.callId,
           credential: environment.credential,
           exclusive: flags.exclusive,

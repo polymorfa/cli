@@ -31,10 +31,10 @@ export default class TestingAccountMode extends BaseCommand {
   }
   async run(): Promise<void> {
     const {args, flags} = await this.parse(TestingAccountMode)
+    const {client, projectId} = await this.projectMessagingClient(flags)
     const response = await setTestingAccountMode(
-      await this.messagingClient(flags, {
-        serverCredentialOnly: 'Testing account mode',
-      }),
+      client,
+      projectId,
       args.connection,
       {
         accountType: flags['account-type'],

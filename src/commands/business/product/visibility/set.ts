@@ -1,10 +1,7 @@
 import {Args, Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../../base-command.js'
-import {
-  renderBusinessMutation,
-  setBusinessProductVisibility,
-} from '../../../../services/business.js'
+import {setBusinessProductVisibility} from '../../../../services/business.js'
 
 export default class BusinessProductVisibilitySet extends BaseCommand {
   static override args = {
@@ -42,10 +39,7 @@ export default class BusinessProductVisibilitySet extends BaseCommand {
     )
     this.writeValue(
       result,
-      renderBusinessMutation(
-        result.data,
-        `${hidden ? 'Hid' : 'Made visible'} product ${args.product}.`,
-      ),
+      `${hidden ? 'Hid' : 'Made visible'} product ${args.product}.`,
       flags,
     )
   }

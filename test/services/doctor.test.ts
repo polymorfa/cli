@@ -7,6 +7,7 @@ import {describe, expect, test, vi} from 'vitest'
 
 import type {CredentialStore} from '../../src/config/credentials.js'
 import type {ProfileConfig} from '../../src/config/profiles.js'
+import {DEFAULT_HOSTS} from '../helpers/hosts.js'
 import {runDoctor, type DoctorDependencies} from '../../src/services/doctor.js'
 
 const KEY = 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k'
@@ -49,15 +50,16 @@ describe('doctor', () => {
 
     expect(report.ok).toBe(true)
     expect(status(report)).toEqual({
-      api: 'ok',
       config: 'ok',
       credential: 'ok',
       keyring: 'ok',
+      messaging: 'ok',
+      platform: 'ok',
       node: 'ok',
     })
     expect(lookup).toHaveBeenCalledWith(
       expect.objectContaining({
-        baseUrl: 'https://api.polymorfa.com',
+        hosts: DEFAULT_HOSTS,
         credential: KEY,
       }),
     )
@@ -107,7 +109,52 @@ describe('doctor', () => {
     const report = await runDoctor(
       deps({lookup, ping: () => Promise.reject(new Error('ECONNREFUSED'))}),
     )
-    expect(status(report)).toMatchObject({api: 'fail', credential: 'skip'})
+    expect(status(report)).toMatchObject({
+      credential: 'skip',
+      messaging: 'fail',
+      platform: 'fail',
+    })
+    expect(lookup).not.toHaveBeenCalled()
+  })
+
+  test('reports each service and region on its own', async () => {
+    const ping = vi.fn((origin: string) =>
+      origin.includes('messaging')
+        ? Promise.reject(new Error('ECONNREFUSED'))
+        : Promise.resolve(),
+    )
+    const report = await runDoctor(deps({ping, region: 'br'}))
+    expect(status(report)).toMatchObject({
+      credential: 'ok',
+      messaging: 'fail',
+      platform: 'ok',
+    })
+    expect(report.ok).toBe(false)
+    expect(ping.mock.calls.flat()).toEqual([
+      'https://eu.platform.polymorfa.com',
+      'https://br.messaging.polymorfa.com',
+    ])
+    expect(
+      report.checks.find(({name}) => name === 'messaging')?.detail,
+    ).toContain('region br')
+  })
+
+  test('fails both service checks on an unsafe host without calling it', async () => {
+    const ping = vi.fn(() => Promise.resolve())
+    const lookup = vi.fn(() => Promise.resolve([]))
+    const report = await runDoctor(
+      deps({
+        env: {POLYMORFA_BASE_URL: 'http://api.example.com'},
+        lookup,
+        ping,
+      }),
+    )
+    expect(status(report)).toMatchObject({
+      credential: 'skip',
+      messaging: 'fail',
+      platform: 'fail',
+    })
+    expect(ping).not.toHaveBeenCalled()
     expect(lookup).not.toHaveBeenCalled()
   })
 

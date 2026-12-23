@@ -1,0 +1,194 @@
+name: Publish accepted CLI packages
+# Pushing a version tag such as v0.2.0 publishes that stable version. The schedule
+# and a manual run publish a nightly from main.
+on:
+  push:
+    tags: ['v*']
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # A waiting nightly must not replace a waiting stable release.
+  group: cli-publication-${{ github.event_name == 'push' && 'stable' || 'nightly' }}
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+      version: ${{ steps.gate.outputs.version }}
+      sdk: ${{ steps.gate.outputs.sdk }}
+    env:
+      RELEASE_CHANNEL: ${{ github.event_name == 'push' && 'stable' || 'nightly' }}
+      RELEASE_OUTPUT: .release/packs
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          # The release check needs origin/main, which a tag checkout omits.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+      - name: Require an exact published SDK built for the pinned API
+        id: gate
+        run: node scripts/prepare-release.mjs
+      - if: steps.gate.outputs.publish == 'true'
+        run: |
+          npm ci
+          npm run verify
+      - if: steps.gate.outputs.publish == 'true'
+        name: Pack and smoke-test the accepted CLI and exact SDK
+        env:
+          RELEASE_VERSION: ${{ steps.gate.outputs.version }}
+          SDK_VERSION: ${{ steps.gate.outputs.sdk }}
+        run: |
+          npm version "$RELEASE_VERSION" --no-git-tag-version --ignore-scripts --allow-same-version
+          npm run build
+          cp "$RELEASE_OUTPUT/release-contract.json" dist/release-contract.json
+          npm pack --ignore-scripts --json --pack-destination "$RELEASE_OUTPUT" > "$RELEASE_OUTPUT/pack.json"
+          mkdir -p .release/smoke
+          npm install --prefix .release/smoke --ignore-scripts "$(pwd)/$RELEASE_OUTPUT/polymorfa-cli-$RELEASE_VERSION.tgz"
+          .release/smoke/node_modules/.bin/polymorfa version --json > .release/smoke/version.json
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const versions = JSON.parse(readFileSync('.release/smoke/version.json'));
+          assert.equal(versions.cli, process.env.RELEASE_VERSION);
+          assert.equal(versions.sdk, process.env.SDK_VERSION);
+          NODE
+      - if: steps.gate.outputs.publish == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accepted-cli-packs
+          include-hidden-files: true
+          path: .release/packs
+          if-no-files-found: error
+          retention-days: 90
+  # Only stable versions have downloadable programs. They are compiled from the
+  # accepted npm package, and a program that fails its checks stops the release.
+  programs:
+    needs: package
+    if: github.event_name == 'push' && needs.package.outputs.publish == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - {name: linux-x64, os: ubuntu-latest}
+          - {name: linux-arm64, os: ubuntu-24.04-arm}
+          - {name: darwin-arm64, os: macos-latest}
+          - {name: darwin-x64, os: macos-15-intel}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: accepted-cli-packs
+          path: .release/packs
+      - name: Compile and check the accepted package
+        env:
+          POLYMORFA_VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          mkdir -p .release/app
+          npm install --prefix .release/app --ignore-scripts "$PWD/.release/packs/polymorfa-cli-$POLYMORFA_VERSION.tgz"
+          node scripts/build-standalone.mjs --package .release/app/node_modules/@polymorfa/cli --out .standalone/bin
+          npm run test:standalone
+          /bin/bash scripts/install.test.sh .standalone/bin
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: program-${{ matrix.name }}
+          include-hidden-files: true
+          path: .standalone/bin/*.tar.*
+          if-no-files-found: error
+  publish:
+    needs: [package, programs]
+    timeout-minutes: 45
+    if: >-
+      !cancelled() &&
+      needs.package.result == 'success' && needs.package.outputs.publish == 'true' &&
+      (needs.programs.result == 'success' || (needs.programs.result == 'skipped' && github.event_name != 'push'))
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'push' && 'npm-stable' || 'npm-nightly' }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_CHANNEL: ${{ github.event_name == 'push' && 'stable' || 'nightly' }}
+      RELEASE_OUTPUT: .release/packs
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: accepted-cli-packs
+          path: .release/packs
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@11.6.2
+      - name: Publish exact verified artifact and verify registry integrity
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node scripts/publish-release.mjs
+      - name: Save release stage evidence for the later Linear bot
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: cli-publication-receipts
+          path: |
+            .release/packs/release-contract.json
+            .release/packs/stage-events.json
+          if-no-files-found: error
+          retention-days: 90
+  # Safe to run again: it finishes a partly created release.
+  github-release:
+    needs: [package, programs, publish]
+    if: >-
+      !cancelled() && github.event_name == 'push' &&
+      needs.programs.result == 'success' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: program-*
+          path: programs
+          merge-multiple: true
+      - name: Publish the programs that install.sh downloads
+        run: |
+          cd programs
+          test "$(find . -type f | wc -l)" -eq 8
+          sha256sum -- *.tar.* > SHA256SUMS
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --draft --verify-tag --title "Polymorfa CLI $TAG" \
+              --notes "See the [changelog](https://github.com/$GH_REPO/blob/main/CHANGELOG.md)."
+          fi
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]; then
+            gh release upload "$TAG" SHA256SUMS ./*.tar.* --clobber
+            gh release edit "$TAG" --draft=false --latest
+          fi

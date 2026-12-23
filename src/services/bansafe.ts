@@ -301,11 +301,13 @@ export function renderHealthList(
     .join('\n')
 }
 
-export function renderHealth(connection: BanSafeConnectionDetail): string {
+export function renderHealth(
+  connectionId: string,
+  connection: BanSafeConnectionDetail,
+): string {
   const explanation = connection.healthExplanation
   return [
-    `Connection\t${connection.connection}`,
-    `Phone\t${connection.phoneNumber}`,
+    `Connection\t${connectionId}`,
     `Health\t${connection.health ?? 'unknown'}`,
     `Band\t${connection.band}`,
     `Source\t${connection.healthSource}`,
@@ -481,11 +483,6 @@ export function renderClaim(claim: BanSafeClaim): string {
   ].join('\n')
 }
 
-/**
- * `evidence.simultaneousCalls` comes from the Ban Insurance claim contract
- * (polymorfa/polymorfa#559) and is newer than the pinned SDK; delete this
- * widening once the pin includes it.
- */
 function simultaneousCallsEvidence(claim: BanSafeClaim): string[] {
   const value: unknown = Reflect.get(claim.evidence, 'simultaneousCalls')
   return typeof value === 'boolean'

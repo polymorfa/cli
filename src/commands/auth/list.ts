@@ -13,7 +13,7 @@ export default class AuthList extends BaseCommand {
         : profiles
             .map(
               (profile) =>
-                `${profile.active ? '*' : ' '} ${profile.name}\t${profile.credentialKind}`,
+                `${profile.active ? '*' : ' '} ${profile.name}\t${profile.credentialKind}\t${profile.region ?? 'eu'}`,
             )
             .join('\n')
     this.writeValue(profiles, human, flags)

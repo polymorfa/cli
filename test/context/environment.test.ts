@@ -9,6 +9,7 @@ import {
   resolveCommandEnvironment,
   resolveEnvironment,
 } from '../../src/context/environment.js'
+import {DEFAULT_HOSTS, oneOrigin} from '../helpers/hosts.js'
 
 describe('resolveEnvironment', () => {
   test('resolves an exact-project listener token without treating it as a browser token', async () => {
@@ -24,7 +25,7 @@ describe('resolveEnvironment', () => {
       }),
     ).resolves.toMatchObject({
       apiVersion: '2026-09-01',
-      baseUrl: 'http://127.0.0.1:4567',
+      hosts: oneOrigin('http://127.0.0.1:4567'),
       credential: 'pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
       principalType: 'project_token',
       projectId: PROJECT,
@@ -259,7 +260,7 @@ describe('resolveEnvironment', () => {
         type: 'apiKey',
         value: 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
       },
-      baseUrl: 'http://127.0.0.1:4567',
+      hosts: oneOrigin('http://127.0.0.1:4567'),
       timeoutMs: 5000,
     })
   })
@@ -280,6 +281,7 @@ describe('resolveEnvironment', () => {
         surface: 'messaging',
       }),
     ).toEqual({
+      hosts: DEFAULT_HOSTS,
       surface: 'messaging',
       credential: {type: 'clientToken', value: 'pmfa_ct_cG1mYV9jdF9icm93c2Vy'},
     })
@@ -294,6 +296,7 @@ describe('resolveEnvironment', () => {
         surface: 'messaging',
       }),
     ).toEqual({
+      hosts: DEFAULT_HOSTS,
       surface: 'messaging',
       credential: {
         type: 'apiKey',

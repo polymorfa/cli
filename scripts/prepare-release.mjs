@@ -6,31 +6,38 @@ import {execFileSync} from 'node:child_process'
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join, resolve} from 'node:path'
 import {
+  contractPins,
   registryEvidence,
+  releaseRef,
+  sdkReference,
   validateSdk,
   validateFeatureContractPins,
 } from './release-evidence.mjs'
 
 try {
-  assert.equal(
-    process.env.GITHUB_REF,
-    'refs/heads/main',
-    'CLI releases run only from main',
-  )
   const channel = process.env.RELEASE_CHANNEL
-  assert.ok(['nightly', 'stable'].includes(channel))
-  const tag = channel === 'stable' ? 'latest' : 'dev'
+  const stableVersion = releaseRef(channel)
+  const tag = channel === 'stable' ? 'latest' : 'nightly'
   const output = resolve(process.env.RELEASE_OUTPUT)
   mkdirSync(output, {recursive: true, mode: 0o700})
-  const sdk = await registryEvidence('@polymorfa/sdk', tag, output)
+  const pin = JSON.parse(readFileSync('contracts/connections.json'))
+  const pkg = JSON.parse(readFileSync('package.json'))
+  const base = pkg.version.split('-')[0]
+  if (channel === 'stable')
+    assert.equal(
+      stableVersion,
+      base,
+      `package.json is at ${base}, so the release tag must be v${base}`,
+    )
+  const reference = sdkReference(pin, channel)
+  const sdk = await registryEvidence('@polymorfa/sdk', reference, output)
+  assert.ok(sdk, `@polymorfa/sdk@${reference} is not on npm. Publish it first`)
   assert.ok(
-    sdk?.provenance,
-    'SDK publication with matching API acceptance must finish first',
+    sdk.provenance,
+    `@polymorfa/sdk@${sdk.version} has no release record`,
   )
   validateSdk(sdk.provenance, sdk.version, channel)
-  validateFeatureContractPins(sdk.provenance, [
-    JSON.parse(readFileSync('contracts/abprops-capabilities.json')),
-  ])
+  validateFeatureContractPins(sdk.provenance, contractPins(pin))
   const files = execFileSync('git', [
     'ls-files',
     '-z',
@@ -62,17 +69,15 @@ try {
     writeFileSync(process.env.GITHUB_OUTPUT, 'publish=false\n', {flag: 'a'})
     console.log('CLI and its exact SDK are already published; skipping nightly')
   } else {
-    const pkg = JSON.parse(readFileSync('package.json'))
-    const base = pkg.version.split('-')[0]
     const version =
       channel === 'stable'
-        ? process.env.STABLE_VERSION
-        : `${base}-dev.${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`
+        ? stableVersion
+        : `${base}-nightly.${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`
     assert.match(
       version ?? '',
       channel === 'stable'
         ? /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
-        : /^\d+\.\d+\.\d+-dev\.\d+$/,
+        : /^\d+\.\d+\.\d+-nightly\.\d{14}$/,
     )
     if (previous?.version === version)
       assert.equal(
@@ -109,6 +114,15 @@ try {
         `@polymorfa/sdk@${sdk.version}`,
       ],
       {stdio: 'inherit'},
+    )
+    const locked = JSON.parse(readFileSync('package-lock.json')).packages[
+      'node_modules/@polymorfa/sdk'
+    ]
+    assert.equal(locked?.version, sdk.version, 'Lockfile SDK version mismatch')
+    assert.equal(
+      locked.integrity,
+      sdk.integrity,
+      'Lockfile SDK integrity mismatch',
     )
     writeFileSync(
       process.env.GITHUB_OUTPUT,

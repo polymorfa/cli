@@ -12,11 +12,13 @@ import {
   createPlatformClient,
   createRawClient,
 } from '../../src/sdk/client.js'
+import {DEFAULT_HOSTS, oneOrigin} from '../helpers/hosts.js'
 import {startHttpServer} from '../helpers/http-server.js'
 
 describe('createRawClient', () => {
   test('returns the public Platform raw client', () => {
     const client = createRawClient({
+      hosts: DEFAULT_HOSTS,
       surface: 'platform',
       credential: {
         type: 'apiKey',
@@ -29,6 +31,7 @@ describe('createRawClient', () => {
 
   test('returns the public Messaging raw client', () => {
     const client = createRawClient({
+      hosts: DEFAULT_HOSTS,
       surface: 'messaging',
       credential: {type: 'clientToken', value: 'pmfa_ct_cG1mYV9jdF9icm93c2Vy'},
     })
@@ -39,6 +42,7 @@ describe('createRawClient', () => {
   test('lets the SDK reject a client token on the Platform surface', () => {
     expect(() =>
       createRawClient({
+        hosts: DEFAULT_HOSTS,
         surface: 'platform',
         credential: {
           type: 'clientToken',
@@ -50,6 +54,7 @@ describe('createRawClient', () => {
 
   test('creates a typed Messaging client with connection and operation resources', () => {
     const client = createMessagingClient({
+      hosts: DEFAULT_HOSTS,
       surface: 'messaging',
       credential: {
         type: 'apiKey',
@@ -73,6 +78,7 @@ describe('createRawClient', () => {
         type: 'projectToken',
         value: 'pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
       },
+      hosts: DEFAULT_HOSTS,
       surface: 'messaging',
     })
 
@@ -82,6 +88,7 @@ describe('createRawClient', () => {
 
   test('creates the unified team client and rejects the wrong surface', () => {
     const client = createPlatformClient({
+      hosts: DEFAULT_HOSTS,
       surface: 'platform',
       credential: {
         type: 'apiKey',
@@ -104,6 +111,7 @@ describe('createRawClient', () => {
 
     expect(() =>
       createPlatformClient({
+        hosts: DEFAULT_HOSTS,
         surface: 'messaging',
         credential: {
           type: 'apiKey',
@@ -120,11 +128,11 @@ describe('createRawClient', () => {
     })
     try {
       const client = createPlatformClient({
-        baseUrl: server.baseUrl,
         credential: {
           type: 'apiKey',
           value: 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
         },
+        hosts: oneOrigin(server.baseUrl),
         surface: 'platform',
       }).project('11111111-1111-4111-8111-111111111111')
 

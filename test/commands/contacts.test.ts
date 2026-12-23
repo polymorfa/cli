@@ -125,10 +125,13 @@ describe('contact commands', () => {
     )
   })
 
-  test('lists a contact linked devices without synthesizing device objects', async () => {
+  test("lists a contact's devices", async () => {
     server = await startHttpServer({
       body: {
-        data: ['alice:1@s.whatsapp.net', 'alice:2@s.whatsapp.net'],
+        data: [
+          {device: 0, id: '750000000001', phoneNumber: '+15550100001'},
+          {device: 2, id: '750000000001'},
+        ],
         success: true,
       },
     })
@@ -138,9 +141,7 @@ describe('contact commands', () => {
     )
 
     expect(result.error).toBeUndefined()
-    expect(result.stdout).toBe(
-      'alice:1@s.whatsapp.net\nalice:2@s.whatsapp.net\n',
-    )
+    expect(result.stdout).toBe('0\t+15550100001\n2\t750000000001\n')
     expect(server.requests[0]?.url).toBe(
       '/messaging/session_1/contacts/750000000001/devices',
     )

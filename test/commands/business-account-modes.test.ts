@@ -43,7 +43,7 @@ for (const accountType of [
     try {
       await environment(server.baseUrl, async () => {
         const result = await runCommand(
-          `testing account-mode demo/a --account-type ${accountType} --yes --json`,
+          `testing account-mode --project 11111111-1111-4111-8111-111111111111 demo/a --account-type ${accountType} --yes --json`,
         )
         expect(result.error, result.stderr).toBeUndefined()
         expect(JSON.parse(result.stdout)).toMatchObject({
@@ -54,7 +54,7 @@ for (const accountType of [
       expect(server.requests).toHaveLength(1)
       expect(server.requests[0]).toMatchObject({
         method: 'PUT',
-        url: '/messaging/demo%2Fa/phone/account-mode',
+        url: '/messaging/testing/projects/11111111-1111-4111-8111-111111111111/connections/demo%2Fa/phone/account-mode',
       })
       expect(JSON.parse(server.requests[0]!.body)).toEqual({accountType})
       expect(server.requests[0]!.headers.authorization).toBe(`Bearer ${key}`)
@@ -78,7 +78,7 @@ test('keeps iOS and a completed unchanged result', async () => {
   try {
     await environment(server.baseUrl, async () => {
       const result = await runCommand(
-        'testing account-mode demo --account-type business_app --primary-platform ios --yes',
+        'testing account-mode --project 11111111-1111-4111-8111-111111111111 demo --account-type business_app --primary-platform ios --yes',
       )
       expect(result.error, result.stderr).toBeUndefined()
       expect(result.stdout).toContain('already business_app')
@@ -100,7 +100,9 @@ for (const args of [
     const server = await startHttpSequenceServer([{body: {}}])
     try {
       await environment(server.baseUrl, async () => {
-        const result = await runCommand(`testing account-mode demo ${args}`)
+        const result = await runCommand(
+          `testing account-mode --project 11111111-1111-4111-8111-111111111111 demo ${args}`,
+        )
         expect(result.error).toBeDefined()
       })
       expect(server.requests).toHaveLength(0)
@@ -116,7 +118,7 @@ test('rejects client credentials before I/O', async () => {
       server.baseUrl,
       async () => {
         const result = await runCommand(
-          'testing account-mode demo --account-type business_app --yes',
+          'testing account-mode --project 11111111-1111-4111-8111-111111111111 demo --account-type business_app --yes',
         )
         expect(result.error).toBeDefined()
       },
@@ -132,10 +134,10 @@ test('rejects malformed mode responses', async () => {
   try {
     await environment(server.baseUrl, async () => {
       const result = await runCommand(
-        'testing account-mode demo --account-type business_app --yes',
+        'testing account-mode --project 11111111-1111-4111-8111-111111111111 demo --account-type business_app --yes',
       )
       expect(result.error).toBeDefined()
-      expect(result.stderr).toContain('invalid testing account-mode result')
+      expect(result.stderr).toContain('returned an invalid')
     })
     expect(server.requests).toHaveLength(1)
   } finally {
@@ -191,7 +193,7 @@ test('explains a 409 claimed or pending conflict and exits non-zero', async () =
   try {
     await environment(server.baseUrl, async () => {
       const result = await runCommand(
-        'testing account-mode demo --account-type business_app --yes',
+        'testing account-mode --project 11111111-1111-4111-8111-111111111111 demo --account-type business_app --yes',
       )
       expect(result.error).toBeDefined()
       expect(`${result.stderr}${result.error?.message}`).toContain(

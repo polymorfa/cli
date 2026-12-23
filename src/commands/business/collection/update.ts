@@ -1,10 +1,7 @@
 import {Args, Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../base-command.js'
-import {
-  renderBusinessMutation,
-  updateBusinessCollection,
-} from '../../../services/business.js'
+import {updateBusinessCollection} from '../../../services/business.js'
 
 export default class BusinessCollectionUpdate extends BaseCommand {
   static override args = {
@@ -54,13 +51,6 @@ export default class BusinessCollectionUpdate extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(
-        result.data,
-        `Updated collection ${args.collection}.`,
-      ),
-      flags,
-    )
+    this.writeValue(result, `Updated collection ${args.collection}.`, flags)
   }
 }

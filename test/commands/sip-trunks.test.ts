@@ -46,9 +46,9 @@ const trunk = {
   updatedAt: '2026-09-17T10:00:00.000Z',
 }
 
-const hostedEndpoint = {
+const hostedEu = {
   status: 'hosted',
-  host: 'sip.example.test',
+  host: 'sip.eu.example.test',
   transports: [
     {transport: 'udp', port: 5060, srtp: 'not_supported'},
     {transport: 'tcp', port: 5060, srtp: 'not_supported'},
@@ -57,12 +57,36 @@ const hostedEndpoint = {
   rtp: {protocol: 'udp', portMin: 20000, portMax: 20999},
 }
 
+const hostedBr = {
+  status: 'hosted',
+  host: 'sip.br.example.test',
+  transports: [{transport: 'tls', port: 5061, srtp: 'required'}],
+  rtp: {protocol: 'udp', portMin: 30000, portMax: 30499},
+}
+
 const notHostedEndpoint = {
   status: 'sip_not_hosted',
   host: null,
   transports: [],
   rtp: null,
 }
+
+const bothHosted = {eu: hostedEu, br: hostedBr}
+const euOnly = {eu: hostedEu, br: notHostedEndpoint}
+const noneHosted = {eu: notHostedEndpoint, br: notHostedEndpoint}
+
+const REGION_HINT =
+  'Use the entry for the region of the Connection the trunk calls through.'
+
+const euLines = [
+  'EU',
+  'Host\tsip.eu.example.test',
+  'Transport\tUDP 5060, SRTP not supported',
+  'Transport\tTCP 5060, SRTP not supported',
+  'Transport\tTLS 5061, SRTP required',
+  'RTP\tUDP 20000-20999',
+  'Allow SIP and RTP in both directions between your PBX and the addresses sip.eu.example.test resolves to.',
+]
 
 describe('sip-trunk commands', () => {
   let server: TestHttpServer | undefined
@@ -122,7 +146,7 @@ describe('sip-trunk commands', () => {
         },
         status: 201,
       },
-      {body: {data: hostedEndpoint, success: true}},
+      {body: {data: euOnly, success: true}},
     ])
     directory = await mkdtemp(join(tmpdir(), 'polymorfa-sip-'))
     const input = join(directory, 'trunk.json')
@@ -154,7 +178,18 @@ describe('sip-trunk commands', () => {
     expect(created.stdout).toContain('Password\tone-time-secret')
     expect(created.stdout).toContain('cannot be shown again')
     expect(created.stdout).toContain(
-      'SIP address\nHost\tsip.example.test\nTransport\tUDP 5060, SRTP not supported',
+      [
+        'Store the password now; it cannot be shown again.',
+        '',
+        'SIP addresses',
+        REGION_HINT,
+        '',
+        ...euLines,
+        '',
+        'Brazil',
+        'This region has no SIP address.',
+        '',
+      ].join('\n'),
     )
     expect(JSON.parse(server.requests[0]?.body ?? '')).toEqual({
       ...body,
@@ -167,52 +202,79 @@ describe('sip-trunk commands', () => {
     ])
   })
 
-  test('shows the SIP address of the environment', async () => {
+  test('shows the SIP address of each region', async () => {
     server = await startHttpSequenceServer([
-      {body: {data: hostedEndpoint, success: true}},
-      {body: {data: hostedEndpoint, success: true}},
-      {body: {data: notHostedEndpoint, success: true}},
+      {body: {data: bothHosted, success: true}},
+      {body: {data: euOnly, success: true}},
+      {body: {data: noneHosted, success: true}},
+      {body: {data: euOnly, success: true}},
     ])
 
-    const hosted = await apiKey(() => runCommand('sip-trunk endpoint'))
+    const both = await apiKey(() => runCommand('sip-trunk endpoint'))
+    const eu = await apiKey(() => runCommand('sip-trunk endpoint'))
+    const none = await apiKey(() => runCommand('sip-trunk endpoint'))
     const json = await apiKey(() => runCommand('sip-trunk endpoint --json'))
-    const notHosted = await apiKey(() => runCommand('sip-trunk endpoint'))
 
-    expect(hosted.error).toBeUndefined()
-    expect(hosted.stdout).toBe(
+    expect(both.error).toBeUndefined()
+    expect(both.stdout).toBe(
       [
-        'Host\tsip.example.test',
-        'Transport\tUDP 5060, SRTP not supported',
-        'Transport\tTCP 5060, SRTP not supported',
+        REGION_HINT,
+        '',
+        ...euLines,
+        '',
+        'Brazil',
+        'Host\tsip.br.example.test',
         'Transport\tTLS 5061, SRTP required',
-        'RTP\tUDP 20000-20999',
-        'Allow SIP and RTP in both directions between your PBX and the addresses sip.example.test resolves to.',
+        'RTP\tUDP 30000-30499',
+        'Allow SIP and RTP in both directions between your PBX and the addresses sip.br.example.test resolves to.',
+        '',
+      ].join('\n'),
+    )
+    expect(eu.error).toBeUndefined()
+    expect(eu.stdout).toBe(
+      [
+        REGION_HINT,
+        '',
+        ...euLines,
+        '',
+        'Brazil',
+        'This region has no SIP address.',
+        '',
+      ].join('\n'),
+    )
+    expect(none.error).toBeUndefined()
+    expect(none.stdout).toBe(
+      [
+        REGION_HINT,
+        '',
+        'EU',
+        'This region has no SIP address.',
+        '',
+        'Brazil',
+        'This region has no SIP address.',
         '',
       ].join('\n'),
     )
     expect(json.error).toBeUndefined()
-    expect((JSON.parse(json.stdout) as {data: unknown}).data).toEqual(
-      hostedEndpoint,
-    )
-    expect(notHosted.error).toBeUndefined()
-    expect(notHosted.stdout).toBe('This environment has no SIP address.\n')
+    expect((JSON.parse(json.stdout) as {data: unknown}).data).toEqual(euOnly)
     expect(server.requests.map(({method, url}) => `${method} ${url}`)).toEqual([
+      'GET /platform/sip/endpoint',
       'GET /platform/sip/endpoint',
       'GET /platform/sip/endpoint',
       'GET /platform/sip/endpoint',
     ])
   })
 
-  test('reports sip_not_hosted as data in JSON output', async () => {
+  test('reports sip_not_hosted regions as data in JSON output', async () => {
     server = await startHttpServer({
-      body: {data: notHostedEndpoint, success: true},
+      body: {data: noneHosted, success: true},
     })
 
     const json = await apiKey(() => runCommand('sip-trunk endpoint --json'))
 
     expect(json.error).toBeUndefined()
     expect((JSON.parse(json.stdout) as {data: unknown}).data).toEqual(
-      notHostedEndpoint,
+      noneHosted,
     )
   })
 
@@ -231,30 +293,53 @@ describe('sip-trunk commands', () => {
       },
       {
         body: {
-          data: {...notHostedEndpoint, host: 'made-up.example.test'},
+          data: {
+            eu: hostedEu,
+            br: {...notHostedEndpoint, host: 'made-up.example.test'},
+          },
           success: true,
         },
       },
+      // The response shape before regional addresses: one address, no regions.
+      {body: {data: hostedEu, success: true}},
+      {body: {data: {eu: hostedEu}, success: true}},
     ])
 
     const denied = await apiKey(() => runCommand('sip-trunk endpoint'))
-    const invalid = await apiKey(() => runCommand('sip-trunk endpoint'))
+    const invalidRegion = await apiKey(() => runCommand('sip-trunk endpoint'))
+    const singleAddress = await apiKey(() => runCommand('sip-trunk endpoint'))
+    const missingRegion = await apiKey(() =>
+      runCommand('sip-trunk endpoint --json'),
+    )
 
     expect(exitCode(denied.error)).toBe(3)
     expect(denied.stderr).toContain('does not have access')
     expect(denied.stdout).toBe('')
-    expect(invalid.error).toBeDefined()
-    expect(invalid.stdout).not.toContain('made-up.example.test')
+    for (const invalid of [invalidRegion, singleAddress, missingRegion]) {
+      expect(invalid.error).toBeDefined()
+      expect(exitCode(invalid.error)).toBe(5)
+      expect(invalid.stderr).toContain(
+        'The Polymorfa API returned an invalid SIP address response.',
+      )
+      expect(invalid.stdout).toBe('')
+    }
+    expect(missingRegion.stderr).toContain('"code":"invalid_response"')
   })
 
-  test('refuses a hosted address without transports or an RTP range', async () => {
+  test('refuses a hosted region without transports or an RTP range', async () => {
     server = await startHttpSequenceServer([
       {
-        body: {data: {...hostedEndpoint, rtp: null}, success: true},
+        body: {
+          data: {...bothHosted, br: {...hostedBr, rtp: null}},
+          success: true,
+        },
         status: 200,
       },
       {
-        body: {data: {...hostedEndpoint, transports: []}, success: true},
+        body: {
+          data: {...bothHosted, eu: {...hostedEu, transports: []}},
+          success: true,
+        },
         status: 200,
       },
     ])
@@ -265,9 +350,9 @@ describe('sip-trunk commands', () => {
     )
 
     expect(withoutRtp.error).toBeDefined()
-    expect(withoutRtp.stdout).not.toContain('sip.example.test')
+    expect(withoutRtp.stdout).toBe('')
     expect(withoutTransports.error).toBeDefined()
-    expect(withoutTransports.stdout).not.toContain('sip.example.test')
+    expect(withoutTransports.stdout).toBe('')
   })
 
   test.each([
@@ -428,13 +513,27 @@ describe('sip-trunk commands', () => {
           success: true,
         },
       },
-      {body: {data: notHostedEndpoint, success: true}},
+      {body: {data: noneHosted, success: true}},
+      {
+        body: {
+          data: {
+            password: 'rotated-third',
+            realm: 'sip.example.test',
+            username: 'pmfa_abc',
+          },
+          success: true,
+        },
+      },
+      {body: {data: {eu: hostedEu, br: {status: 'hosted'}}, success: true}},
     ])
 
     const failed = await apiKey(() =>
       runCommand(`sip-trunk rotate-credentials ${TRUNK_ID} --yes`),
     )
     const notHosted = await apiKey(() =>
+      runCommand(`sip-trunk rotate-credentials ${TRUNK_ID} --yes`),
+    )
+    const malformed = await apiKey(() =>
       runCommand(`sip-trunk rotate-credentials ${TRUNK_ID} --yes`),
     )
 
@@ -444,9 +543,26 @@ describe('sip-trunk commands', () => {
     expect(notHosted.error).toBeUndefined()
     expect(notHosted.stdout).toContain('Password\trotated-again')
     expect(notHosted.stdout).toContain(
-      'SIP address\nThis environment has no SIP address.',
+      [
+        'SIP addresses',
+        REGION_HINT,
+        '',
+        'EU',
+        'This region has no SIP address.',
+        '',
+        'Brazil',
+        'This region has no SIP address.',
+        '',
+      ].join('\n'),
     )
+    // A malformed region drops the whole appendix but keeps the password.
+    expect(malformed.error).toBeUndefined()
+    expect(malformed.stdout).toContain('Password\trotated-third\n')
+    expect(malformed.stdout).not.toContain('SIP address')
+    expect(malformed.stdout).not.toContain('sip.eu.example.test')
     expect(server.requests.map(({method, url}) => `${method} ${url}`)).toEqual([
+      `POST /platform/sip-trunks/${TRUNK_ID}/credentials`,
+      'GET /platform/sip/endpoint',
       `POST /platform/sip-trunks/${TRUNK_ID}/credentials`,
       'GET /platform/sip/endpoint',
       `POST /platform/sip-trunks/${TRUNK_ID}/credentials`,

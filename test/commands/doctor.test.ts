@@ -84,7 +84,7 @@ describe('doctor command exit status', () => {
     expect(process.exitCode).toBe(1)
     expect(
       server.requests.slice(requestsBefore).map((request) => request.url),
-    ).toEqual(['/ping'])
+    ).toEqual(['/ping', '/ping'])
     expect(result.stdout).not.toContain(API_KEY)
     expect(result.stdout).not.toContain('private-project-token')
   })

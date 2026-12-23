@@ -1,10 +1,7 @@
 import {Flags} from '@oclif/core'
 
 import {BaseCommand} from '../../../../base-command.js'
-import {
-  renderBusinessMutation,
-  setBusinessCartEnabled,
-} from '../../../../services/business.js'
+import {setBusinessCartEnabled} from '../../../../services/business.js'
 
 export default class BusinessCatalogCartSet extends BaseCommand {
   static override description = 'Enable or disable the business catalog cart.'
@@ -37,10 +34,7 @@ export default class BusinessCatalogCartSet extends BaseCommand {
     )
     this.writeValue(
       result,
-      renderBusinessMutation(
-        result.data,
-        `${enabled ? 'Enabled' : 'Disabled'} the business catalog cart.`,
-      ),
+      `${enabled ? 'Enabled' : 'Disabled'} the business catalog cart.`,
       flags,
     )
   }

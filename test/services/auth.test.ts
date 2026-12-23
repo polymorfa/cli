@@ -36,6 +36,24 @@ describe('AuthService', () => {
     )
   })
 
+  test('saves a region at login, keeps it on the next login, and changes it with use', async () => {
+    const fixture = createFixture()
+    const apiKey = 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k'
+    await expect(
+      fixture.service.login({apiKey, profile: 'work', region: 'us'}),
+    ).rejects.toThrow('--region must be one of: eu, br.')
+
+    await fixture.service.login({apiKey, profile: 'work', region: 'br'})
+    expect(fixture.saved()?.profiles.work?.region).toBe('br')
+    await fixture.service.login({apiKey, profile: 'work'})
+    expect(fixture.saved()?.profiles.work?.region).toBe('br')
+    await expect(fixture.service.use('work')).resolves.toMatchObject({
+      region: 'br',
+    })
+    await fixture.service.use('work', 'eu')
+    expect(fixture.saved()?.profiles.work?.region).toBe('eu')
+  })
+
   test('rejects an invalid profile name before touching secure storage', async () => {
     const fixture = createFixture()
 

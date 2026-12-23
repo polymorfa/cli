@@ -28,10 +28,6 @@
 ## Shipped command tree
 
 ```text
-key
-  list
-  revoke <key> --yes
-
 member
   list
 
@@ -48,9 +44,6 @@ security-incident
 operation
   list|view|wait|watch|cancel --owner <project|team>
 
-project-token
-  list --project <project>
-
 session
   stop <session...> [--project <project>]
   delete <session...> [--project <project>] --yes
@@ -58,7 +51,7 @@ session
 
 The management commands use the public typed team resources on the
 unified SDK `Client`. They require a team server API key. Reads require
-`sessions:read`; key revocation and incident acknowledgement require
+`sessions:read`; incident acknowledgement requires
 `sessions:manage`; batch session stop/delete also require `sessions:manage`.
 Project tokens and Messaging browser client tokens are rejected before
 transport. Developer operations separately accept the principal allowed by
@@ -66,20 +59,16 @@ their explicit owner and context.
 
 ## Command decisions
 
-The API method is named `deactivate`; the CLI uses `key revoke` because it
-describes the security outcome and matches established credential-management
-language. It requires `--yes` and names the key ID. An optional idempotency key
-is passed through, but the API does not persist it: retrying after an unseen
-success can return not found. JSON preserves `scopes` as reported metadata but
-neither human output nor documentation presents that mask as proof of current
-authorization.
+The CLI has no API-key or project-token commands. The Platform API retired the
+routes that team keys used for them, so people manage these credentials in the
+Console.
 
 Member access is deliberately list-only. Invite, role update, and removal use
 dashboard sessions and are not crossed through `raw.request`.
 
 Audit action and resource filters are exact matches. The CLI validates the
 live handler's 1..500 limit even though the pinned OpenAPI omits those query
-fields. Audit, member, ban, incident, key, and token results are complete arrays
+fields. Audit, member, ban, and incident results are complete arrays
 without cursor semantics.
 
 `session-ban list --active` keeps one discovery command while selecting the
@@ -91,9 +80,6 @@ The original singular Platform operation view was removed. Operation
 inspection is console-only at API contract 1600403, and the pinned SDK has no
 operations resource, so the CLI ships no operation commands. The unpublished
 `--surface` selector was removed.
-Project-token listing requires an explicit project because the live
-team-key handler rejects an absent project even though its OpenAPI
-query field is optional. Only metadata is returned.
 
 Batch session commands use positional IDs because they are the primary action
 targets. The CLI trims and validates 1..100 unique IDs before transport instead
@@ -110,9 +96,8 @@ without claiming stronger server behavior.
 
 ## Explicit gaps
 
-There is no team-key member mutation, API-key creation or rotation,
-project-token minting or revocation, raw bearer material, cross-project token
-aggregate, incident detail, management-list pagination, security-state
+There is no team-key member mutation, API-key or project-token management,
+raw bearer material, incident detail, management-list pagination, security-state
 aggregation, batch per-item result, or machine-credential operation inspection
 in this slice. Operation list, view, transitions, and cancellation are
 console-only routes.

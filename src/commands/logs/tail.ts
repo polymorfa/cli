@@ -73,6 +73,7 @@ export default class LogsTail extends BaseCommand {
     }
     process.stdout.on('error', stdoutClosed)
     let printed = 0
+    let outputPending = false
     try {
       if (!json && !quiet) {
         process.stderr.write(
@@ -94,12 +95,15 @@ export default class LogsTail extends BaseCommand {
       })) {
         printed += 1
         if (json)
-          await writeStdout(
+          outputPending = !(await writeStdout(
             `${JSON.stringify(jsonLine(log))}\n`,
             controller.signal,
-          )
+          ))
         else if (!quiet)
-          await writeStdout(`${requestLogLine(log)}\n`, controller.signal)
+          outputPending = !(await writeStdout(
+            `${requestLogLine(log)}\n`,
+            controller.signal,
+          ))
         if (controller.signal.aborted) break
         if (flags['max-events'] !== undefined && printed >= flags['max-events'])
           break
@@ -108,7 +112,7 @@ export default class LogsTail extends BaseCommand {
       process.removeListener('SIGINT', stop)
       process.removeListener('SIGTERM', stop)
       process.stdout.removeListener('error', stdoutClosed)
-      if (interrupted && process.stdout.writableNeedDrain) process.exit(0)
+      if (interrupted && outputPending) process.exit(0)
     }
   }
 }
@@ -117,13 +121,17 @@ function jsonLine(log: RequestLog) {
   return {schemaVersion: 1, type: 'request', request: log}
 }
 
-async function writeStdout(value: string, signal: AbortSignal): Promise<void> {
-  if (process.stdout.write(value)) return
+async function writeStdout(
+  value: string,
+  signal: AbortSignal,
+): Promise<boolean> {
+  if (process.stdout.write(value)) return true
   try {
     await once(process.stdout, 'drain', {signal})
+    return true
   } catch (error) {
-    if (isClosedPipe(error)) return
-    if (signal.aborted) return
+    if (isClosedPipe(error)) return false
+    if (signal.aborted) return false
     throw error
   }
 }

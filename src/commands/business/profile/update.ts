@@ -2,10 +2,7 @@ import {Flags} from '@oclif/core'
 
 import {readJsonInput} from '../../../api/request.js'
 import {BaseCommand} from '../../../base-command.js'
-import {
-  renderBusinessMutation,
-  updateOwnBusinessProfile,
-} from '../../../services/business.js'
+import {updateOwnBusinessProfile} from '../../../services/business.js'
 
 export default class BusinessProfileUpdate extends BaseCommand {
   static override description = 'Update structured business profile fields.'
@@ -35,10 +32,6 @@ export default class BusinessProfileUpdate extends BaseCommand {
         ? {}
         : {idempotencyKey: flags['idempotency-key']},
     )
-    this.writeValue(
-      result,
-      renderBusinessMutation(result.data, 'Updated business profile.'),
-      flags,
-    )
+    this.writeValue(result, 'Updated business profile.', flags)
   }
 }

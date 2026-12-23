@@ -19,6 +19,6 @@ export default class BanSafeHealthView extends BaseCommand {
       await this.platformClient(flags),
       args.connection,
     )
-    this.writeValue(result, renderHealth(result.data), flags)
+    this.writeValue(result, renderHealth(args.connection, result.data), flags)
   }
 }
