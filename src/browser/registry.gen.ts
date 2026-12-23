@@ -39,6 +39,12 @@ export const COMMAND_LOADERS: Readonly<
         'requires local account profiles and the operating-system keyring',
       ),
     ),
+  'account token create': () =>
+    Promise.reject(
+      new BrowserUnsupportedError(
+        'requires local account profiles and the operating-system keyring',
+      ),
+    ),
   'account use': () =>
     Promise.reject(
       new BrowserUnsupportedError(

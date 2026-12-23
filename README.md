@@ -53,6 +53,22 @@ printf '%s' "$POLYMORFA_PROJECT_TOKEN" | \
   polymorfa auth login --with-project-token --project PROJECT_ID --profile support
 ```
 
+To create a project token without copying a key, sign in with your account and
+approve the request in the Console. The command prints a link and waits, the
+way `npm publish` waits for a second factor:
+
+```shell
+polymorfa account login --profile personal
+polymorfa account token create --profile personal \
+  --team TEAM_ID --project PROJECT_ID \
+  --scope messages:write --scope webhooks:manage --label "Support bot"
+```
+
+The link works once, for those exact settings, and expires after 10 minutes.
+You need the owner or admin role. The token is printed once. If the command
+loses the result after you approve, it says so; check the project's API keys in
+the Console before you run it again.
+
 Manage profiles with:
 
 ```shell

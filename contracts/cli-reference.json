@@ -381,6 +381,136 @@
       "state": null
     },
     {
+      "id": "account token create",
+      "summary": "Create a project token after you approve it.",
+      "description": "Ask for a project token and wait for your approval. The command prints an approval URL to standard error. Open it, check the request and approve it with your passkey, authenticator app or, if you have neither, an email code. The token is then printed once to standard output. You need the owner or admin role, and an account session that can use the project. The approval link expires after 10 minutes and works for these exact settings only.",
+      "usage": ["polymorfa account token create [flags]"],
+      "aliases": [],
+      "hidden": false,
+      "args": [],
+      "flags": [
+        {
+          "name": "json",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Print one JSON result.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "label",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Name that says which integration uses the token.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "lifetime-days",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Days until the token expires. Defaults to the longest allowed.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "owner",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": "service-account",
+          "options": ["service-account", "me"],
+          "description": "Who the token belongs to. A token that belongs to you is revoked when you leave the team.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "profile",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Select an account-device profile, separate from machine profiles.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "project",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Project UUID returned by account projects.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "scope",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": true,
+          "default": null,
+          "options": [],
+          "description": "Permission to grant. Repeat for each one.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "team",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Team UUID returned by account teams.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "timeout",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Cancel this operation after this many milliseconds.",
+          "env": null,
+          "helpGroup": null
+        }
+      ],
+      "examples": [
+        {
+          "command": "polymorfa account token create --team TEAM_UUID --project PROJECT_UUID --scope messages:write --scope webhooks:manage --label \"Support bot\"",
+          "description": ""
+        },
+        {
+          "command": "polymorfa account token create --team TEAM_UUID --project PROJECT_UUID --scope connections:read --lifetime-days 30 --json",
+          "description": ""
+        }
+      ],
+      "state": null
+    },
+    {
       "id": "account use",
       "summary": "Select a local account-device profile without changing the active machine profile or its authority.",
       "description": "Select a local account-device profile without changing the active machine profile or its authority.",
@@ -6566,7 +6696,7 @@
     {
       "id": "billing controls set",
       "summary": "Atomically save one resource limit and priority.",
-      "description": "",
+      "description": "Requires Pay-As-You-Go and a team key with billing:manage. A key can set a first limit or lower one. Raising or removing a limit fails with dashboard_session_required; do it in the Console. To change only the priority, pass the current limit.",
       "usage": ["polymorfa billing controls set ID [flags]"],
       "aliases": [],
       "hidden": false,
@@ -6911,7 +7041,7 @@
     {
       "id": "billing limits set",
       "summary": "Set or remove a monthly spending limit.",
-      "description": "Requires Pay-As-You-Go and a team key with billing:manage. Zero blocks new charges; already-paid service continues. A stale observed revision fails without overwriting newer settings.",
+      "description": "Requires Pay-As-You-Go and a team key with billing:manage. A key can set a first limit or lower one. Raising or removing a limit fails with dashboard_session_required; do it in the Console. Zero blocks new charges; already-paid service continues. A stale observed revision fails without overwriting newer settings.",
       "usage": ["polymorfa billing limits set ID [flags]"],
       "aliases": [],
       "hidden": false,
@@ -16508,8 +16638,8 @@
     },
     {
       "id": "calls retention set",
-      "summary": "Change team call data retention.",
-      "description": "Change how long Polymorfa keeps your team’s call data through the Platform API. --policy short, standard, extended, or compliance keeps call data for 7, 30, 90, or 365 days; --policy custom keeps it for --days (1 to 2555). Deletion of call data older than the period starts on a date Polymorfa announces in its changelog; until then saving a period deletes nothing. Once deletion runs, a shorter period also applies to call data already stored, and deleted call data cannot be recovered, so the command asks you to confirm a shorter period; pass --yes to confirm without a prompt (required when standard input or error is not a terminal). --expected-revision is required: the command reads the setting first and changes it only if it still has that revision (see `calls retention get`); otherwise it fails with state_conflict (exit code 4) and changes nothing. Requires a team API key with the connections:read and connections:manage scopes, because the command reads the setting before it changes it; the API refuses project tokens (exit code 3).",
+      "summary": "Deprecated: change team call data retention in the Console.",
+      "description": "Deprecated: API keys can no longer change this setting, and the API refuses the change with dashboard_session_required. A team owner or admin changes it in the Console, under Calls. On API versions before this change, the command changes how long Polymorfa keeps your team’s call data through the Platform API. --policy short, standard, extended, or compliance keeps call data for 7, 30, 90, or 365 days; --policy custom keeps it for --days (1 to 2555). Deletion of call data older than the period starts on a date Polymorfa announces in its changelog; until then saving a period deletes nothing. Once deletion runs, a shorter period also applies to call data already stored, and deleted call data cannot be recovered, so the command asks you to confirm a shorter period; pass --yes to confirm without a prompt (required when standard input or error is not a terminal). --expected-revision is required: the command reads the setting first and changes it only if it still has that revision (see `calls retention get`); otherwise it fails with state_conflict (exit code 4) and changes nothing. Requires a team API key with the connections:read and connections:manage scopes, because the command reads the setting before it changes it; the API refuses project tokens (exit code 3).",
       "usage": ["polymorfa calls retention set [flags]"],
       "aliases": [],
       "hidden": false,
