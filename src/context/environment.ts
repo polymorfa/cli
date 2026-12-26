@@ -41,6 +41,17 @@ export interface ResolveCommandEnvironmentInput extends ResolveEnvironmentInput 
   readonly loadLinkedProject?: (() => Promise<string | undefined>) | undefined
   readonly profile?: string | undefined
   readonly project?: string | undefined
+  /**
+   * For a Platform command that refuses project tokens: the read that works
+   * for a project-token profile, added to the refusal.
+   */
+  readonly projectTokenAlternative?:
+    | ((profile: {
+        readonly explicit: boolean
+        readonly name: string
+        readonly region?: string | undefined
+      }) => string)
+    | undefined
 }
 
 export interface ListenerEnvironment {
@@ -461,9 +472,19 @@ export async function resolveCommandEnvironment(
       profile.credential.kind === 'projectToken'
     )
   ) {
+    const alternative =
+      input.surface === 'platform' &&
+      profile.credential.kind === 'projectToken' &&
+      input.projectTokenAlternative !== undefined
+        ? ` ${input.projectTokenAlternative({
+            explicit: explicitProfile !== undefined,
+            name: selected,
+            region: nonEmpty(input.region) ?? profile.region,
+          })}`
+        : ''
     throw new PolymorfaConfigurationError(
       input.surface === 'platform'
-        ? `Profile ${selected} contains a project token; this Platform command requires a team API key.`
+        ? `Profile ${selected} contains a project token; this Platform command requires a team API key.${alternative}`
         : `Profile ${selected} contains a project token; this Messaging command requires a team API key or a Messaging client token.`,
       'credential',
     )
@@ -702,6 +723,11 @@ function durableEnvironmentCredential(
 
 const PROJECT_UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
+/** Whether a value is a canonical (lowercase) project ID. */
+export function isProjectId(value: string): boolean {
+  return PROJECT_UUID.test(value)
+}
 
 export async function canonicalProjectId(
   project: string | undefined,

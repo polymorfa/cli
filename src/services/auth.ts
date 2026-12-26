@@ -15,6 +15,7 @@ import {
   type ProfileMetadata,
   validProfileName,
 } from '../config/profiles.js'
+import {isProjectId} from '../context/environment.js'
 import {apiRegion, type ProfileHosts} from '../context/hosts.js'
 
 export interface ProfileRepositoryLike {
@@ -116,13 +117,7 @@ export class AuthService {
     readonly region?: string | undefined
   }): Promise<ProfileSummary> {
     assertProfileName(input.profile)
-    const project = input.project.trim()
-    if (project.length === 0) {
-      throw new PolymorfaConfigurationError(
-        'Project-token profiles require an exact project.',
-        'project',
-      )
-    }
+    const project = projectIdForToken(input.project)
     const projectToken = validateProjectToken(input.projectToken)
     apiRegion(input.region, '--region')
     const config = await this.profiles.load()
@@ -303,4 +298,25 @@ function summary(
     ...(profile.owner === undefined ? {} : {owner: profile.owner}),
     ...(profile.project === undefined ? {} : {project: profile.project}),
   }
+}
+
+/**
+ * A project token works only for the project ID it was issued for, so the
+ * profile stores that ID. Slugs and names are refused before anything is saved.
+ */
+export function projectIdForToken(value: string): string {
+  const project = value.trim().toLowerCase()
+  if (project.length === 0) {
+    throw new PolymorfaConfigurationError(
+      'Project-token profiles require an exact project.',
+      'project',
+    )
+  }
+  if (!isProjectId(project)) {
+    throw new PolymorfaConfigurationError(
+      '--project must be the project ID, not its slug or name. In the Console, open the project and select Copy project ID.',
+      'project',
+    )
+  }
+  return project
 }

@@ -4,6 +4,7 @@ import {PolymorfaConfigurationError} from '@polymorfa/sdk'
 import {BaseCommand} from '../../base-command.js'
 import {createAuthService} from '../../config/auth-service.js'
 import {readSecretFromStdin} from '../../input/stdin.js'
+import {projectIdForToken} from '../../services/auth.js'
 
 export default class AuthLogin extends BaseCommand {
   static override description =
@@ -35,6 +36,7 @@ export default class AuthLogin extends BaseCommand {
         'project',
       )
     }
+    if (flags['with-project-token']) projectIdForToken(flags.project ?? '')
 
     const credential = await readSecretFromStdin()
     this.registerSecret(credential)

@@ -9,6 +9,7 @@ import {
   resolveCommandEnvironment,
   resolveEnvironment,
 } from '../../src/context/environment.js'
+import {projectTokenConnectionRead} from '../../src/services/platform-management.js'
 import {DEFAULT_HOSTS, oneOrigin} from '../helpers/hosts.js'
 
 describe('resolveEnvironment', () => {
@@ -129,6 +130,64 @@ describe('resolveEnvironment', () => {
       profile: 'project',
       projectId: '11111111-1111-4111-8111-111111111111',
     })
+  })
+
+  test('names the Connection read that works when a Platform command refuses a project-token profile', async () => {
+    const config: ProfileConfig = {
+      activeProfile: 'project',
+      profiles: {
+        project: {
+          credential: {
+            account: 'profile:project:projectToken',
+            kind: 'projectToken',
+          },
+          owner: 'project',
+          project: '11111111-1111-4111-8111-111111111111',
+          region: 'br',
+        },
+      },
+      version: 2,
+    }
+    const repository = {
+      load: () => Promise.resolve(config),
+      save: () => Promise.resolve(),
+    }
+    const credentials = fakeCredentials(
+      'pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
+    )
+    await expect(
+      resolveCommandEnvironment(
+        {
+          env: {},
+          projectTokenAlternative: projectTokenConnectionRead,
+          surface: 'platform',
+        },
+        repository,
+        credentials,
+      ),
+    ).rejects.toThrow(
+      "requires a team API key. To list this project's Connections with this profile, run: polymorfa api /platform/connections --surface messaging --region br",
+    )
+    await expect(
+      resolveCommandEnvironment(
+        {
+          env: {},
+          profile: 'project',
+          projectTokenAlternative: projectTokenConnectionRead,
+          region: 'eu',
+          surface: 'platform',
+        },
+        repository,
+        credentials,
+      ),
+    ).rejects.toThrow('--region eu --profile project')
+    await expect(
+      resolveCommandEnvironment(
+        {env: {}, surface: 'platform'},
+        repository,
+        credentials,
+      ),
+    ).rejects.toThrow(/requires a team API key\.$/)
   })
 
   test('prefers an environment API key over the active listener profile', async () => {

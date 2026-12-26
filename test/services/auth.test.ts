@@ -4,6 +4,8 @@ import type {CredentialStore} from '../../src/config/credentials.js'
 import type {ProfileConfig} from '../../src/config/profiles.js'
 import {AuthService} from '../../src/services/auth.js'
 
+const PROJECT_ID = '3f2b8c1e-7a4d-4e6b-9c2a-1d5e8f0a7b34'
+
 describe('AuthService', () => {
   test('validates, stores, and activates a named profile without persisting the key', async () => {
     const fixture = createFixture()
@@ -82,7 +84,7 @@ describe('AuthService', () => {
     await expect(
       fixture.service.loginProjectToken({
         profile: 'project',
-        project: 'project_1',
+        project: PROJECT_ID,
         projectToken: token,
       }),
     ).resolves.toEqual({
@@ -90,7 +92,7 @@ describe('AuthService', () => {
       credentialKind: 'projectToken',
       name: 'project',
       owner: 'project',
-      project: 'project_1',
+      project: PROJECT_ID,
     })
     expect(fixture.credentials.set).toHaveBeenCalledWith(
       'profile:project:projectToken',
@@ -98,12 +100,38 @@ describe('AuthService', () => {
     )
   })
 
+  test('refuses a project slug or name before anything is saved', async () => {
+    const fixture = createFixture()
+
+    await expect(
+      fixture.service.loginProjectToken({
+        profile: 'project',
+        project: 'my-app',
+        projectToken: 'pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
+      }),
+    ).rejects.toThrow('Copy project ID')
+    expect(fixture.credentials.set).not.toHaveBeenCalled()
+    expect(fixture.repository.save).not.toHaveBeenCalled()
+  })
+
+  test('stores the project ID in lowercase', async () => {
+    const fixture = createFixture()
+
+    await expect(
+      fixture.service.loginProjectToken({
+        profile: 'project',
+        project: ` ${PROJECT_ID.toUpperCase()} `,
+        projectToken: 'pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
+      }),
+    ).resolves.toMatchObject({project: PROJECT_ID})
+  })
+
   test('delegates project-token format validation to the public SDK', async () => {
     const fixture = createFixture()
 
     await fixture.service.loginProjectToken({
       profile: 'project',
-      project: 'project_1',
+      project: PROJECT_ID,
       projectToken: '  pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k  ',
     })
 
@@ -114,7 +142,7 @@ describe('AuthService', () => {
     await expect(
       fixture.service.loginProjectToken({
         profile: 'invalid',
-        project: 'project_1',
+        project: PROJECT_ID,
         projectToken: 'pmfa_pt_',
       }),
     ).rejects.toThrow('canonical [REDACTED] opaque format')
