@@ -24,7 +24,7 @@ export default class ContactDevices extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ContactDevices)
     const result = await listContactDevices(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Contact'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Contact'}),
       flags.connection,
       args.contact,
     )

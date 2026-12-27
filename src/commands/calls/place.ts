@@ -13,7 +13,7 @@ export default class CallsPlace extends BaseCommand {
   }
 
   static override description =
-    'Place a WhatsApp call from a connection. The placing participant owns the call. Server API keys name the connection with --connection; client tokens place from the connection they are bound to. While WhatsApp restricts the Connection to people it has already chatted with, a call to anyone else exits with code 3 and connection_restricted.'
+    'Place a WhatsApp call from a connection. The placing participant owns the call. Server API keys and project tokens name the connection with --connection; client tokens place from the connection they are bound to. While WhatsApp restricts the Connection to people it has already chatted with, a call to anyone else exits with code 3 and connection_restricted.'
 
   static override examples = [
     '<%= config.bin %> calls place +15550100 --connection support',
@@ -27,11 +27,11 @@ export default class CallsPlace extends BaseCommand {
     }),
     participant: Flags.string({
       description:
-        'Server API keys only: participant that places the call (default "default").',
+        'Server API keys and project tokens only: participant that places the call (default "default").',
     }),
     connection: Flags.string({
       description:
-        'Connection that places the call. Required with a server API key.',
+        'Connection that places the call. Required with a server API key or project token.',
     }),
     video: Flags.boolean({description: 'Place a video call.'}),
   }
@@ -40,7 +40,9 @@ export default class CallsPlace extends BaseCommand {
 
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsPlace)
-    const environment = await this.messagingEnvironment(flags)
+    const environment = await this.messagingEnvironment(flags, {
+      allowProjectToken: true,
+    })
     const result = await placeCall(
       createMessagingClient(environment),
       environment.credential,

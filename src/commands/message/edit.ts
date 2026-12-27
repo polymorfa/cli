@@ -39,7 +39,7 @@ export default class MessageEdit extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(MessageEdit)
     const result = await editMessage(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       flags.chat,
       args.message,

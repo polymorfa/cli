@@ -52,7 +52,7 @@ export default class MessageSendList extends BaseCommand {
       },
     }
     const result = await sendMessage(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       request,
       sendIdempotencyOptions(flags['idempotency-key']),

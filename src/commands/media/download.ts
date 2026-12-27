@@ -81,7 +81,7 @@ export default class MediaDownload extends BaseCommand {
     }
 
     const client = await this.messagingClient(flags, {
-      serverApiKeyOnly: 'Media',
+      serverCredentialOnly: 'Media',
     })
 
     if (flags.url) {

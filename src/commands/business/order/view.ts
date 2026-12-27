@@ -31,7 +31,7 @@ export default class BusinessOrderView extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(BusinessOrderView)
     const result = await viewBusinessOrder(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       args.order,
       flags.token,

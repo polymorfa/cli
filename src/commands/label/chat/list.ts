@@ -26,7 +26,7 @@ export default class LabelChatList extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(LabelChatList)
     const result = await listChatLabels(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Label'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Label'}),
       flags.connection,
       args.chat,
       flags['include-observation'],

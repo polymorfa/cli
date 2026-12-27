@@ -25,7 +25,7 @@ export default class BusinessCatalogCartSet extends BaseCommand {
     const {flags} = await this.parse(BusinessCatalogCartSet)
     const enabled = flags.enabled === 'true'
     const result = await setBusinessCartEnabled(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       enabled,
       flags['idempotency-key'] === undefined

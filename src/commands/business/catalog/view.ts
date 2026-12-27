@@ -41,7 +41,7 @@ export default class BusinessCatalogView extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessCatalogView)
     const result = await viewBusinessCatalog(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       {
         id: flags.id,

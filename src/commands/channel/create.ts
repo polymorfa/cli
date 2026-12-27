@@ -21,7 +21,7 @@ export default class ChannelCreate extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ChannelCreate)
     const result = await createChannel(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       {
         name: flags.name,

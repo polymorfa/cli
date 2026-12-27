@@ -147,6 +147,8 @@ export abstract class BaseCommand extends Command {
   protected async messagingClient(
     flags: GlobalFlags,
     options: {
+      /** The command's routes accept project tokens; client tokens stay allowed. */
+      readonly allowProjectToken?: boolean
       readonly ignoreProjectLink?: boolean
       readonly serverApiKeyOnly?: string
       readonly serverCredentialOnly?: string
@@ -154,6 +156,7 @@ export abstract class BaseCommand extends Command {
   ): Promise<MessagingClient> {
     const environment = await this.messagingEnvironment(flags, {
       allowProjectToken:
+        options.allowProjectToken === true ||
         options.serverCredentialOnly !== undefined ||
         options.serverApiKeyOnly !== undefined,
       readProjectLink:

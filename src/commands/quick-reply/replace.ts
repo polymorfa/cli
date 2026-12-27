@@ -39,7 +39,7 @@ export default class QuickReplyReplace extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(QuickReplyReplace)
     const result = await replaceQuickReply(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Quick Reply'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Quick Reply'}),
       flags.connection,
       args['quick-reply'],
       {

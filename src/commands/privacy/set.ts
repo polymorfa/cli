@@ -27,7 +27,7 @@ export default class PrivacySet extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(PrivacySet)
     const result = await setPrivacy(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Privacy'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Privacy'}),
       flags.connection,
       flags.setting,
       flags.value,

@@ -29,7 +29,7 @@ export default class CallsReact extends BaseCommand {
     clear: Flags.boolean({description: 'Clear the previous reaction.'}),
     participant: Flags.string({
       description:
-        'Server API keys only: participant that owns the connection (default "default").',
+        'Server API keys and project tokens only: participant that owns the connection (default "default").',
     }),
   }
 
@@ -39,7 +39,9 @@ export default class CallsReact extends BaseCommand {
     const {args, flags} = await this.parse(CallsReact)
     if (!flags.clear && flags.emoji === undefined)
       this.error('Use --emoji or --clear.')
-    const environment = await this.messagingEnvironment(flags)
+    const environment = await this.messagingEnvironment(flags, {
+      allowProjectToken: true,
+    })
     const result = await reactToCall(
       createMessagingClient(environment),
       environment.credential,

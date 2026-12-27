@@ -33,7 +33,7 @@ export default class MessageReact extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(MessageReact)
     const result = await reactToMessage(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       {
         conversation: conversationReference(flags.chat),

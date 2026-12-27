@@ -28,7 +28,7 @@ export default class PrivacyDisappearingTimerSet extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(PrivacyDisappearingTimerSet)
     const result = await setDefaultDisappearingTimer(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Privacy'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Privacy'}),
       flags.connection,
       flags.duration as PrivacyTimerDuration,
       flags['idempotency-key'] === undefined

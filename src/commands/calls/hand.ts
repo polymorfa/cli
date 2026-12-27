@@ -25,7 +25,7 @@ export default class CallsHand extends BaseCommand {
     raised: Flags.boolean({description: 'Raise the hand; omit to lower it.'}),
     participant: Flags.string({
       description:
-        'Server API keys only: participant that owns the connection (default "default").',
+        'Server API keys and project tokens only: participant that owns the connection (default "default").',
     }),
   }
 
@@ -33,7 +33,9 @@ export default class CallsHand extends BaseCommand {
 
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsHand)
-    const environment = await this.messagingEnvironment(flags)
+    const environment = await this.messagingEnvironment(flags, {
+      allowProjectToken: true,
+    })
     const result = await setCallHand(
       createMessagingClient(environment),
       environment.credential,

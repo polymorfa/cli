@@ -19,7 +19,7 @@ export default class BusinessEligibilityView extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessEligibilityView)
     const result = await viewBusinessEligibility(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
     )
     this.writeValue(result, renderBusinessEligibility(result.data), flags)

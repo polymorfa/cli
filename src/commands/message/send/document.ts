@@ -34,7 +34,7 @@ export default class MessageSendDocument extends BaseCommand {
     const {flags} = await this.parse(MessageSendDocument)
     const request = await mediaSendRequest('document', flags)
     const result = await sendMessage(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       request,
       sendIdempotencyOptions(flags['idempotency-key']),

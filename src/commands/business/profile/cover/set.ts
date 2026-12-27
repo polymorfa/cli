@@ -28,7 +28,7 @@ export default class BusinessProfileCoverSet extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessProfileCoverSet)
     const result = await setBusinessCoverPhoto(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       {
         ...(flags.file === undefined ? {} : {file: flags.file}),

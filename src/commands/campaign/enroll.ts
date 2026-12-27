@@ -30,7 +30,7 @@ export default class CampaignEnroll extends BaseCommand {
         ? undefined
         : objectInput(await readJsonInput(flags.variables))
     const result = await campaignRequest<Enrollment>(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Campaign'}),
       {
         method: 'POST',
         path: `/messaging/projects/${encodeURIComponent(flags['project-slug'])}/campaigns/${encodeURIComponent(args.campaign)}/enrollments`,

@@ -19,7 +19,9 @@ export default class CallsEnd extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsEnd)
     const result = await endCall(
-      createMessagingClient(await this.messagingEnvironment(flags)),
+      createMessagingClient(
+        await this.messagingEnvironment(flags, {allowProjectToken: true}),
+      ),
       args.callId,
     )
     this.writeValue(result, `Ended call ${args.callId}.`, flags)

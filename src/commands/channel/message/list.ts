@@ -32,7 +32,7 @@ export default class ChannelMessageList extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ChannelMessageList)
     const result = await listChannelMessages(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       args.channel,
       {

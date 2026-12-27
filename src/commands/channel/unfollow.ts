@@ -21,7 +21,7 @@ export default class ChannelUnfollow extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ChannelUnfollow)
     const result = await unfollowChannel(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       args.channel,
       flags['idempotency-key'] === undefined

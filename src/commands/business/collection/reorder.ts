@@ -25,7 +25,7 @@ export default class BusinessCollectionReorder extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessCollectionReorder)
     const result = await reorderBusinessCollections(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       await readJsonInput(flags.input),
       flags['idempotency-key'] === undefined

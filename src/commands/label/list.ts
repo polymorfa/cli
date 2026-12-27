@@ -19,7 +19,7 @@ export default class LabelList extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(LabelList)
     const result = await listLabels(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Label'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Label'}),
       flags.connection,
       flags['include-observation'],
     )

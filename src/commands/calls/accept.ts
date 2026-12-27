@@ -23,7 +23,7 @@ export default class CallsAccept extends BaseCommand {
     }),
     participant: Flags.string({
       description:
-        'Server API keys only: participant that answers (default "default").',
+        'Server API keys and project tokens only: participant that answers (default "default").',
     }),
     video: Flags.boolean({
       allowNo: true,
@@ -35,7 +35,9 @@ export default class CallsAccept extends BaseCommand {
 
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsAccept)
-    const environment = await this.messagingEnvironment(flags)
+    const environment = await this.messagingEnvironment(flags, {
+      allowProjectToken: true,
+    })
     const result = await acceptCall(
       createMessagingClient(environment),
       environment.credential,

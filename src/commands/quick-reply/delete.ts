@@ -31,7 +31,7 @@ export default class QuickReplyDelete extends BaseCommand {
     const {args, flags} = await this.parse(QuickReplyDelete)
     const id = args['quick-reply']
     const result = await deleteQuickReply(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Quick Reply'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Quick Reply'}),
       flags.connection,
       id,
       flags['idempotency-key'] === undefined

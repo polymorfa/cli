@@ -17,7 +17,7 @@ export default class PresenceView extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(PresenceView)
     const result = await viewPresence(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
     )
     this.writeValue(result, renderPresence(result.data), flags)

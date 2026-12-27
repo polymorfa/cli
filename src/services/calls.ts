@@ -105,7 +105,7 @@ export function validateParticipant(
   if (participant === undefined) return undefined
   if (credential.type === 'clientToken') {
     throw new PolymorfaConfigurationError(
-      'Client tokens act as their own participant; --participant requires a server API key.',
+      'Client tokens act as their own participant; --participant requires a server API key or project token.',
       'participant',
     )
   }
@@ -132,7 +132,7 @@ function requireServerConnection(
   }
   if (credential.type !== 'clientToken' && trimmed === undefined) {
     throw new PolymorfaConfigurationError(
-      `${action} with a server API key requires --connection. Client tokens use the connection they are bound to.`,
+      `${action} with a server API key or project token requires --connection. Client tokens use the connection they are bound to.`,
       'connection',
     )
   }

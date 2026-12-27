@@ -115,7 +115,7 @@ export default class MessageSendOrderStatus extends BaseCommand {
       content: {orderStatus: content},
     }
     const result = await sendMessage(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       request,
       paymentOrderRequestOptions(flags['idempotency-key']),

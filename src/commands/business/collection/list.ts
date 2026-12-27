@@ -46,7 +46,7 @@ export default class BusinessCollectionList extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessCollectionList)
     const result = await listBusinessCollections(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       {
         id: flags.id,

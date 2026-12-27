@@ -59,7 +59,9 @@ export default class CampaignUpdate extends BaseCommand {
             body,
           })
         : await campaignRequest<Campaign>(
-            await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+            await this.messagingClient(flags, {
+              serverCredentialOnly: 'Campaign',
+            }),
             {
               method: 'PATCH',
               path: `/messaging/projects/${encodeURIComponent(flags['project-slug']!)}/campaigns/${encodeURIComponent(args.campaign)}`,

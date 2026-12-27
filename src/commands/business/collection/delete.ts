@@ -30,7 +30,7 @@ export default class BusinessCollectionDelete extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(BusinessCollectionDelete)
     const result = await deleteBusinessCollection(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       args.collection,
       flags['idempotency-key'] === undefined

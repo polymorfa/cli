@@ -29,7 +29,7 @@ export default class BusinessProductVisibilitySet extends BaseCommand {
     const {args, flags} = await this.parse(BusinessProductVisibilitySet)
     const hidden = flags.hidden === 'true'
     const result = await setBusinessProductVisibility(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       args.product,
       hidden,

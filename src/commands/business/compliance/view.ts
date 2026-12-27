@@ -16,7 +16,7 @@ export default class BusinessComplianceView extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessComplianceView)
     const result = await viewBusinessCompliance(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
     )
     this.writeValue(result, renderJson(result.data), flags)

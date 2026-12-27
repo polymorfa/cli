@@ -21,7 +21,7 @@ export default class LabelCreate extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(LabelCreate)
     const result = await createLabel(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Label'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Label'}),
       flags.connection,
       {
         name: flags.name,

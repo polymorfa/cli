@@ -38,7 +38,7 @@ export default class CampaignLaunch extends BaseCommand {
     const {args, flags} = await this.parse(CampaignLaunch)
     const scheduledAt = parseCampaignSchedule(flags['scheduled-at'])
     const result = await launchCampaign(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Campaign'}),
       flags['project-slug'],
       args.campaign,
       scheduledAt,

@@ -12,7 +12,7 @@ export default class CallReject extends BaseCommand {
   }
 
   static override description =
-    'Reject an incoming call through the Linked Device connection route, identified by connection, call ID, and caller ID. Requires a server API key. To decline a call on the unified Calls API, use calls reject.'
+    'Reject an incoming call through the Linked Device connection route, identified by connection, call ID, and caller ID. Requires a server API key or project token. To decline a call on the unified Calls API, use calls reject.'
 
   static override summary = 'Reject an incoming call by connection and caller.'
 
@@ -33,7 +33,7 @@ export default class CallReject extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallReject)
     const result = await rejectCall(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Call'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Call'}),
       flags.connection,
       args.call,
       flags.from,

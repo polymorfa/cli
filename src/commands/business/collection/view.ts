@@ -49,7 +49,7 @@ export default class BusinessCollectionView extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(BusinessCollectionView)
     const result = await viewBusinessCollection(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       args.collection,
       {

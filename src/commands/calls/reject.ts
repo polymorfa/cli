@@ -20,7 +20,7 @@ export default class CallsReject extends BaseCommand {
   static override flags = {
     participant: Flags.string({
       description:
-        'Server API keys only: participant that declines (default "default").',
+        'Server API keys and project tokens only: participant that declines (default "default").',
     }),
   }
 
@@ -28,7 +28,9 @@ export default class CallsReject extends BaseCommand {
 
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsReject)
-    const environment = await this.messagingEnvironment(flags)
+    const environment = await this.messagingEnvironment(flags, {
+      allowProjectToken: true,
+    })
     const result = await declineCall(
       createMessagingClient(environment),
       environment.credential,

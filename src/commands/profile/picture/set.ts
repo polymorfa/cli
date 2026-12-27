@@ -27,7 +27,7 @@ export default class ProfilePictureSet extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ProfilePictureSet)
     const result = await setProfilePicture(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Profile'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Profile'}),
       flags.connection,
       {
         ...(flags.file === undefined ? {} : {file: flags.file}),

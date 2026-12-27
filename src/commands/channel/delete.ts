@@ -27,7 +27,7 @@ export default class ChannelDelete extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ChannelDelete)
     const result = await deleteChannel(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       args.channel,
       flags['idempotency-key'] === undefined

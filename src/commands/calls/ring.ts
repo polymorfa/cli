@@ -21,7 +21,9 @@ export default class CallsRing extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsRing)
     const result = await ringCallParticipant(
-      createMessagingClient(await this.messagingEnvironment(flags)),
+      createMessagingClient(
+        await this.messagingEnvironment(flags, {allowProjectToken: true}),
+      ),
       args.callId,
       args.target,
     )

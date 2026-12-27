@@ -25,7 +25,7 @@ export default class BusinessComplianceReplace extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessComplianceReplace)
     const result = await replaceBusinessCompliance(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       await readJsonInput(flags.input),
       flags['idempotency-key'] === undefined

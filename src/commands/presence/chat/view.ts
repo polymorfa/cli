@@ -27,7 +27,7 @@ export default class PresenceChatView extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(PresenceChatView)
     const result = await viewChatPresence(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       args.chat,
     )

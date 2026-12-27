@@ -21,7 +21,7 @@ export default class ChannelUnmute extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ChannelUnmute)
     const result = await unmuteChannel(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       args.channel,
       flags['idempotency-key'] === undefined

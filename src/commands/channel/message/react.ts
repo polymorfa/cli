@@ -34,7 +34,7 @@ export default class ChannelMessageReact extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ChannelMessageReact)
     const result = await reactToChannelMessage(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       args.channel,
       args['message-id'],

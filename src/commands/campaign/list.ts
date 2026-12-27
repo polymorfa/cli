@@ -17,7 +17,7 @@ export default class CampaignList extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(CampaignList)
     const result = await listCampaigns(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Campaign'}),
       flags['project-slug'],
     )
     this.writeValue(result, renderCampaigns(result.data), flags)

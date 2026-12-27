@@ -30,7 +30,7 @@ export default class BusinessProfileCoverDelete extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(BusinessProfileCoverDelete)
     const result = await deleteBusinessCoverPhoto(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       args.cover,
       flags['idempotency-key'] === undefined

@@ -47,7 +47,7 @@ export default class MessageDelete extends BaseCommand {
       yes: flags.yes,
     })
     const result = await deleteMessage(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       flags.chat,
       args.message,

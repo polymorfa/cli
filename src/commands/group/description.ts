@@ -33,7 +33,7 @@ export default class GroupDescription extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(GroupDescription)
     const result = await setGroupText(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Groups'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Groups'}),
       flags.connection,
       args.group,
       'description',

@@ -35,7 +35,7 @@ export default class BusinessCollectionUpdate extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(BusinessCollectionUpdate)
     const result = await updateBusinessCollection(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       args.collection,
       {

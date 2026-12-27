@@ -39,7 +39,7 @@ export default class IdentityResolve extends BaseCommand {
     const {flags} = await this.parse(IdentityResolve)
     const result = await resolveIdentity(
       await this.messagingClient(flags, {
-        serverApiKeyOnly: 'identity resolution',
+        serverCredentialOnly: 'identity resolution',
       }),
       flags.connection,
       {

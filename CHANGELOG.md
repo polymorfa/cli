@@ -10,6 +10,9 @@
 
 ### Fixed
 
+- Messaging commands that the API allows for project tokens now accept a
+  project-token profile or `POLYMORFA_PROJECT_TOKEN`, for example
+  `message send text`.
 - `connection list` with a project-token profile names the command that lists
   that project's Connections.
 - `quicklink create` explains why the API refused a QuickLink for a real

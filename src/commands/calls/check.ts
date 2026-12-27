@@ -12,7 +12,7 @@ export default class CallsCheck extends BaseCommand {
   }
 
   static override description =
-    'Run the checks a call placement runs, without calling: the connection’s calling switch, the team’s do-not-call list and blocked country codes, and on Cloud API connections the person’s call permission and WhatsApp’s call limits. Prints allowed and the first refusal: calls_disabled, call_recipient_opted_out, call_destination_blocked, call_permission_required or call_limit_reached. The command exits with code 0 either way; read allowed from the output. Requires a server API key.'
+    'Run the checks a call placement runs, without calling: the connection’s calling switch, the team’s do-not-call list and blocked country codes, and on Cloud API connections the person’s call permission and WhatsApp’s call limits. Prints allowed and the first refusal: calls_disabled, call_recipient_opted_out, call_destination_blocked, call_permission_required or call_limit_reached. The command exits with code 0 either way; read allowed from the output. Requires a server API key or project token.'
 
   static override examples = [
     '<%= config.bin %> calls check +14155550123 --connection support',
@@ -31,7 +31,7 @@ export default class CallsCheck extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsCheck)
     const result = await checkCall(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Call check'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Call check'}),
       flags.connection,
       args.to,
     )

@@ -37,7 +37,7 @@ export default class MessageTyping extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(MessageTyping)
     const result = await setMessageTyping(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       {
         conversation: conversationReference(flags.chat),
