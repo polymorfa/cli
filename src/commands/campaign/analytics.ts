@@ -23,7 +23,7 @@ export default class CampaignAnalytics extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CampaignAnalytics)
     const result = await viewCampaignAnalytics(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Campaign'}),
       flags['project-slug'],
       args.campaign,
     )

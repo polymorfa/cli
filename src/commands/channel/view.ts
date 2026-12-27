@@ -20,7 +20,7 @@ export default class ChannelView extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ChannelView)
     const result = await viewChannel(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       args.channel,
     )

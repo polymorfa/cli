@@ -1,4 +1,5 @@
 import {
+  MESSAGING_REGIONS,
   type AuditLog,
   type ClientInstance,
   type ListAuditLogsParams,
@@ -401,4 +402,18 @@ function plural(count: number, singular: string): string {
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * The Connection read that works for a project-token profile, named when
+ * `connection list` refuses that profile.
+ */
+export function projectTokenConnectionRead(profile: {
+  readonly explicit: boolean
+  readonly name: string
+  readonly region?: string | undefined
+}): string {
+  const region = profile.region ?? `<${MESSAGING_REGIONS.join('|')}>`
+  const selector = profile.explicit ? ` --profile ${profile.name}` : ''
+  return `To list this project's Connections with this profile, run: polymorfa api /platform/connections --surface messaging --region ${region}${selector}`
 }

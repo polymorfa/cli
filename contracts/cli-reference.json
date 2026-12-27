@@ -11939,7 +11939,7 @@
     {
       "id": "call reject",
       "summary": "Reject an incoming call by connection and caller.",
-      "description": "Reject an incoming call through the Linked Device connection route, identified by connection, call ID, and caller ID. Requires a server API key. To decline a call on the unified Calls API, use calls reject.",
+      "description": "Reject an incoming call through the Linked Device connection route, identified by connection, call ID, and caller ID. Requires a server API key or project token. To decline a call on the unified Calls API, use calls reject.",
       "usage": ["polymorfa call reject CALL [flags]"],
       "aliases": [],
       "hidden": false,
@@ -12196,7 +12196,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that answers (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that answers (default \"default\").",
           "env": null,
           "helpGroup": null
         },
@@ -12297,7 +12297,7 @@
     {
       "id": "calls check",
       "summary": "Check whether a call can be placed.",
-      "description": "Run the checks a call placement runs, without calling: the connection’s calling switch, the team’s do-not-call list and blocked country codes, and on Cloud API connections the person’s call permission and WhatsApp’s call limits. Prints allowed and the first refusal: calls_disabled, call_recipient_opted_out, call_destination_blocked, call_permission_required or call_limit_reached. The command exits with code 0 either way; read allowed from the output. Requires a server API key.",
+      "description": "Run the checks a call placement runs, without calling: the connection’s calling switch, the team’s do-not-call list and blocked country codes, and on Cloud API connections the person’s call permission and WhatsApp’s call limits. Prints allowed and the first refusal: calls_disabled, call_recipient_opted_out, call_destination_blocked, call_permission_required or call_limit_reached. The command exits with code 0 either way; read allowed from the output. Requires a server API key or project token.",
       "usage": ["polymorfa calls check TO [flags]"],
       "aliases": [],
       "hidden": false,
@@ -12981,7 +12981,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that owns the connection (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that owns the connection (default \"default\").",
           "env": null,
           "helpGroup": null
         },
@@ -13313,7 +13313,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that owns the connection (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that owns the connection (default \"default\").",
           "env": null,
           "helpGroup": null
         },
@@ -14010,7 +14010,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Connection of the call. Required with a server API key; client tokens use their bound connection.",
+          "description": "Connection of the call. Required with a server API key or project token; client tokens use their bound connection.",
           "env": null,
           "helpGroup": null
         },
@@ -14118,7 +14118,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that carries the audio (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that carries the audio (default \"default\").",
           "env": null,
           "helpGroup": null
         },
@@ -14953,7 +14953,7 @@
     {
       "id": "calls permission get",
       "summary": "Show a person’s call permission.",
-      "description": "Show whether a person allows a Cloud API Connection to call them: none, temporary (until expiresAt), permanent, or revoked. WhatsApp is asked on every request, and the answer includes its limits on permission requests and calls. When WhatsApp cannot be reached, the stored state is shown with fresh false. Linked-device connections fail with unsupported_for_connection (exit code 4). Requires a server API key.",
+      "description": "Show whether a person allows a Cloud API Connection to call them: none, temporary (until expiresAt), permanent, or revoked. WhatsApp is asked on every request, and the answer includes its limits on permission requests and calls. When WhatsApp cannot be reached, the stored state is shown with fresh false. Linked-device connections fail with unsupported_for_connection (exit code 4). Requires a server API key or project token.",
       "usage": ["polymorfa calls permission get TO [flags]"],
       "aliases": [],
       "hidden": false,
@@ -15295,7 +15295,7 @@
     {
       "id": "calls place",
       "summary": "Place a call.",
-      "description": "Place a WhatsApp call from a connection. The placing participant owns the call. Server API keys name the connection with --connection; client tokens place from the connection they are bound to. While WhatsApp restricts the Connection to people it has already chatted with, a call to anyone else exits with code 3 and connection_restricted.",
+      "description": "Place a WhatsApp call from a connection. The placing participant owns the call. Server API keys and project tokens name the connection with --connection; client tokens place from the connection they are bound to. While WhatsApp restricts the Connection to people it has already chatted with, a call to anyone else exits with code 3 and connection_restricted.",
       "usage": ["polymorfa calls place TO [flags]"],
       "aliases": [],
       "hidden": false,
@@ -15328,7 +15328,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Connection that places the call. Required with a server API key.",
+          "description": "Connection that places the call. Required with a server API key or project token.",
           "env": null,
           "helpGroup": null
         },
@@ -15388,7 +15388,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that places the call (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that places the call (default \"default\").",
           "env": null,
           "helpGroup": null
         },
@@ -15518,7 +15518,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Connection that places the call. Required with a server API key.",
+          "description": "Connection that places the call. Required with a server API key or project token.",
           "env": null,
           "helpGroup": null
         },
@@ -15590,7 +15590,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that places the call (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that places the call (default \"default\").",
           "env": null,
           "helpGroup": null
         },
@@ -16128,7 +16128,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that owns the connection (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that owns the connection (default \"default\").",
           "env": null,
           "helpGroup": null
         },
@@ -16285,7 +16285,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that declines (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that declines (default \"default\").",
           "env": null,
           "helpGroup": null
         },
@@ -17716,7 +17716,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Connection to watch. Required with a server API key; client tokens watch their bound connection.",
+          "description": "Connection to watch. Required with a server API key or project token; client tokens watch their bound connection.",
           "env": null,
           "helpGroup": null
         },
@@ -17776,7 +17776,7 @@
           "multiple": false,
           "default": null,
           "options": [],
-          "description": "Server API keys only: participant that watches (default \"default\").",
+          "description": "Server API keys and project tokens only: participant that watches (default \"default\").",
           "env": null,
           "helpGroup": null
         },

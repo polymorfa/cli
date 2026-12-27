@@ -24,7 +24,7 @@ export default class ChannelLiveUpdatesSubscribe extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ChannelLiveUpdatesSubscribe)
     const result = await subscribeToChannelLiveUpdates(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       args.channel,
       flags['idempotency-key'] === undefined

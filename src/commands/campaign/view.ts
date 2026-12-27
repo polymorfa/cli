@@ -25,7 +25,7 @@ export default class CampaignView extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CampaignView)
     const result = await viewCampaign(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Campaign'}),
       flags['project-slug'],
       args.campaign,
     )
@@ -33,7 +33,9 @@ export default class CampaignView extends BaseCommand {
       (result.data as {drip?: unknown}).drip == null
         ? undefined
         : await viewCampaignAnalytics(
-            await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+            await this.messagingClient(flags, {
+              serverCredentialOnly: 'Campaign',
+            }),
             flags['project-slug'],
             args.campaign,
           )

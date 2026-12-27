@@ -29,11 +29,11 @@ export default class CallsWatch extends BaseCommand {
     }),
     participant: Flags.string({
       description:
-        'Server API keys only: participant that watches (default "default").',
+        'Server API keys and project tokens only: participant that watches (default "default").',
     }),
     connection: Flags.string({
       description:
-        'Connection to watch. Required with a server API key; client tokens watch their bound connection.',
+        'Connection to watch. Required with a server API key or project token; client tokens watch their bound connection.',
     }),
   }
 
@@ -41,7 +41,9 @@ export default class CallsWatch extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(CallsWatch)
-    const environment = await this.messagingEnvironment(flags)
+    const environment = await this.messagingEnvironment(flags, {
+      allowProjectToken: true,
+    })
     const mode = this.outputMode(flags)
     const line = (
       value: CallActivity | CallsStatus | object,

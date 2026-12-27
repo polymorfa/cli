@@ -27,7 +27,7 @@ export default class LabelDelete extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(LabelDelete)
     const result = await deleteLabel(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Label'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Label'}),
       flags.connection,
       args.label,
       flags['idempotency-key'] === undefined

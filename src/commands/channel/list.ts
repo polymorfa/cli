@@ -16,7 +16,7 @@ export default class ChannelList extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ChannelList)
     const result = await listChannels(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
     )
     this.writeValue(result, renderChannels(result.data), flags)

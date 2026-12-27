@@ -30,7 +30,9 @@ export default class CallsPlaceGroup extends BaseCommand {
 
   async run(): Promise<void> {
     const {flags} = await this.parse(CallsPlaceGroup)
-    const environment = await this.messagingEnvironment(flags)
+    const environment = await this.messagingEnvironment(flags, {
+      allowProjectToken: true,
+    })
     const result = await placeCall(
       createMessagingClient(environment),
       environment.credential,

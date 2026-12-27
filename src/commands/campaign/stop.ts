@@ -29,7 +29,7 @@ export default class CampaignStop extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CampaignStop)
     const result = await stopCampaign(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Campaign'}),
       flags['project-slug'],
       args.campaign,
       flags['idempotency-key'] === undefined

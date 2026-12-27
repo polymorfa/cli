@@ -28,7 +28,7 @@ export default class MessageMarkSeen extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(MessageMarkSeen)
     const result = await markMessageSeen(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       {conversation: conversationReference(flags.chat), id: args.message},
       flags['idempotency-key'] === undefined

@@ -20,7 +20,7 @@ export default class BusinessProfileView extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessProfileView)
     const result = await viewOwnBusinessProfile(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
     )
     this.writeValue(result, renderBusinessProfile(result.data), flags)

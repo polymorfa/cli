@@ -59,7 +59,7 @@ export default class CallsMedia extends BaseCommand {
     }),
     participant: Flags.string({
       description:
-        'Server API keys only: participant that carries the audio (default "default").',
+        'Server API keys and project tokens only: participant that carries the audio (default "default").',
     }),
     place: Flags.string({
       description:
@@ -67,7 +67,7 @@ export default class CallsMedia extends BaseCommand {
     }),
     connection: Flags.string({
       description:
-        'Connection of the call. Required with a server API key; client tokens use their bound connection.',
+        'Connection of the call. Required with a server API key or project token; client tokens use their bound connection.',
     }),
     video: Flags.boolean({
       allowNo: true,
@@ -108,7 +108,9 @@ export default class CallsMedia extends BaseCommand {
         'output',
       )
     }
-    const environment = await this.messagingEnvironment(flags)
+    const environment = await this.messagingEnvironment(flags, {
+      allowProjectToken: true,
+    })
     // Open --input before connecting, so a missing or unreadable file fails
     // here rather than as an unhandled stream error.
     let inputFile: ReadStream | undefined

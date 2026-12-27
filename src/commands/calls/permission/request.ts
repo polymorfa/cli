@@ -37,7 +37,7 @@ export default class CallsPermissionRequest extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsPermissionRequest)
     const result = await requestCallPermission(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       args.to,
       flags.body,

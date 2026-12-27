@@ -16,7 +16,7 @@ export default class PrivacyView extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(PrivacyView)
     const result = await viewPrivacy(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Privacy'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Privacy'}),
       flags.connection,
     )
     this.writeValue(result, renderPrivacy(result.data), flags)

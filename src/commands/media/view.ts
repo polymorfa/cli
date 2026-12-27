@@ -13,7 +13,7 @@ export default class MediaView extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(MediaView)
     const result = await viewMedia(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Media'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Media'}),
       args.media,
     )
     this.writeValue(

@@ -35,7 +35,7 @@ export default class LabelChatReplace extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(LabelChatReplace)
     const result = await replaceChatLabels(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Label'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Label'}),
       flags.connection,
       args.chat,
       flags.label,

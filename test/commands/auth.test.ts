@@ -124,7 +124,7 @@ describe('auth commands', () => {
       const token = `pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k\n`
       const login = await withStdin(token, async () =>
         runCommand(
-          'auth login --with-project-token --profile project --project project_1 --json',
+          'auth login --with-project-token --profile project --project 3f2b8c1e-7a4d-4e6b-9c2a-1d5e8f0a7b34 --json',
         ),
       )
 
@@ -134,8 +134,23 @@ describe('auth commands', () => {
         credentialKind: 'projectToken',
         name: 'project',
         owner: 'project',
-        project: 'project_1',
+        project: '3f2b8c1e-7a4d-4e6b-9c2a-1d5e8f0a7b34',
       })
+    })
+  })
+
+  test('refuses a project slug before reading standard input', async () => {
+    await withConfig(async () => {
+      const login = await withStdin('', async () =>
+        runCommand(
+          'auth login --with-project-token --profile project --project my-app --json',
+        ),
+      )
+
+      expect(exitCode(login.error)).toBe(2)
+      expect(
+        (JSON.parse(login.stderr) as {error: {message: string}}).error.message,
+      ).toContain('Copy project ID')
     })
   })
 

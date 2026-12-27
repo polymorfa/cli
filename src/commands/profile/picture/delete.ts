@@ -23,7 +23,7 @@ export default class ProfilePictureDelete extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ProfilePictureDelete)
     const result = await deleteProfilePicture(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Profile'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Profile'}),
       flags.connection,
       flags['idempotency-key'] === undefined
         ? {}

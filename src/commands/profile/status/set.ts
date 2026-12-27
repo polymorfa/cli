@@ -23,7 +23,7 @@ export default class ProfileStatusSet extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ProfileStatusSet)
     const result = await setProfileStatus(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Profile'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Profile'}),
       flags.connection,
       flags.status,
       flags['idempotency-key'] === undefined

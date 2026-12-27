@@ -26,7 +26,7 @@ export default class UserSecurityCode extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(UserSecurityCode)
     const result = await viewUserSecurityCode(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'User'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'User'}),
       flags.connection,
       args.user,
     )

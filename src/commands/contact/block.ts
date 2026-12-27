@@ -26,7 +26,7 @@ export default class ContactBlock extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ContactBlock)
     const result = await blockContact(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Contact'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Contact'}),
       flags.connection,
       args.contact,
       flags['idempotency-key'] === undefined

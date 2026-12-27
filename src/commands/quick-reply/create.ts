@@ -32,7 +32,7 @@ export default class QuickReplyCreate extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(QuickReplyCreate)
     const result = await createQuickReply(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Quick Reply'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Quick Reply'}),
       flags.connection,
       {
         message: flags.message,

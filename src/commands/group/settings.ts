@@ -41,7 +41,7 @@ export default class GroupSettings extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(GroupSettings)
     const result = await updateGroupSettings(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Groups'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Groups'}),
       flags.connection,
       args.group,
       {

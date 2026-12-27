@@ -19,7 +19,7 @@ export default class MediaPersist extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(MediaPersist)
     const result = await persistMedia(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Media'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Media'}),
       args.media,
       flags['idempotency-key'] === undefined
         ? {}

@@ -24,7 +24,7 @@ export default class BusinessProductAppeal extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(BusinessProductAppeal)
     const result = await appealBusinessProduct(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       args.product,
       flags.reason,

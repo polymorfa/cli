@@ -12,6 +12,7 @@ import {
   resolveListenerEnvironment,
   resolveTeamSettingEnvironment,
   type DeveloperEnvironment,
+  type ResolveCommandEnvironmentInput,
   type TeamSettingEnvironment,
   type ResolvedEnvironment,
 } from './context/environment.js'
@@ -24,6 +25,11 @@ import {
   createDeveloperConnection,
   type DeveloperConnection,
 } from './developer/client.js'
+
+/** Options for Platform commands that refuse project tokens. */
+export interface PlatformEnvironmentOptions {
+  readonly projectTokenAlternative?: ResolveCommandEnvironmentInput['projectTokenAlternative']
+}
 
 export interface GlobalFlags {
   readonly 'api-version'?: string | undefined
@@ -141,6 +147,8 @@ export abstract class BaseCommand extends Command {
   protected async messagingClient(
     flags: GlobalFlags,
     options: {
+      /** The command's routes accept project tokens; client tokens stay allowed. */
+      readonly allowProjectToken?: boolean
       readonly ignoreProjectLink?: boolean
       readonly serverApiKeyOnly?: string
       readonly serverCredentialOnly?: string
@@ -148,6 +156,7 @@ export abstract class BaseCommand extends Command {
   ): Promise<MessagingClient> {
     const environment = await this.messagingEnvironment(flags, {
       allowProjectToken:
+        options.allowProjectToken === true ||
         options.serverCredentialOnly !== undefined ||
         options.serverApiKeyOnly !== undefined,
       readProjectLink:
@@ -254,8 +263,9 @@ export abstract class BaseCommand extends Command {
 
   protected async platformClient(
     flags: GlobalFlags,
+    options: PlatformEnvironmentOptions = {},
   ): Promise<ClientInstance<'team'>> {
-    return createPlatformClient(await this.platformEnvironment(flags))
+    return createPlatformClient(await this.platformEnvironment(flags, options))
   }
 
   /**
@@ -282,14 +292,15 @@ export abstract class BaseCommand extends Command {
   /** Resolve Platform credentials: server API keys only. */
   protected async platformEnvironment(
     flags: GlobalFlags,
+    options: PlatformEnvironmentOptions = {},
   ): Promise<ResolvedEnvironment> {
-    return this.resolveEnvironment(flags, 'platform')
+    return this.resolveEnvironment(flags, 'platform', options)
   }
 
   private async resolveEnvironment(
     flags: GlobalFlags,
     surface: ResolvedEnvironment['surface'],
-    options: {
+    options: PlatformEnvironmentOptions & {
       readonly allowProjectToken?: boolean
       readonly readProjectLink?: boolean
     } = {},
@@ -298,6 +309,9 @@ export abstract class BaseCommand extends Command {
       env: process.env,
       surface,
       ...(options.allowProjectToken === true ? {allowProjectToken: true} : {}),
+      ...(options.projectTokenAlternative === undefined
+        ? {}
+        : {projectTokenAlternative: options.projectTokenAlternative}),
       ...(surface === 'messaging' && options.readProjectLink === true
         ? {loadLinkedProject: () => this.linkedProject(flags)}
         : {}),

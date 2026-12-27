@@ -27,7 +27,7 @@ export default class ChannelMessageMarkViewed extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ChannelMessageMarkViewed)
     const result = await markChannelMessageViewed(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Channel'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Channel'}),
       flags.connection,
       args.channel,
       args['message-id'],

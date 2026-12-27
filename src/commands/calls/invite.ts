@@ -25,7 +25,9 @@ export default class CallsInvite extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(CallsInvite)
     const result = await inviteToCall(
-      createMessagingClient(await this.messagingEnvironment(flags)),
+      createMessagingClient(
+        await this.messagingEnvironment(flags, {allowProjectToken: true}),
+      ),
       args.callId,
       args.target,
     )

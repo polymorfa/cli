@@ -25,7 +25,9 @@ export default class PresenceSet extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(PresenceSet)
     const result = await setPresence(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Presence state'}),
+      await this.messagingClient(flags, {
+        serverCredentialOnly: 'Presence state',
+      }),
       flags.connection,
       flags.state,
       flags['idempotency-key'] === undefined

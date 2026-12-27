@@ -37,7 +37,7 @@ export default class GroupParticipantsAdd extends BaseCommand {
     const {args, flags} = await this.parse(GroupParticipantsAdd)
     const participants = participantIds(flags.participant)
     const result = await changeGroupParticipants(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Groups'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Groups'}),
       flags.connection,
       args.group,
       'add',

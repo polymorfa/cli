@@ -24,7 +24,7 @@ export default class PresenceChatSubscribe extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(PresenceChatSubscribe)
     const result = await subscribeToChatPresence(
-      await this.messagingClient(flags),
+      await this.messagingClient(flags, {allowProjectToken: true}),
       flags.connection,
       args.chat,
       flags['idempotency-key'] === undefined

@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `auth login --with-project-token` accepts only a project ID in `--project`.
+  A slug or name is refused before anything is saved. In the Console, open the
+  project and select Copy project ID.
+
+### Fixed
+
+- Messaging commands that the API allows for project tokens now accept a
+  project-token profile or `POLYMORFA_PROJECT_TOKEN`, for example
+  `message send text`.
+- `connection list` with a project-token profile names the command that lists
+  that project's Connections.
+- `quicklink create` explains why the API refused a QuickLink for a real
+  Connection and suggests linking the phone in the Console when it is at hand.
+
 ## 0.1.0
 
 First stable release. It needs Node.js 22 or later and uses `@polymorfa/sdk`

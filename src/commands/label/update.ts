@@ -25,7 +25,7 @@ export default class LabelUpdate extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(LabelUpdate)
     const result = await updateLabel(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Label'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Label'}),
       flags.connection,
       args.label,
       {

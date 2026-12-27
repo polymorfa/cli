@@ -30,7 +30,7 @@ export default class GroupCreate extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(GroupCreate)
     const result = await createGroup(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Groups'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Groups'}),
       flags.connection,
       flags.name,
       flags.participant,

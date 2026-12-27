@@ -101,7 +101,7 @@ An A/B test cannot use templateId. messageVariations cannot be combined with tem
     if (flags['project-slug'] === undefined)
       this.error('Pass --project-slug or --project-id.')
     const result = await createCampaign(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Campaign'}),
       flags['project-slug'],
       body,
       {idempotencyKey: idempotencyKey(flags['idempotency-key'])},

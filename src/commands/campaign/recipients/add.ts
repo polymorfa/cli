@@ -70,7 +70,7 @@ export default class CampaignRecipientsAdd extends BaseCommand {
     assertBatchLimit(recipients)
 
     const result = await addCampaignRecipients(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Campaign'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Campaign'}),
       flags['project-slug'],
       args.campaign,
       recipients,

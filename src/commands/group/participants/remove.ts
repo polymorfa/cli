@@ -45,7 +45,7 @@ export default class GroupParticipantsRemove extends BaseCommand {
       yes: flags.yes,
     })
     const result = await changeGroupParticipants(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Groups'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Groups'}),
       flags.connection,
       args.group,
       'remove',

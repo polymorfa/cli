@@ -33,7 +33,7 @@ export default class BusinessProductReplace extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(BusinessProductReplace)
     const result = await replaceBusinessProduct(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       args.product,
       await readJsonInput(flags.input),

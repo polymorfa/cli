@@ -16,7 +16,7 @@ export default class ProfileView extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ProfileView)
     const result = await viewProfile(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Profile'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Profile'}),
       flags.connection,
     )
     this.writeValue(result, renderProfile(result.data), flags)

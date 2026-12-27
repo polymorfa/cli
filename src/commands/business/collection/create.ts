@@ -25,7 +25,7 @@ export default class BusinessCollectionCreate extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessCollectionCreate)
     const result = await createBusinessCollection(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       {name: flags.name, productIds: flags.product},
       flags['idempotency-key'] === undefined

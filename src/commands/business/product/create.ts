@@ -29,7 +29,7 @@ export default class BusinessProductCreate extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(BusinessProductCreate)
     const result = await createBusinessProduct(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Business App'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Business App'}),
       flags.connection,
       await readJsonInput(flags.input),
       flags['idempotency-key'] === undefined

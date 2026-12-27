@@ -16,7 +16,7 @@ export default class QuickReplyList extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(QuickReplyList)
     const result = await listQuickReplies(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Quick Reply'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Quick Reply'}),
       flags.connection,
     )
     const replies = result.data.quickReplies

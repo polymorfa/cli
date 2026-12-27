@@ -28,7 +28,7 @@ export default class GroupCapabilitiesCommand extends BaseCommand {
     const {args, flags} = await this.parse(GroupCapabilitiesCommand)
     const result = await getGroupCapabilities(
       await this.messagingClient(flags, {
-        serverApiKeyOnly: 'Group capabilities',
+        serverCredentialOnly: 'Group capabilities',
       }),
       flags.connection,
       args.group,
