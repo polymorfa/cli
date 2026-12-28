@@ -533,96 +533,30 @@ describe('developer webhook commands', () => {
     })
   })
 
-  test('rejects a supplied team webhook body before calling the SDK', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'polymorfa-command-'))
-    directories.push(directory)
-    const input = join(directory, 'test.json')
-    await writeFile(
-      input,
-      JSON.stringify({
-        body: {
-          encoding: 'base64',
-          contentType: 'application/json',
-          data: 'e30=',
-        },
-        connectionId: 'session_1',
-      }),
-    )
-    vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+  test.each(['team', 'project'])(
+    'rejects --input for %s webhook tests before calling the SDK',
+    async (owner) => {
+      vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+      const error = await developerEnvironment(() =>
+        WebhookTest.run([
+          'wh_1',
+          '--owner',
+          owner,
+          ...(owner === 'project'
+            ? ['--project', '11111111-1111-4111-8111-111111111111']
+            : []),
+          '--event',
+          'polymorfa.test',
+          '--input',
+          'test.json',
+          '--json',
+        ]),
+      ).catch((caught: unknown) => caught)
 
-    const error = await developerEnvironment(() =>
-      WebhookTest.run([
-        'wh_1',
-        '--owner',
-        'team',
-        '--event',
-        'customer.created',
-        '--input',
-        input,
-        '--json',
-      ]),
-    ).catch((caught: unknown) => caught)
-
-    expect(exitCode(error)).toBe(2)
-    expect(state.calls.some(({method}) => method === 'webhooks.test')).toBe(
-      false,
-    )
-  })
-
-  test('requires a project connection ID with a supplied test body', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'polymorfa-command-'))
-    directories.push(directory)
-    const input = join(directory, 'test.json')
-    const body = {
-      encoding: 'base64',
-      contentType: 'application/json',
-      data: 'e30=',
-    }
-    await writeFile(input, JSON.stringify({body}))
-    vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-
-    const error = await developerEnvironment(() =>
-      WebhookTest.run([
-        'wh_1',
-        '--owner',
-        'project',
-        '--project',
-        '11111111-1111-4111-8111-111111111111',
-        '--event',
-        'message.received',
-        '--input',
-        input,
-        '--json',
-      ]),
-    ).catch((caught: unknown) => caught)
-
-    expect(exitCode(error)).toBe(2)
-    expect(state.calls.some(({method}) => method === 'webhooks.test')).toBe(
-      false,
-    )
-
-    await writeFile(input, JSON.stringify({body, connectionId: 'session_1'}))
-    stdout()
-    await developerEnvironment(() =>
-      WebhookTest.run([
-        'wh_1',
-        '--owner',
-        'project',
-        '--project',
-        '11111111-1111-4111-8111-111111111111',
-        '--event',
-        'message.received',
-        '--input',
-        input,
-        '--json',
-      ]),
-    )
-    expect(findCall('webhooks.test').args[1]).toEqual({
-      body,
-      eventType: 'message.received',
-      connectionId: 'session_1',
-    })
-  })
+      expect(exitCode(error)).toBe(2)
+      expect(state.calls).toHaveLength(0)
+    },
+  )
 
   test('rotates with confirmation, a bounded overlap, and no secret in JSON', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'polymorfa-command-'))

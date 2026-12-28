@@ -1,7 +1,5 @@
 import {Args, Flags} from '@oclif/core'
-import {PolymorfaValidationError} from '@polymorfa/sdk'
 
-import {readJsonInput} from '../../api/request.js'
 import {BaseCommand} from '../../base-command.js'
 import {idempotencyFlag} from '../../developer/flags.js'
 import {developerMutation} from '../../developer/output.js'
@@ -18,26 +16,14 @@ export default class WebhookTest extends BaseCommand {
   static override flags = {
     event: Flags.string({description: 'Synthetic event type.', required: true}),
     'idempotency-key': idempotencyFlag,
-    input: Flags.string({
-      description:
-        'Read optional test input from a file or stdin (-). Project tests accept body and connectionId together; team tests accept only eventType.',
-    }),
   }
 
   async run(): Promise<void> {
     const {args, flags} = await this.parse(WebhookTest)
     const connection = await this.developerConnection(flags)
-    const input =
-      flags.input === undefined
-        ? {eventType: flags.event}
-        : {
-            ...record(await readJsonInput(flags.input), 'Webhook test input'),
-            eventType: flags.event,
-          }
-    validateTestInput(connection.context.owner, input)
     const response = await connection.client.webhooks.test(
       args.webhook,
-      input,
+      {eventType: flags.event},
       {
         ...connection.requestOptions,
         idempotencyKey: idempotencyKey(flags['idempotency-key']),
@@ -52,28 +38,5 @@ export default class WebhookTest extends BaseCommand {
       resource: {id: deliveryId, type: 'webhook_delivery'},
     })
     this.writeValue(output, `Created test delivery ${deliveryId}.`, flags)
-  }
-}
-
-function validateTestInput(
-  owner: 'team' | 'project',
-  input: Record<string, unknown>,
-): void {
-  const allowed =
-    owner === 'team'
-      ? new Set(['eventType'])
-      : new Set(['eventType', 'body', 'connectionId'])
-  const unexpected = Object.keys(input).find((key) => !allowed.has(key))
-  if (unexpected !== undefined) {
-    throw new PolymorfaValidationError(
-      `${owner === 'team' ? 'Team' : 'Project'} webhook tests do not accept ${unexpected}.`,
-      {code: 'invalid_parameter'},
-    )
-  }
-  if (owner === 'project' && 'body' in input !== 'connectionId' in input) {
-    throw new PolymorfaValidationError(
-      'Project webhook test bodies require connectionId, and connectionId requires a body.',
-      {code: 'invalid_parameter'},
-    )
   }
 }
