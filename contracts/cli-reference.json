@@ -67913,18 +67913,6 @@
           "helpGroup": null
         },
         {
-          "name": "input",
-          "char": null,
-          "type": "option",
-          "required": false,
-          "multiple": false,
-          "default": null,
-          "options": [],
-          "description": "Read optional test input from a file or stdin (-). Project tests accept body and connectionId together; team tests accept only eventType.",
-          "env": null,
-          "helpGroup": null
-        },
-        {
           "name": "json",
           "char": null,
           "type": "boolean",
