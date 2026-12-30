@@ -64,6 +64,24 @@ export async function getGroupInviteLink(
   )
 }
 
+export async function viewGroupPicture(
+  client: MessagingClient,
+  connection: string,
+  group: string,
+): Promise<ResourceResult<{readonly url: string}>> {
+  const groups = client.groups as MessagingClient['groups'] & {
+    getPicture(
+      connection: string,
+      groupId: string,
+    ): Promise<{
+      readonly data: {readonly data: {readonly url: string}}
+      readonly metadata: ResponseMetadata
+    }>
+  }
+  const response = await groups.getPicture(connection, group)
+  return result(response.data.data, response.metadata)
+}
+
 export type ParticipantAction = 'add' | 'remove' | 'promote' | 'demote'
 
 const USER_ID = /^[1-9][0-9]{0,18}$/

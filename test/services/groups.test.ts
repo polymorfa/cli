@@ -3,6 +3,7 @@ import {afterEach, describe, expect, test} from 'vitest'
 import {createMessagingClient} from '../../src/sdk/client.js'
 import {
   getGroupInviteLink,
+  viewGroupPicture,
   getGroupCapabilities,
   renderGroupCapabilities,
   listGroupParticipants,
@@ -102,6 +103,23 @@ describe('group read services', () => {
         code: 'Invite_123',
         url: 'https://chat.whatsapp.com/Invite_123',
       },
+    })
+  })
+
+  test('reads the group picture URL through groups.getPicture', async () => {
+    const fakeClient = {
+      groups: {
+        getPicture: async () => ({
+          data: {data: {url: 'https://pps.whatsapp.net/v/group.jpg'}, success: true},
+          metadata: {attempts: 1, status: 200},
+        }),
+      },
+    }
+    await expect(
+      viewGroupPicture(fakeClient as never, 'session_1', '123@g.us'),
+    ).resolves.toMatchObject({
+      data: {url: 'https://pps.whatsapp.net/v/group.jpg'},
+      metadata: {status: 200},
     })
   })
 })
