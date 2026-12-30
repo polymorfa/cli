@@ -25,7 +25,7 @@ import {
   type CampaignRecipientInput,
   type CampaignRecipientPage,
   type CampaignRecipientStatus,
-  type ExportCampaignRecipientsParams,
+  type CampaignRecipientExportParams,
   type CampaignRequeueResult,
   type CampaignStopOperation,
   type CreateCampaignRequest,
@@ -188,11 +188,15 @@ export async function exportCampaignRecipients(
   client: MessagingClient,
   projectSlug: string,
   campaignId: string,
-  params: ExportCampaignRecipientsParams,
+  params: CampaignRecipientExportParams,
   maxPages = 500,
 ): Promise<CampaignRecipientCsvResult> {
   const filtered = params.status !== undefined || params.reason !== undefined
-  if (filtered && (params.cursor !== undefined || (params.limit !== undefined && params.limit !== 1000)))
+  if (
+    filtered &&
+    (params.cursor !== undefined ||
+      (params.limit !== undefined && params.limit !== 1000))
+  )
     throw new PolymorfaValidationError(
       'Filtered exports use one page of up to 1,000 matches. Remove --cursor and use --limit 1000.',
     )

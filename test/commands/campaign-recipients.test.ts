@@ -86,7 +86,7 @@ describe('Campaign recipient commands', () => {
     ])
     const result = await apiKeyEnvironment(() =>
       runCommand(
-        'campaign recipients export campaign_1 --project-slug project_1 --limit 1',
+        'campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --limit 1',
       ),
     )
     expect(result.error).toBeUndefined()
@@ -94,8 +94,8 @@ describe('Campaign recipient commands', () => {
       'recipientId,phone\r\nr1,+14155550100\r\nr2,+14155550101\r\n',
     )
     expect(server.requests.map((request) => request.url)).toEqual([
-      '/messaging/projects/project_1/campaigns/campaign_1/recipients/export?limit=1',
-      '/messaging/projects/project_1/campaigns/campaign_1/recipients/export?cursor=next_2&limit=1',
+      '/messaging/projects/project_1/campaigns/00000000-0000-4000-8000-000000000001/recipients/export?limit=1',
+      '/messaging/projects/project_1/campaigns/00000000-0000-4000-8000-000000000001/recipients/export?limit=1&cursor=next_2',
     ])
   })
 
@@ -105,14 +105,18 @@ describe('Campaign recipient commands', () => {
       headers: {'content-type': 'text/csv'},
     })
     const result = await apiKeyEnvironment(() =>
-      runCommand('campaign recipients export campaign_1 --project-slug project_1 --reason send_failed'),
+      runCommand(
+        'campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --reason send_failed',
+      ),
     )
     expect(result.error).toBeUndefined()
     expect(result.stdout).toBe("recipientId,phone\r\nr1,'+14155550100\r\n")
     expect(server.requests).toHaveLength(1)
 
     const invalid = await apiKeyEnvironment(() =>
-      runCommand('campaign recipients export campaign_1 --project-slug project_1 --reason send_failed --cursor c2'),
+      runCommand(
+        'campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --reason send_failed --cursor c2',
+      ),
     )
     expect(invalid.error).toBeDefined()
     expect(server.requests).toHaveLength(1)
@@ -121,10 +125,15 @@ describe('Campaign recipient commands', () => {
   test('reports an oversized filtered export without writing CSV', async () => {
     server = await startHttpServer({
       status: 409,
-      body: {error: 'More than 1,000 recipients match this filter. Export all recipients, then filter the CSV.'},
+      body: {
+        error:
+          'More than 1,000 recipients match this filter. Export all recipients, then filter the CSV.',
+      },
     })
     const result = await apiKeyEnvironment(() =>
-      runCommand('campaign recipients export campaign_1 --project-slug project_1 --status failed'),
+      runCommand(
+        'campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --status failed',
+      ),
     )
     expect(result.error).toBeDefined()
     expect(result.stdout).toBe('')
@@ -141,7 +150,7 @@ describe('Campaign recipient commands', () => {
     })
     const result = await apiKeyEnvironment(() =>
       runCommand(
-        `campaign recipients export campaign_1 --project-slug project_1 --output ${output}`,
+        `campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --output ${output}`,
       ),
     )
     expect(result.error).toBeDefined()

@@ -32,7 +32,8 @@ Unfiltered exports read cursor pages and write one header. Use --max-pages to st
     }),
     force: Flags.boolean({description: 'Overwrite an existing --output file.'}),
     limit: Flags.integer({
-      description: 'Rows per unfiltered API page. Filtered exports require 1000.',
+      description:
+        'Rows per unfiltered API page. Filtered exports require 1000.',
       min: 1,
       max: 1000,
       default: 1000,
