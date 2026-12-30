@@ -197,6 +197,10 @@ export function renderBusinessProfile(profile: BusinessProfileView): string {
     row('Address', profile.address),
     row('Email', profile.email),
     row('Cover photo ID', profile.coverPhotoId),
+    row(
+      'Cover photo URL',
+      (profile as BusinessProfileView & {coverPhotoUrl?: string}).coverPhotoUrl,
+    ),
     row('Hours time zone', profile.hoursTimeZone),
     ...profile.categories.map((category) => `Category\t${category.name}`),
     ...profile.websites.map((website) => `Website\t${website}`),

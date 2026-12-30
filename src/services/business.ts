@@ -383,6 +383,10 @@ export function renderBusinessProfile(profile: BusinessProfile): string {
     row('Email', profile.email),
     row('Description', profile.description),
     row('Cover photo', profile.coverPhotoId),
+    row(
+      'Cover photo URL',
+      (profile as BusinessProfile & {coverPhotoUrl?: string}).coverPhotoUrl,
+    ),
     row('Time zone', profile.hoursTimeZone),
     ...profile.websites.map((website) => row('Website', website)),
     ...profile.categories.map((category) => row('Category', category.name)),
