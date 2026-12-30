@@ -109,10 +109,14 @@ describe('group read services', () => {
   test('reads the group picture URL through groups.getPicture', async () => {
     const fakeClient = {
       groups: {
-        getPicture: async () => ({
-          data: {data: {url: 'https://pps.whatsapp.net/v/group.jpg'}, success: true},
-          metadata: {attempts: 1, status: 200},
-        }),
+        getPicture: () =>
+          Promise.resolve({
+            data: {
+              data: {url: 'https://pps.whatsapp.net/v/group.jpg'},
+              success: true,
+            },
+            metadata: {attempts: 1, status: 200},
+          }),
       },
     }
     await expect(

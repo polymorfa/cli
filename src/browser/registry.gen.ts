@@ -412,6 +412,7 @@ export const COMMAND_LOADERS: Readonly<
     import('../commands/group/participants/promote.js'),
   'group participants remove': () =>
     import('../commands/group/participants/remove.js'),
+  'group picture': () => import('../commands/group/picture.js'),
   'group settings': () => import('../commands/group/settings.js'),
   'group subject': () => import('../commands/group/subject.js'),
   'group view': () => import('../commands/group/view.js'),
