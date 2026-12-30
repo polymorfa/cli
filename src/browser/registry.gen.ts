@@ -219,6 +219,8 @@ export const COMMAND_LOADERS: Readonly<
     import('../commands/campaign/profiles/upsert.js'),
   'campaign recipients add': () =>
     import('../commands/campaign/recipients/add.js'),
+  'campaign recipients export': () =>
+    import('../commands/campaign/recipients/export.js'),
   'campaign recipients list': () =>
     import('../commands/campaign/recipients/list.js'),
   'campaign requeue': () => import('../commands/campaign/requeue.js'),

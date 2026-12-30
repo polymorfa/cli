@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `campaign recipients export` writes a campaign's recipient outcomes as CSV, to
+  standard output or a file with `--output`. Filter with `--status` or
+  `--reason`; a filtered export returns one page of up to 1,000 recipients.
+
 ## 0.1.0
 
 First stable release. It needs Node.js 22 or later and uses `@polymorfa/sdk`

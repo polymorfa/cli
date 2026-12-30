@@ -20829,6 +20829,269 @@
       "state": null
     },
     {
+      "id": "campaign recipients export",
+      "summary": "Export campaign recipient outcomes as CSV.",
+      "description": "Export campaign recipient outcomes as CSV.\n\nUnfiltered exports read cursor pages and write one header. Use --max-pages to stop early; the remaining cursor is printed on standard error. Resume with --cursor. Filtered exports contain up to 1,000 matches in one request and return an error for larger results. Clear filters to export all recipients, then filter the file locally. Each page reflects outcomes when fetched.",
+      "usage": ["polymorfa campaign recipients export CAMPAIGN [flags]"],
+      "aliases": [],
+      "hidden": false,
+      "args": [
+        {
+          "name": "campaign",
+          "description": "Campaign ID.",
+          "required": true,
+          "options": []
+        }
+      ],
+      "flags": [
+        {
+          "name": "api-version",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Override the API version for this request.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "cursor",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Continue from an earlier unfiltered export cursor.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "force",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Overwrite an existing --output file.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "json",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Print one JSON document.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "limit",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": 1000,
+          "options": [],
+          "description": "Rows per unfiltered API page. Filtered exports require 1000.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "max-pages",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Stop after this many pages.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "no-color",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Disable color output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "output",
+          "char": "o",
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Write CSV to this file instead of standard output.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "owner",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["project", "team"],
+          "description": "Select project-owned or team-owned resources.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "profile",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a named authentication profile.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "project",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Use a project other than the active context.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "project-slug",
+          "char": null,
+          "type": "option",
+          "required": true,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Project slug in the Messaging API path.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "quiet",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Suppress successful output.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "reason",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [
+            "opted_out",
+            "cold_held",
+            "campaign_cancelled",
+            "invalid_recipient",
+            "session_not_connected",
+            "ack_timeout",
+            "blocked_by_safety",
+            "send_failed",
+            "other"
+          ],
+          "description": "Filter by failure reason.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "region",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": ["eu", "br"],
+          "description": "Use the Messaging API in this region. Defaults to POLYMORFA_REGION, the profile region, then eu.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "status",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [
+            "queued",
+            "sending",
+            "sent",
+            "delivered",
+            "read",
+            "failed",
+            "skipped"
+          ],
+          "description": "Filter by delivery status.",
+          "env": null,
+          "helpGroup": null
+        },
+        {
+          "name": "timeout",
+          "char": null,
+          "type": "option",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Fail the request after this many milliseconds.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        },
+        {
+          "name": "verbose",
+          "char": null,
+          "type": "boolean",
+          "required": false,
+          "multiple": false,
+          "default": null,
+          "options": [],
+          "description": "Explain context and workflow decisions.",
+          "env": null,
+          "helpGroup": "GLOBAL"
+        }
+      ],
+      "examples": [
+        {
+          "command": "polymorfa campaign recipients export campaign_1 --project-slug launch --output recipients.csv",
+          "description": ""
+        },
+        {
+          "command": "polymorfa campaign recipients export campaign_1 --project-slug launch --status failed --reason send_failed",
+          "description": ""
+        }
+      ],
+      "state": null
+    },
+    {
       "id": "campaign recipients list",
       "summary": "List one page of a campaign’s recipients in queue order.",
       "description": "List one page of a campaign’s recipients in queue order.",

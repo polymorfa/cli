@@ -7,6 +7,7 @@ import {afterEach, describe, expect, test} from 'vitest'
 
 import {
   startHttpServer,
+  startHttpSequenceServer,
   withEnvironment,
   type TestHttpServer,
 } from '../helpers/http-server.js'
@@ -50,6 +51,110 @@ describe('Campaign recipient commands', () => {
       },
       metadata: {requestId: 'req_recipients', status: 200},
     })
+  })
+
+  test('filters recipient pages by failure reason', async () => {
+    server = await startHttpServer({
+      body: {
+        data: [recipient()],
+        page: {hasMore: false, nextCursor: null},
+        success: true,
+      },
+    })
+    const result = await apiKeyEnvironment(() =>
+      runCommand(
+        'campaign recipients list campaign_1 --project-slug project_1 --reason opted_out',
+      ),
+    )
+    expect(result.error).toBeUndefined()
+    expect(server.requests[0]?.url).toContain('reason=opted_out')
+  })
+
+  test('exports unfiltered CSV pages with one header', async () => {
+    server = await startHttpSequenceServer([
+      {
+        rawBody: 'recipientId,phone\r\nr1,+14155550100\r\n',
+        headers: {
+          'content-type': 'text/csv',
+          'Polymorfa-Next-Cursor': 'next_2',
+        },
+      },
+      {
+        rawBody: 'recipientId,phone\r\nr2,+14155550101\r\n',
+        headers: {'content-type': 'text/csv'},
+      },
+    ])
+    const result = await apiKeyEnvironment(() =>
+      runCommand(
+        'campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --limit 1',
+      ),
+    )
+    expect(result.error).toBeUndefined()
+    expect(result.stdout).toBe(
+      'recipientId,phone\r\nr1,+14155550100\r\nr2,+14155550101\r\n',
+    )
+    expect(server.requests.map((request) => request.url)).toEqual([
+      '/messaging/projects/project_1/campaigns/00000000-0000-4000-8000-000000000001/recipients/export?limit=1',
+      '/messaging/projects/project_1/campaigns/00000000-0000-4000-8000-000000000001/recipients/export?limit=1&cursor=next_2',
+    ])
+  })
+
+  test('exports one filtered page and rejects filtered cursors before requesting', async () => {
+    server = await startHttpServer({
+      rawBody: "recipientId,phone\r\nr1,'+14155550100\r\n",
+      headers: {'content-type': 'text/csv'},
+    })
+    const result = await apiKeyEnvironment(() =>
+      runCommand(
+        'campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --reason send_failed',
+      ),
+    )
+    expect(result.error).toBeUndefined()
+    expect(result.stdout).toBe("recipientId,phone\r\nr1,'+14155550100\r\n")
+    expect(server.requests).toHaveLength(1)
+
+    const invalid = await apiKeyEnvironment(() =>
+      runCommand(
+        'campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --reason send_failed --cursor c2',
+      ),
+    )
+    expect(invalid.error).toBeDefined()
+    expect(server.requests).toHaveLength(1)
+  })
+
+  test('reports an oversized filtered export without writing CSV', async () => {
+    server = await startHttpServer({
+      status: 409,
+      body: {
+        error:
+          'More than 1,000 recipients match this filter. Export all recipients, then filter the CSV.',
+      },
+    })
+    const result = await apiKeyEnvironment(() =>
+      runCommand(
+        'campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --status failed',
+      ),
+    )
+    expect(result.error).toBeDefined()
+    expect(result.stdout).toBe('')
+    expect(result.stderr).toContain('More than 1,000 recipients')
+  })
+
+  test('refuses to replace an export file before making an API request', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'polymorfa-export-'))
+    const output = join(directory, 'recipients.csv')
+    await writeFile(output, 'existing')
+    server = await startHttpServer({
+      rawBody: 'recipientId,phone\r\n',
+      headers: {'content-type': 'text/csv'},
+    })
+    const result = await apiKeyEnvironment(() =>
+      runCommand(
+        `campaign recipients export 00000000-0000-4000-8000-000000000001 --project-slug project_1 --output ${output}`,
+      ),
+    )
+    expect(result.error).toBeDefined()
+    expect(server.requests).toHaveLength(0)
   })
 
   test('offers the next cursor in human output when a page remains', async () => {
