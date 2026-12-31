@@ -147,9 +147,7 @@ export abstract class BaseCommand extends Command {
     } = {},
   ): Promise<MessagingClient> {
     const environment = await this.messagingEnvironment(flags, {
-      allowProjectToken:
-        options.serverCredentialOnly !== undefined ||
-        options.serverApiKeyOnly !== undefined,
+      allowProjectToken: true,
       readProjectLink:
         options.serverCredentialOnly !== undefined &&
         options.ignoreProjectLink !== true,
