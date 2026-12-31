@@ -16,7 +16,7 @@ export default class ContactBlocklist extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ContactBlocklist)
     const result = await viewContactBlocklist(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Contact'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Contact'}),
       flags.connection,
     )
     this.writeValue(result, renderBlocklist(result.data), flags)

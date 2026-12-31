@@ -252,6 +252,26 @@ describe('message commands', () => {
     })
   })
 
+  test('sends text with POLYMORFA_PROJECT_TOKEN', async () => {
+    server = await messageServer('req_project_token')
+
+    const result = await projectTokenEnvironment(() =>
+      runCommand(
+        'message send text --connection session_1 --to +15551234567 --body Hello --json',
+      ),
+    )
+
+    expect(result.error).toBeUndefined()
+    expect(JSON.parse(result.stdout)).toEqual({
+      data: completeMessage(),
+      metadata: {attempts: 1, requestId: 'req_project_token', status: 200},
+    })
+    expect(server.requests[0]?.headers.authorization).toBe(
+      'Bearer pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
+    )
+    expect(server.requests[0]?.url).toBe('/messaging/session_1/messages/send')
+  })
+
   async function apiKeyEnvironment<T>(run: () => Promise<T>): Promise<T> {
     if (server === undefined) throw new Error('Test server was not started.')
     return withEnvironment(
@@ -259,6 +279,20 @@ describe('message commands', () => {
         POLYMORFA_API_KEY: 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
         POLYMORFA_BASE_URL: server.baseUrl,
         POLYMORFA_CLIENT_TOKEN: undefined,
+        POLYMORFA_PROJECT_TOKEN: undefined,
+      },
+      run,
+    )
+  }
+
+  async function projectTokenEnvironment<T>(run: () => Promise<T>): Promise<T> {
+    if (server === undefined) throw new Error('Test server was not started.')
+    return withEnvironment(
+      {
+        POLYMORFA_API_KEY: undefined,
+        POLYMORFA_BASE_URL: server.baseUrl,
+        POLYMORFA_CLIENT_TOKEN: undefined,
+        POLYMORFA_PROJECT_TOKEN: 'pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
       },
       run,
     )

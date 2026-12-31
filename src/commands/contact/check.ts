@@ -22,7 +22,7 @@ export default class ContactCheck extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ContactCheck)
     const result = await checkContacts(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Contact'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Contact'}),
       flags.connection,
       flags.phone,
     )

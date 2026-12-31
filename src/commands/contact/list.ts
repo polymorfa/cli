@@ -16,7 +16,7 @@ export default class ContactList extends BaseCommand {
   async run(): Promise<void> {
     const {flags} = await this.parse(ContactList)
     const result = await listContacts(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Contact'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Contact'}),
       flags.connection,
     )
     this.writeValue(result, renderContacts(result.data), flags)

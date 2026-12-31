@@ -23,7 +23,7 @@ export default class ContactInfo extends BaseCommand {
   async run(): Promise<void> {
     const {args, flags} = await this.parse(ContactInfo)
     const result = await viewContactInfo(
-      await this.messagingClient(flags, {serverApiKeyOnly: 'Contact'}),
+      await this.messagingClient(flags, {serverCredentialOnly: 'Contact'}),
       flags.connection,
       args.contact,
     )

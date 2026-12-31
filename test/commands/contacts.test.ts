@@ -69,8 +69,30 @@ describe('contact commands', () => {
     )
 
     expect(exitCode(result.error)).toBe(2)
-    expect(result.stderr).toContain('Contact commands require a server API key')
+    expect(result.stderr).toContain(
+      'Contact commands require a server API key or project token',
+    )
     expect(server.requests).toHaveLength(0)
+  })
+
+  test('lists and views contacts with POLYMORFA_PROJECT_TOKEN', async () => {
+    server = await startHttpServer({
+      body: {data: [contact()], success: true},
+      headers: {'request-id': 'req_contacts_pt'},
+    })
+
+    const result = await projectTokenEnvironment(() =>
+      runCommand('contact list --connection session_1 --json'),
+    )
+
+    expect(result.error).toBeUndefined()
+    expect(JSON.parse(result.stdout)).toEqual({
+      data: [contact()],
+      metadata: {attempts: 1, requestId: 'req_contacts_pt', status: 200},
+    })
+    expect(server.requests[0]?.headers.authorization).toBe(
+      'Bearer pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
+    )
   })
 
   test('views one stored connection contact through an encoded LID', async () => {
@@ -259,6 +281,7 @@ describe('contact commands', () => {
         POLYMORFA_API_KEY: 'pmfa_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
         POLYMORFA_BASE_URL: server.baseUrl,
         POLYMORFA_CLIENT_TOKEN: undefined,
+        POLYMORFA_PROJECT_TOKEN: undefined,
       },
       run,
     )
@@ -271,6 +294,20 @@ describe('contact commands', () => {
         POLYMORFA_API_KEY: undefined,
         POLYMORFA_BASE_URL: server.baseUrl,
         POLYMORFA_CLIENT_TOKEN: 'pmfa_ct_cG1mYV9jdF9icm93c2Vy',
+        POLYMORFA_PROJECT_TOKEN: undefined,
+      },
+      run,
+    )
+  }
+
+  async function projectTokenEnvironment<T>(run: () => Promise<T>): Promise<T> {
+    if (server === undefined) throw new Error('Test server was not started.')
+    return withEnvironment(
+      {
+        POLYMORFA_API_KEY: undefined,
+        POLYMORFA_BASE_URL: server.baseUrl,
+        POLYMORFA_CLIENT_TOKEN: undefined,
+        POLYMORFA_PROJECT_TOKEN: 'pmfa_pt_AAECAwQFBgcICQoLDA0ODxAREhM73f-k',
       },
       run,
     )
